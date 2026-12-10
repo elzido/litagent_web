@@ -1,0 +1,12 @@
+# данные и секреты — не коммитить
+litagent.toml
+custom_sites.json
+presets.json
+library/
+.env
+venv/
+
+# мусор IDE и Python
+.idea/
+__pycache__/
+*.pyc
