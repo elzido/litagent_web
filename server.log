@@ -157,3 +157,20 @@ INFO:     127.0.0.1:55428 - "POST /api/library/citations HTTP/1.1" 200 OK
 INFO:     127.0.0.1:55428 - "GET /api/library?sort=year HTTP/1.1" 200 OK
 INFO:     127.0.0.1:37040 - "GET /api/library?sort=cited HTTP/1.1" 200 OK
 INFO:     127.0.0.1:45026 - "GET /api/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42786 - "GET /lang-dict.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42788 - "GET /modules/effect_size?lang=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /lang-dict.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51810 - "GET /lang.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51810 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51810 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51810 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51810 - "GET /api/library?sort=year HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /api/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /api/modules HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /modules/mann_whitney?lang=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /lang-dict.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43262 - "GET /lang.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43262 - "GET /modules/p_curve?lang=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51800 - "GET /lang.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43262 - "GET /lang-dict.js HTTP/1.1" 200 OK

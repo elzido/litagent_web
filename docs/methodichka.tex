@@ -1,0 +1,1775 @@
+\documentclass[11pt,a4paper]{report}
+% ─────────────────────────── шрифты и язык ───────────────────────────
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{DejaVu Serif}[Scale=0.93]
+\setsansfont{DejaVu Sans}[Scale=0.93]
+\setmonofont{DejaVu Sans Mono}[Scale=0.72]
+\usepackage[shorthands=off,russian]{babel}
+\usepackage{geometry}
+\geometry{left=24mm,right=18mm,top=22mm,bottom=22mm}
+\usepackage{amsmath,fancyhdr,hyperref,xcolor,listings,booktabs,longtable}
+\hypersetup{colorlinks=true, linkcolor=black!70!blue, urlcolor=black!60!teal,
+            pdftitle={litagent web: методичка по коду}, pdfauthor={elzido}}
+\definecolor{codebg}{RGB}{247,247,244}
+\definecolor{codeframe}{RGB}{190,190,180}
+\definecolor{comcolor}{RGB}{90,120,80}
+\definecolor{kwcolor}{RGB}{0,60,150}
+\definecolor{strcolor}{RGB}{150,40,40}
+
+\lstset{
+  backgroundcolor=\color{codebg}, basicstyle=\ttfamily\footnotesize,
+  breaklines=true, breakindent=0pt, columns=fullflexible, keepspaces=true,
+  frame=single, rulecolor=\color{codeframe}, framesep=3pt, xleftmargin=6pt, xrightmargin=2pt,
+  showstringspaces=false, tabsize=2, captionpos=b,
+  keywordstyle=\color{kwcolor}\bfseries, commentstyle=\color{comcolor}, stringstyle=\color{strcolor},
+  morecomment=[l]{\#}, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  sensitive=true, mathescape=false
+}
+\lstdefinestyle{py}{language=Python}
+\lstdefinestyle{js}{language=, morekeywords={function,const,let,var,if,else,return,await,async,new,for,while,try,catch,null,true,false}, alsoletter={\$}}
+\lstdefinestyle{jb}{language=, morecomment=[l]{\#}}
+\lstdefinestyle{sh}{language=bash}
+\lstdefinestyle{tx}{language=, basicstyle=\ttfamily\small}
+
+% заголовки чуть компактнее стандартных для report
+\makeatletter
+\renewcommand{\chaptername}{}
+\@addtoreset{lstlisting}{chapter}
+\makeatother
+\setcounter{tocdepth}{2}
+\sloppy
+\emergencystretch=3.2em
+
+\newenvironment{term}%
+  {\par\vspace{2pt}\noindent\begin{minipage}{\textwidth}\small\itshape}%
+  {\end{minipage}\par\vspace{4pt}}
+
+\title{\vspace{2cm}\Huge\bfseries litagent web\\[4pt]\LARGE Методичка по реализации\\[10pt]
+\large Код бэкенда, фронтенда, движка поиска и переводчика
+}
+\date{Редакция: 11 декабря 2026\\ Репозиторий: \texttt{github.com/elzido/litagent\_web} (ветка \texttt{main})}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries litagent web}\\[6pt]
+{\LARGE Методичка по реализации}\\[18pt]
+{\large Устройство веб-версии на уровне кода:\\
+FastAPI-бэкенд, фоновые задачи, движок поиска,\\
+одностраничный фронтенд, каталог модулей, переводчик RU$\leftrightarrow$EN}\\[40pt]
+\begin{minipage}{0.8\textwidth}
+\small
+Документ описывает \emph{фактический} код репозитория \texttt{litagent-web}
+(он же \texttt{github.com/elzido/litagent\_web}). Концепции изложены минимально —
+только чтобы читатель понимал, зачем нужен тот или иной участок; основной объём —
+структуры данных, функции, алгоритмы, контракты API и форматы файлов.
+\end{minipage}
+\vfill
+{\normalsize 11.12.2026, редакция для коммита \texttt{03173af} и новее}\\[4pt]
+{\small Python $\geq$ 3.11 (stdlib) $\cdot$ FastAPI $\geq$ 0.115 $\cdot$ uvicorn $\geq$ 0.30}
+\end{titlepage}
+
+\tableofcontents
+
+% =====================================================================
+\chapter{Обзор репозитория}
+% =====================================================================
+
+\section{Что лежит в репозитории}
+
+Веб-версия --- это «только сайт»: никакого пользовательского CLI. Запуском движка
+занимается внутренний модуль \texttt{server/runner.py}, который вызывается из
+фоновой инфраструктуры веб-бэкенда и не предназначен для человека.
+
+\begin{lstlisting}[style=tx, title={Дерево репозитория (без тестовых фикстур и \texttt{\_\_pycache\_\_})}]
+litagent-web/
+|-- app.py               # точка входа: uvicorn app:app / python app.py   (32 строки)
+|-- core/                # ДВИЖОК: только stdlib Python >= 3.11
+|   |-- agent.py         #   оркестратор: поиск -> дедуп -> ранжирование -> скачка -> отчёты
+|   |-- config.py        #   DEFAULT_CFG, ENV_KEYS, load_config(litagent.toml)
+|   |-- customsites.py   #   Site / SiteRegistry / CustomSource / guess_mapping
+|   |-- http.py          #   PoliteClient: паузы по хостам, кэш, ретраи, Blocked
+|   |-- llm.py           #   LLM: Ollama / OpenAI-совместимый / GigaChat + OAuth
+|   |-- models.py        #   Record, SearchSpec, parse_topic, dedupe, нормализаторы
+|   |-- notes.py         #   Notes: парсер .tex-карточек (syscard), % AGENT:-строк
+|   |-- planner.py       #   авто-режим: request_plan / heuristic_plan / auto_search / llm_filter
+|   |-- policies.json    #   интервалы по хостам, блок-паттерны URL, forbidden_sources, rules
+|   |-- policy.py        #   Policy: url_allowed / interval / rewrite / host
+|   |-- presets.py       #   presets.json: save/load/apply/to_cli
+|   |-- resolve.py       #   Downloader: кандидаты PDF, пакеты PMC, доп. материалы
+|   |-- sources.py       #   8 встроенных адаптеров + Ctx + bool_expr
+|   |-- store.py         #   Library: index.json, pdf/, xml/, supp/, runs/, кэш
+|   `-- tags.py          #   suggest_tags: авто-теги по keyword-полям и заголовку
+|-- server/              # ВЕБ-СЛОЙ
+|   |-- app.py           #   FastAPI-роуты (266 строк), весь HTTP-контракт
+|   |-- state.py         #   WebApp: логика каждого эндпоинта (765 строк)
+|   |-- jobs.py          #   Job/JobManager: одна фоновая задача в subprocess
+|   |-- runner.py        #   внутренний драйвер: manual | auto | check | download
+|   `-- config.py        #   редактор TOML: _merge_file / dump_toml / validate_config
+|-- modules/             # 76 самостоятельных инструментов (каталог «Модули»)
+|   |-- api.py           #   реестр: list_modules / categories / module_page
+|   |-- <id>/manifest.json + <id>/index.html
+|-- static/
+|   |-- index.html       #   весь SPA-фронтенд одним файлом (1989 строк, 150 КБ)
+|   |-- lang.js          #   движок перевода RU->EN (220 строк)
+|   `-- lang-dict.js     #   словарь ~4180 записей (~430 КБ)
+|-- tests/               # unittest: test_core.py (151) + test_web.py (78)
+|-- Dockerfile, docker-compose.yml, Procfile, DEPLOY.md, requirements.txt
+`-- certs/               # корневые сертификаты (GigaChat / Минцифры)
+\end{lstlisting}
+
+\section{Технологический выбор и его следствия для кода}
+
+\begin{itemize}
+  \item \textbf{Ядро --- только stdlib} (\texttt{urllib}, \texttt{http.client}, \texttt{json},
+        \texttt{tomllib}, \texttt{xml.etree}, \texttt{tarfile}, \texttt{zipfile},
+        \texttt{concurrent.futures}, \texttt{threading}). В \texttt{requirements.txt}
+        ровно две зависимости: \texttt{fastapi} и \texttt{uvicorn}. Никаких requests,
+        pydantic-моделей движка, SQLAlchemy: состояние хранится в JSON-файлах.
+  \item \textbf{Один воркер процесса.} Фоновые задачи живут в памяти
+        (\texttt{JobManager.current/history}), индекс библиотеки --- один
+        \texttt{index.json} без блокировок между процессами. Поэтому в докере и
+        Procfile ровно один экземпляр; параллельные реплики на один каталог данных
+        запрещены (см.\ главу~\ref{ch:deploy}).
+  \item \textbf{Синхронные эндпоинты FastAPI.} Все хендлеры в \texttt{server/app.py}
+        объявлены \emph{без} \texttt{async}: Starlette выполняет их в пуле потоков,
+        блокирующие сетевые операции движка не останавливают событийный цикл.
+        Async нужен только в \texttt{json\_body} (чтение тела запроса).
+  \item \textbf{Контракт прежнего сервера 1:1.} Формат ошибок \texttt{\{"error": ...\}},
+        тексты, коды ответов, структура JSON --- перенесены дословно, поэтому
+        \texttt{static/index.html} не потребовал изменений при переходе на FastAPI.
+\end{itemize}
+
+\section{Слои и направление зависимостей}
+
+\begin{lstlisting}[style=tx]
+app.py
+  └── server/app.py     FastAPI, роуты, статика            (зависит от server/*)
+        └── server/state.py   WebApp: логика эндпоинтов     (зависит от core/*, modules)
+              ├── server/jobs.py    JobManager -> subprocess
+              │     └── server/runner.py   argparsing + cmd_*      (вызывается как процесс)
+              │            └── core/agent.py  Agent                (движок)
+              ├── core/*            движок: поиск, скачка, либа
+              └── modules/api.py    реестр инструментов (читает папки)
+
+core/ НИКОГДА не импортирует server/ и не знает про HTTP.
+server/runner.py импортирует core/, но не server/.
+\end{lstlisting}
+
+Единственная обратная связь процесса \texttt{runner} в веб --- \texttt{stdout}
+(лог стримится в UI) и переменная окружения \texttt{LITAGENT\_WEB\_PARAMS}
+(форма поиска пишется в \texttt{run.json} даже при отмене). Никакого IPC, портов,
+сокетов: отмена --- сигнал \texttt{SIGINT}.
+
+% =====================================================================
+\chapter{HTTP-слой: \texttt{server/app.py}}
+% =====================================================================
+
+\section{Точка входа \texttt{app.py}}
+
+Весь ввод конфигурации --- переменные окружения (12-factor). \texttt{app.py}
+конструирует \texttt{WebApp} и оборачивает его в FastAPI-приложение:
+
+\begin{lstlisting}[style=py]
+DATA_DIR = os.environ.get("LITAGENT_DATA_DIR") or os.getcwd()
+CONFIG   = os.environ.get("LITAGENT_CONFIG")   or None
+app = create_app(WebApp(config_path=CONFIG, cwd=DATA_DIR))
+
+if __name__ == "__main__":
+    host = os.environ.get("LITAGENT_HOST", "127.0.0.1")
+    port = int(os.environ.get("LITAGENT_PORT", "8765"))
+    uvicorn.run(app, host=host, port=port, log_level="info", ws="none")
+\end{lstlisting}
+
+\texttt{WebApp(cwd=DATA\_DIR)} означает: библиотека, \texttt{litagent.toml},
+\texttt{custom\_sites.json}, \texttt{presets.json} ищутся относительно каталога
+данных, а не исходников. Для Docker это \texttt{/data} (том), для локального
+запуска --- текущая папка.
+
+\section{JSON как отдаёт прежний сервер}
+
+\texttt{Utf8JsonResponse} нужен, чтобы кириллица в ответах была читаемой и
+\texttt{Content-Type} содержал charset --- байт-в-байт как у старого
+http.server-варианта:
+
+\begin{lstlisting}[style=py]
+class Utf8JsonResponse(JSONResponse):
+    media_type = "application/json; charset=utf-8"
+    def render(self, content) -> bytes:
+        return json.dumps(content, ensure_ascii=False).encode("utf-8")
+\end{lstlisting}
+
+Он же \texttt{default\_response\_class} всего приложения (\texttt{create\_app}).
+
+\section{Разбор тела запроса --- \texttt{json\_body}}
+
+Общая зависимость (\texttt{Depends}) для всех POST/PUT-роутов; воспроизводит
+семантику старого сервера по кодам ошибок:
+
+\begin{itemize}
+  \item заголовочный \texttt{content-length} или фактические байты больше
+        \texttt{MAX\_BODY} $=2$~МиБ --- \texttt{ApiError(413, "Слишком большой запрос.")};
+  \item пустое тело --- \texttt{\{\}} (можно слать \texttt{POST \{\}} без тела);
+  \item не декодируется/не JSON --- \texttt{400 "Тело запроса — не JSON."};
+  \item JSON, но не объект (массив/число) --- \texttt{400 "Ожидается JSON-объект."}.
+\end{itemize}
+
+\section{Обработчики ошибок}
+
+Три хендлера задают единый формат \texttt{\{"error": ...\}}:
+
+\begin{lstlisting}[style=py]
+@api.exception_handler(ApiError)
+async def api_error(request, exc):
+    detail = exc.message
+    try:
+        detail = json.loads(exc.message)   # ошибки валидации конфига — JSON-строкой
+    except (ValueError, TypeError):
+        pass
+    return Utf8JsonResponse({"error": detail}, status_code=exc.code)
+
+@api.exception_handler(StarletteHTTPException)
+async def http_error(request, exc):
+    msg = {404: "Нет такого адреса.", 405: "Метод не поддерживается."}.get(exc.status_code, str(exc.detail))
+    return Utf8JsonResponse({"error": msg}, status_code=exc.status_code)
+
+@api.exception_handler(Exception)
+async def unhandled_error(request, exc):
+    traceback.print_exc()
+    return Utf8JsonResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+\end{lstlisting}
+
+Важная тонкость: \texttt{WebApp} сообщает ошибки валидации как
+\texttt{ApiError(400, json.dumps(errors\_dict))} --- словарь по полям сериализуется
+в строку, а хендлер распаковывает его обратно, чтобы фронт получил
+\texttt{\{"error": \{"email": "не похож на e-mail"\}\}}.
+
+ Middleware \texttt{no\_store} навешивает \texttt{Cache-Control: no-store} на все
+ответы --- словарь перевода и страницы модулей всегда свежие без перезапуска сервера.
+
+\section{Статика и страницы модулей}
+
+\begin{lstlisting}[style=py]
+@api.get("/modules/{module_id}", include_in_schema=False)
+def module_page(module_id: str, request: Request):
+    page = web.get_module_page(module_id)
+    if request.query_params.get("lang") == "en":
+        page = page.replace(b"</body>",
+            b'<script src="/lang-dict.js"></script><script src="/lang.js"></script></body>', 1)
+    return Response(page, media_type="text/html; charset=utf-8")
+\end{lstlisting}
+
+Модуль --- самодостаточный HTML; переводчик в него \emph{внедряется сервером} при
+запросе с \texttt{?lang=en} (см.\ главу~\ref{ch:lang}). Отдача файлов библиотеки
+(\texttt{/files/\{rel:path\}}) защищена в \texttt{WebApp.get\_file}: путь обязан
+остаться внутри корня библиотеки (\texttt{is\_relative\_to}), \texttt{.part}
+отказывается, наружу пропускаются только \texttt{pdf/xml/tgz} и всё в
+\texttt{supp/}; кириллические имена --- через RFC 5987
+(\texttt{filename*=UTF-8''...}).
+
+\section{Полная таблица маршрутов}
+
+\begin{footnotesize}
+\begin{longtable}{@{}p{4.1cm}p{2.9cm}p{7.4cm}@{}}
+\toprule
+\textbf{Метод и путь} & \textbf{Метод WebApp} & \textbf{Заметки}\\
+\midrule
+\endhead
+GET /, /index.html & --- & читает \texttt{static/index.html} с диска на каждый запрос\\
+GET /lang.js, /lang-dict.js & --- & файлы переводчика\\
+GET /files/\{rel\} & \texttt{get\_file} & только внутри библиотеки\\
+GET /modules/\{id\}[/] & \texttt{get\_module\_page} & + инъекция переводчика при \texttt{?lang=en}\\
+GET /health & --- & \texttt{\{"status":"ok"\}} для балансировщиков\\
+GET /api/state & \texttt{get\_state} & конфиг, источники, пресеты, статистика библиотеки, текущая задача\\
+GET/POST /api/config & \texttt{get\_config / post\_config} & TOML-редактор; POST валидирует и пишет файл\\
+POST /api/search & \texttt{post\_search} & строит argv, запускает runner-подпроцесс (manual/auto)\\
+POST /api/check & \texttt{post\_check} & тот же механизм, задача «check»\\
+GET /api/jobs & \texttt{get\_jobs} & история $\leq$30 задач (summary)\\
+GET /api/jobs/\{jid\}?since=N & \texttt{get\_job} & стрим лога: \texttt{lines=job.lines[N:]}\\
+POST /api/jobs/\{jid\}/cancel & \texttt{post\_cancel} & SIGINT, затем terminate через 6 с\\
+GET /api/library?sort= & \texttt{get\_library} & purge\_parts+adopt\_orphans (если нет запуска), 5 сортировок\\
+POST /api/library/tags & \texttt{post\_tags} & \{pk, tags[]\}\\
+POST /api/library/tags/auto & \texttt{post\_tags\_auto} & \{pk\} или \{all:true, force\}\\
+POST /api/library/delete & \texttt{post\_library\_delete} & 409 во время запуска\\
+POST /api/library/citations & \texttt{post\_citations} & пакетный OpenAlex по DOI (chunk 25)\\
+POST /api/library/supplements/* & \texttt{post\_supp\_*} &fetch/check/scan/url/delete --- доп. материалы\\
+POST /api/cache/clear & \texttt{post\_cache\_clear} & только \texttt{.http\_cache}\\
+GET /api/runs & \texttt{get\_runs} & каталог \texttt{runs/<id>/run.json} (до 200)\\
+GET /api/runs/\{id\} & \texttt{get\_run} & meta+results.csv+candidates.json\\
+POST /api/runs/delete & \texttt{post\_runs\_delete} & rmtree с проверкой пути\\
+POST /api/runs/\{id\}/download & \texttt{post\_run\_download} & выборочное скачивание (\S\ref{sec:picksel})\\
+GET /api/modules & \texttt{get\_modules} & каталог+категории из реестра\\
+GET/POST /api/presets, DELETE /api/presets/\{name\} & \texttt{*\_preset*} & presets.json\\
+GET /api/sites & \texttt{get\_sites} & builtin+forbidden+custom (с valid-флагами)\\
+POST /api/sites & \texttt{post\_site\_create} & валидация Site, имя занято/запрещено --- 400\\
+POST /api/sites/probe & \texttt{post\_site\_probe} & пробный GET «machine learning» + guess\_mapping\\
+POST /api/sites/test & \texttt{post\_site\_test} & реальный поиск по несохранённому описанию\\
+POST /api/sites/\{name\} & \texttt{post\_site} & переключение enabled\\
+DELETE /api/sites/\{name\} & \texttt{delete\_site} & удаление из файла\\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+Порядок регистрации \texttt{/api/sites/probe} и \texttt{/api/sites/test}
+\emph{до} \texttt{/api/sites/\{name\}} --- иначе динамический роут перехватил бы
+их, приняв «probe» за имя сайта (комментарий в исходнике на это прямо указывает).
+
+% =====================================================================
+\chapter{Фоновые задачи: \texttt{server/jobs.py}}
+% =====================================================================
+
+\section{Модели \texttt{Job} и \texttt{ApiError}}
+
+\texttt{ApiError(code, message)} --- служебное исключение, которое переводится в
+HTTP-ответ (см.\ выше). \texttt{Job} хранит всё состояние задачи:
+
+\begin{lstlisting}[style=py]
+class Job:
+    def __init__(self, jid, kind, argv, title, params=None):
+        self.id, self.kind, self.argv, self.title = jid, kind, argv, title
+        self.params = params or {}          # форма запуска -> run.json через окружение
+        self.started = datetime.datetime.now().isoformat(timespec="seconds")
+        self.state = "running"              # running | done | error | cancelled
+        self.exit_code = None
+        self.lines: list[str] = []          # лог подпроцесса
+        self.run_dir: str | None = None     # парсится из строки «отчёт запуска: »
+        self.cancel_requested = False
+        self.proc: subprocess.Popen | None = None
+\end{lstlisting}
+
+\texttt{summary()} --- компактный словарь $\{$id, kind, title, state, started,
+finished, exit\_code, run\_id$\}$; именно он уходит в \texttt{/api/state.job} и
+\texttt{/api/jobs}.
+
+\section{JobManager: одна задача, поток-читатель, отмена SIGINT}
+
+\begin{lstlisting}[style=py]
+class JobManager:
+    def start(self, kind, argv, title, params=None) -> Job:
+        with self.lock:
+            if self.current and self.current.state == "running":
+                raise ApiError(409, f"Уже идёт задача «{self.current.title}» ...")
+            job = Job(datetime.datetime.now().strftime("%H%M%S-") + str(len(self.history)),
+                      kind, argv, title, params)
+            self.current = job
+            self.history.append(job); self.history = self.history[-30:]
+        threading.Thread(target=self._run, args=(job,), daemon=True).start()
+        return job
+\end{lstlisting}
+
+\texttt{\_run} --- сердце механизма:
+
+\begin{enumerate}
+  \item \textbf{Окружение.} К \texttt{os.environ} добавляется \texttt{PYTHONPATH}
+        с корнем приложения (подпроцесс стартует из каталога данных --- иначе
+        модуль \texttt{server.runner} не найдётся), и \texttt{LITAGENT\_WEB\_PARAMS}
+        --- JSON формы поиска.
+  \item \textbf{Запуск.} \texttt{subprocess.Popen(argv, cwd=self.cwd,}\\
+        \texttt{stdout=PIPE, stderr=STDOUT, text=True, encoding="utf-8", errors="replace")}.
+        argv всегда \texttt{[sys.executable, "-m", "server.runner", ...]}.
+  \item \textbf{Стрим.} Цикл \texttt{for line in proc.stdout} кладёт строки в
+        \texttt{job.lines} под блокировкой и попутно выуживает каталог отчёта:
+        \texttt{if "отчёт запуска: " in line: job.run\_dir = line.split(...)} ---
+        эта строка печатает \texttt{server/runner.finish\_and\_report}, UI по ней
+        открывает результат.
+  \item \textbf{Финал.} \texttt{proc.wait()}, затем state = \texttt{cancelled}
+        (если отмена запрашивалась) / \texttt{done} (rc==0) / \texttt{error}.
+\end{enumerate}
+
+\textbf{Отмена} идемпотентна и не зависит от порядка событий: \texttt{cancel(jid)}
+ставит \texttt{cancel\_requested=True}; если процесс уже есть ---
+\texttt{\_interrupt(proc)} шлёт \texttt{SIGINT} (движок перехватывает
+\texttt{KeyboardInterrupt} и дописывает partial-отчёт), а \texttt{threading.Timer(6s)}
+гарантирует \texttt{terminate()}, если подпроцесс не отреагировал. Если отмена
+пришла до старта процесса, \texttt{\_run} прервёт его сразу после \texttt{Popen}
+(\texttt{if job.cancel\_requested: self.\_interrupt(proc)}).
+
+\texttt{snapshot(job, since)} возвращает
+\texttt{\{**summary, total: len(lines), lines: lines[since:], cancel\_requested\}}
+--- клиент догружает только новые строки (протокол \texttt{?since=}).
+
+\section{Ограничение «одна задача» и где оно снимается}
+
+Исключение --- выборочное скачивание из \texttt{post\_run\_download}: оно тоже
+создаёт задачу типа \texttt{download}, но перед тяжёлыми операциями
+(\texttt{get\_library}, \texttt{post\_library\_delete}, \texttt{post\_citations})
+код проверяет \texttt{job\_running()} и отказывает/откладывает: удаление статей во
+время скачивания --- \texttt{409}, обновление цитирований --- пустой ответ
+\texttt{\{"updated":0,"more":true\}} (фронт повторит позже).
+
+% =====================================================================
+\chapter{Логика эндпоинтов: \texttt{server/state.py}}
+% =====================================================================
+
+\section{Идентичность приложения}
+
+\begin{lstlisting}[style=py]
+class WebApp:
+    def __init__(self, config_path=None, cwd=None):
+        self.cwd = Path(cwd).resolve() if cwd else Path.cwd()
+        self.config_path = Path(config_path) if config_path else self.cwd / "litagent.toml"
+        self.jobs = JobManager(self.cwd)
+
+    def cfg(self):          return load_config(...) if exists else _env_defaults()
+    def library_root(self): return (self.cwd / (self.cfg().get("out") or "library")).resolve()
+    def known_sources(self): return list(SOURCE_CLASSES) + [reg-имена]
+\end{lstlisting}
+
+Тесты подставляют свой \texttt{WebApp(config\_path=..., cwd=tmpdir)} в
+\texttt{create\_app} --- вся логика проверяется без реального сервера.
+
+\section{Форма поиска $\rightarrow$ argv: \texttt{build\_search\_argv}}
+
+Декларативные таблицы маппинга поля формы $\rightarrow$ флаг:
+
+\begin{lstlisting}[style=py]
+FLAGS = {"oa_only": "--oa-only", "title_only": "--title-only", "strict": "--strict",
+         "pdf_only": "--pdf-only", "no_download": "--no-download", "no_pmc": "--no-pmc",
+         "flat": "--flat", "dry_run": "--dry-run", "supplements": "--supplements",
+         "auto_tags": "--auto-tags"}
+NUMS  = {"year_from": "--year-from", ..., "deepen_rounds": "--deepen-rounds"}
+\end{lstlisting}
+
+\texttt{\_common\_argv(p, known, forbidden)} добавляет \texttt{--sources}
+(сверка со списком доступных: запрещённый источник $\rightarrow$ 400 с текстом
+политики), числовые поля с диапазонами, «unlimited» $\rightarrow$
+\texttt{--max-downloads 0} (несовместим с no\_download/max\_downloads/count).
+
+\texttt{build\_search\_argv} различает режимы:
+
+\begin{itemize}
+  \item \textbf{manual} --- подкоманда \texttt{manual}, темы $\rightarrow$
+        \texttt{-q}, пресет $\rightarrow$ \texttt{--preset}, группы/исключения/
+        arxiv-категории/raw-запросы $\rightarrow$ повторяющиеся флаги;
+        $\{$topics, preset, group$\}$ пуст $\rightarrow$ 400. Возвращает
+        \texttt{(argv, "manual", title)};
+  \item \textbf{auto} --- \texttt{auto "<цель>"}, заметки из формы или из конфига
+        (\texttt{auto.notes}), \texttt{--no-llm}, \texttt{--llm-filter},
+        \texttt{--rounds}, \texttt{--min-results}, \texttt{--min-score};
+  \item любой POST /api/search получает
+        \texttt{jobs.start(kind, [sys.executable,"-m","server.runner",*argv], title,
+        web\_search\_params(p, argv))}.
+\end{itemize}
+
+\texttt{web\_search\_params} собирает \texttt{params}-словарь, который runner
+вольёт в \texttt{run.json} через \texttt{LITAGENT\_WEB\_PARAMS} (поля формы,
+клиентская команда \texttt{litagent ...} целиком, флаги $\texttt{v is True}$).
+
+\section{\texttt{get\_state}: один ответ на весь сайдбар}
+
+Возвращает \texttt{\{config\_path, config\_exists, email, out, llm:\{provider,\,model,\,base\_url\},
+sources:\{builtin,\ custom[],\ forbidden\{\},\ selected[]\},\ presets[],\ library=stats(),\ web,\ job\}}
+--- фронт вызывает его при загрузке и после завершения задачи.
+
+\section{Библиотека: чтение и мутации}
+
+\texttt{get\_library(sort)}: если задачи нет, сначала \texttt{lib.purge\_parts()}
+(обрывки \texttt{*.part}) и \texttt{lib.adopt\_orphans()} (файлы на диске без
+записи в индексе). Затем каждая запись дополняется полями
+\texttt{pk}, \texttt{tags}, \texttt{supp}, \texttt{keywords}, \texttt{has\_supp}, \texttt{has\_file} и сортируется:
+\texttt{year} (по умолчанию, new$\rightarrow$old), \texttt{old}, \texttt{cited}
+(по \texttt{cited\_by}, затем год), \texttt{score}, \texttt{title}. Ответ:
+\texttt{\{root, stats(+orphans), records, all\_tags\}}.
+
+Удаление (\texttt{post\_library\_delete}) --- только списком ключей, при работающей
+задаче --- 409. Цитирования (\texttt{post\_citations}) --- пакетные запросы
+OpenAlex \texttt{filter=doi:a$|$b$|$c} чанками по 25 (потолок API --- 50 DOI),
+максимум \texttt{limit} (до 500) за вызов, после каждого чанка ---
+\texttt{lib.save()}; сетевой сбой прерывает цикл, но не ответ (частичный итог
+сохраняется).
+
+Доп. материалы --- пять эндпоинтов вокруг \texttt{core.resolve.Downloader}:
+\texttt{fetch} (PMC-пакет/Europe PMC для одной статьи), \texttt{check}
+(дешёвый lite-запрос Europe PMC, ответ в HTTP-кэше), \texttt{scan} (пакетная
+проверка \texttt{has\_supp==None} записей, до 200/вызов, поле
+\texttt{more} для продолжения), \texttt{url} (ручной URL), \texttt{delete}.
+Все сетевые исключения конвертируются в \texttt{ApiError(502, ...)} (или 400 для
+\texttt{Blocked}), чтобы фронт показал текст, а не 500.
+
+\section{Запуски и выборочное скачивание}
+\label{sec:picksel}
+
+\texttt{get\_run(id)} собирает \texttt{\{id, meta(run.json), results (csv.DictReader
+по results.csv), candidates (candidates.json, если есть)\}}. Идентификатор валидируется
+\texttt{RUN\_ID\_RE = \textasciicircum{}\textbackslash d\{8\}-\textbackslash d\{6\}\$}.
+
+\texttt{post\_run\_download(run\_id, \{select:[1,3,...] | all:true,
+oa\_only, pdf\_only, supplements, workers\})} строит
+\texttt{["download","--run",id,"--out",lib,"--select","1,3,5-8"]} и запускает
+отдельной задачей --- так «Шаг 3 — выберите статьи» из поиска превращается в
+фоновую скачку без перезапуска самого поиска (список кандидатов лежит на диске).
+
+\section{Пресеты, сайты}
+
+Тонкости: \texttt{presets.SystemExit} конвертируется в \texttt{400/404/409};
+\texttt{get\_sites} возвращает для каждого сайта \texttt{valid: not s.validate(pol)};
+\texttt{post\_site\_probe} требует e-mail (уходит в User-Agent), гоняет
+\texttt{CustomSource.fetch\_json} и \texttt{guess\_mapping} --- фронт показывает
+предложенные пути в JSON как подсказки опросника (\S\ref{sec:sites});
+\texttt{post\_site\_test} прогоняет реальный \texttt{search} и возвращает
+\texttt{records} + \texttt{warnings} (поле пустое у всех записей --- вероятно,
+неверный путь).
+
+\section{Редактор TOML: \texttt{server/config.py}}
+
+\texttt{validate\_config(data, known\_sources, base)}: тип каждого поля определяется
+«фабричным дефолтом» из \texttt{DEFAULT\_CFG} (\texttt{take()}: bool/int/float/list/str);
+присланные поля проверяются и приводятся, неприсланные берутся из \texttt{base}
+(текущий файл). Диапазоны задаются таблицей
+\texttt{(поле, lo, hi)} --- \texttt{limit\_per\_source} 1..10000, \texttt{web.port}
+1..65535, \texttt{auto.min\_score} 0..10 и т.\,д. Ответ ---
+\texttt{(cfg, errors\_по\_полям)}, при ошибках эндпоинт отдаёт
+\texttt{400}~с~JSON-словарём.
+
+\texttt{dump\_toml} пишет конфиг с комментариями-подсказками из словаря
+\texttt{COMMENTS} (стандартный \texttt{tomllib} только читает). Перед записью
+текст прогоняется через \texttt{tomllib.loads} («страховка: файл обязан читаться
+тем же tomllib»), затем --- атомарная замена \texttt{tmp + os.replace}.
+% =====================================================================
+\chapter{Движок: модели данных и политики}
+% =====================================================================
+
+\section{\texttt{core/config.py}: defaults и окружение}
+
+\texttt{DEFAULT\_CFG} --- плоский словарь с четырьмя вложенными секциями
+(\texttt{keys}, \texttt{llm}, \texttt{auto}, \texttt{web}); он же --- источник
+схемы для \texttt{validate\_config} и \texttt{dump\_toml}. Ключевые значения:
+
+\begin{lstlisting}[style=py]
+DEFAULT_CFG = {
+    "email": "", "tool": "litagent", "out": "library",
+    "sources": DEFAULT_SOURCES, "limit_per_source": 50, "max_downloads": 20,
+    "cache_ttl": 86400, "pubmed_pmc": True, "pdf_only": False,
+    "supplements": False, "auto_tags": False, "auto_supp_check": True,
+    "deepen_rounds": 5, "deepen_limit_cap": 1000, "folders_by_source": True,
+    "download_workers": 10, "download_timeout": 25, "download_retries": 2,
+    "keys": {"ncbi": "", "openalex": "", "s2": "", "core": "", "gigachat": "",
+             "gigachat_client_id": "", "gigachat_client_secret": ""},
+    "llm": {"provider": "ollama", "base_url": "", "model": "gemma4", "temperature": 0.2,
+            "timeout": 300, "api_key": "", "num_ctx": 8192, "scope": "GIGACHAT_API_PERS",
+            "ca_bundle": "", "oauth_url": ""},
+    "auto": {"rounds": 2, "min_results": 10, "llm_filter": False, "min_score": 6.0, "notes": []},
+    "web": {"host": "127.0.0.1", "port": 8765, "open_browser": True},
+}
+ENV_KEYS = {"ncbi": "NCBI_API_KEY", "openalex": "OPENALEX_API_KEY", "s2": "S2_API_KEY",
+            "core": "CORE_API_KEY", "gigachat": "GIGACHAT_CREDENTIALS",
+            "gigachat_client_id": "GIGACHAT_CLIENT_ID", "gigachat_client_secret": "GIGACHAT_CLIENT_SECRET"}
+\end{lstlisting}
+
+\texttt{load\_config(path)}: дефолты $\leftarrow$ TOML-файл (словари мержатся
+по верхнему уровню) $\leftarrow$ переменные окружения (имеют высший приоритет).
+Явный несуществующий \texttt{path} --- \texttt{SystemExit}; неявный
+(\texttt{litagent.toml} в cwd) молча даёт дефолты.
+
+\section{\texttt{core/models.py}: Record, ключи, дедупликация}
+
+\texttt{Record} --- dataclass из 25 полей; всё, что нужно библиотеке:
+
+\begin{lstlisting}[style=py]
+@dataclass
+class Record:
+    title, authors, year, doi, pmid, pmcid, arxiv_id, openalex_id,
+    abstract, venue, cited_by, is_oa,          # библиография
+    pdf_urls: list, supp_urls: list, xml_url, url,
+    sources: list, keywords: list, has_supp: bool|None,
+    score: float|None,                          # ранжирование/LLM-оценка
+    file: str|None, supp: list, status: str     # результат скачивания
+\end{lstlisting}
+
+\texttt{\_\_post\_init\_\_} нормализует: \texttt{doi} через
+\texttt{norm\_doi} (снятие префиксов doi.org/doi:, пунктуации), \texttt{arxiv\_id}
+через \texttt{norm\_arxiv} (url/префикс/версия vN/\texttt{.pdf}), \texttt{pmcid}
+к виду \texttt{PMC\d+}.
+
+\textbf{Идентификация.} \texttt{Record.keys()} возвращает все известные ключи
+записи в порядке надёжности: \texttt{doi:...}, \texttt{arxiv:...},
+\texttt{pmid:...}, \texttt{pmcid:...}, \texttt{title:<норм.заголовок>}
+(последний --- только если нормализованный заголовок длиннее 25 символов).
+\texttt{primary\_key()} --- первый из них. \texttt{norm\_title} =
+\texttt{casefold} + схлопывание всех не-буквенно-цифровых групп в пробел.
+
+\textbf{Склейка.} \texttt{dedupe(records)} идёт по списку, для каждой записи ищет
+первое пересечение ключей с уже принятыми (\texttt{index: key -> позиция}); при
+пересечении --- \texttt{merge\_into(a, b)}: дозаполняет пустые поля, берёт более
+длинный абстракт, \texttt{max} по \texttt{cited\_by}/\texttt{is\_oa}-optimistic,
+объединяет \texttt{pdf\_urls/supp\_urls/keywords/sources}; после склейки
+\emph{новые} ключи объединённой записи тоже заносятся в индекс
+(\texttt{index.setdefault}), поэтому транзитивные дубли (A$\,\cap\,$B, B$\,\cap\,$C)
+складываются в одну запись.
+
+\textbf{SearchSpec --- нейтральное описание запроса}:
+\texttt{groups: list[list[str]]} (AND групп OR-синонимов), \texttt{exclude},
+\texttt{year\_from/to}, \texttt{open\_access}, \texttt{title\_only},
+\texttt{strict}, \texttt{arxiv\_cats}, \texttt{raw: \{источник: готовая строка\}},
+\texttt{label}. Метод \texttt{local\_ok(rec, strict)} --- локальная проверка:
+исключения, годы, а при \texttt{strict} (для небулевых источников ---
+автоматически) наличие каждой группы в \texttt{title+abstract} через
+\texttt{\_term\_re}: \texttt{(?<!\textbackslash w)термин\textbackslash w*} --- префиксное
+совпадение, поддержка хвостовой \texttt{*}.
+
+\textbf{Мини-язык темы} \texttt{parse\_topic}: \texttt{";"} или
+\texttt{","}/перевод строки --- разделитель AND-групп; \texttt{"$|$"} --- OR внутри
+группы; ведущий \texttt{"-"} --- исключение. Кавычки/«ёлочки» снимаются,
+пробелы схлопываются.
+
+\section{\texttt{policies.json} и \texttt{Policy}}
+
+Файл --- единственный источник жёстких правил; структура:
+
+\begin{lstlisting}[style=jb]
+{
+ "default_min_interval": 1.0,
+ "intervals": { "eutils.ncbi.nlm.nih.gov": 0.34, "export.arxiv.org": 3.1,
+                "api.openalex.org": 0.2, "api.crossref.org": 0.4, ... },
+ "blocked_url_patterns": [
+   "://(www\\.)?ncbi\\.nlm\\.nih\\.gov/pmc/(?!utils/oa/)",
+   "://pmc\\.ncbi\\.nlm\\.nih\\.gov", "://scholar\\.google\\.",
+   "sci-hub", "libgen", "annas-archive|anna-archive", "z-lib|zlibrary" ],
+ "forbidden_sources": { "google_scholar": "Официального API нет; ...", ... },
+ "rules": [ "Use only official APIs; never scrape HTML...", ... ],
+ "sources": { "pubmed": {"about": "...", "hint": "..."}, ... }
+}
+\end{lstlisting}
+
+\texttt{Policy.url\_allowed(url)} перебирает скомпилированные regex (первое
+совпадение --- \texttt{(False, "URL запрещён политикой")});
+\texttt{interval(host)} --- по хосту или дефолт;
+\texttt{rewrite(url)} --- единственное «улучшение»: \texttt{arxiv.org/pdf/X}
+и \texttt{arxiv.org/abs/X} подменяются на \texttt{export.arxiv.org/pdf/X}
+(автоматическая загрузка arXiv разрешена только с export-зеркала);
+\texttt{rules} уходят в системный промпт планировщика, \texttt{forbidden\_sources}
+используются и сервером (400 при выборе такого источника), и UI (список «почему
+нельзя»).
+
+% =====================================================================
+\chapter{Движок: HTTP-клиент \texttt{PoliteClient}}
+% =====================================================================
+
+\texttt{core/http.py} --- весь сетевой стек ядра (urllib, без зависимостей).
+Класс решает пять задач: вежливость (интервалы), однопоточность на хост,
+ретраи с Retry-After, дисковый кэш GET-ответов, «стоп» на признаках блокировки.
+
+\section{Троттлинг: резервирование слотов}
+
+\begin{lstlisting}[style=py]
+def _throttle(self, host):
+    with self._lock:
+        now = time.monotonic()
+        slot = max(now, self._last.get(host, 0.0) + self.policy.interval(host))
+        self._last[host] = slot
+    if slot > now:
+        self._sleep(slot - now)
+\end{lstlisting}
+
+Каждый вызов \emph{резервирует} следующий свободный слот хоста под замком и спит
+\emph{вне} него. Следствие: $N$ потоков к одному хосту выстраиваются в очередь
+с шагом \texttt{interval}, не удерживая глобальный замок во время сна; разные хосты
+не синхронизируются. Дополнительно \texttt{\_host\_lock(host)} гарантирует
+\emph{одно активное соединение} к хосту (секция \texttt{with} вокруг
+\texttt{\_raw}) --- как в изначальном однопоточном клиенте.
+
+\section{Ретраи, Retry-After, Blocked}
+
+\begin{itemize}
+  \item Сетевые исключения (URLError/Timeout/OSError) --- экспоненциальная пауза
+        $\min(2^{n}\cdot 2,\ \mathrm{cap})$ и повтор (до \texttt{retries});
+  \item HTTP 429/5xx --- пауза из \texttt{Retry-After} (число секунд или HTTP-дата,
+        $\leq$300 c), иначе экспонента $\leq$120 c; если вызывающий задал
+        \texttt{max\_wait} и сервер просит больше --- немедленно
+        \texttt{HttpError} («кандидат пропущен»), чтобы не тормозить очередь скачивания;
+  \item HTTP 401/403 --- \texttt{Blocked}: хост заноится в
+        \texttt{self.blocked[host]}, и любые последующие запросы к нему в этом
+        запуске падают мгновенно с объяснением;
+  \item прочие 4xx (кроме 404, который возвращается как ответ) --- \texttt{HttpError}
+        с редактированием ключей (\texttt{redact()}:
+        \texttt{(api\_key$|$apikey$|$key$|$token)=...\,$\rightarrow$\,=***}).
+\end{itemize}
+
+\section{Кэш ответов}
+
+Только GET без \texttt{dest}: ключ ---
+\texttt{sha256(full\_url + sorted(headers))}, файл в
+\texttt{library/.http\_cache/}; TTL --- \texttt{cache\_ttl} (сутки) по mtime;
+запись --- \texttt{tmp + replace} (атомарно). Счётчик попаданий ---
+\texttt{stats["cache\_hits"]}; \texttt{stats} (requests/cache\_hits/retries)
+пишется в \texttt{run.json} (поле \texttt{http}) и показывается в UI запусков.
+
+\section{Скачивание файлов: валидация по первому чанку и «мёртвый хост»}
+
+\texttt{\_raw} при \texttt{dest!=None} пишет поток на диск кусками 64 KiB и на
+\emph{первом} куске проверяет магический заголовок по запрошенному Accept:
+\texttt{b"\%PDF"} для PDF, \texttt{b"\textbackslash x1f\textbackslash x8b"} для gzip ---
+иначе \texttt{HttpError("не PDF (лендинг или paywall)...")} без скачивания мегабайт.
+\texttt{max\_bytes} обрывает перелив. Для скачивания действуют укороченные
+параметры (\texttt{download\_timeout=25\,с}, \texttt{download\_retries=2},
+\texttt{max\_wait=20\,с}); хост, давший \texttt{dead\_after}=3 сбоя подряд,
+помечается в \texttt{\_fails} и дальше пропускается до конца запуска
+(\texttt{HttpError("... пропущен: N сбоев подряд")}).
+
+% =====================================================================
+\chapter{Движок: источники}
+% =====================================================================
+
+\section{Интерфейс \texttt{Source} и \texttt{Ctx}}
+
+\begin{lstlisting}[style=py]
+class Source:
+    name = ""; boolean = True; key_name: str|None = None; key_required = False
+    def available(self) -> (bool, str)   # ключ required, но пуст -> пропуск
+    def query_for(self, spec)            # spec.raw[name] или build_query(spec)
+    def build_query(self, spec) -> str
+    def search(self, spec, limit) -> (list[Record], info: dict)
+\end{lstlisting}
+
+\texttt{Ctx = \{client, email, keys, tool, log, pmc\}} --- всё, что нужно
+адаптеру. Общий конструктор булева выражения \texttt{bool\_expr(spec, fmt,
+op\_and, op\_or, op\_not)} склеивает OR-группы AND-ом и прицепляет
+\texttt{NOT (...)}, а \texttt{\_q(t)} решает, экранировать ли термин кавычками
+(если есть не-словесные символы) и сохраняет хвостовую \texttt{*}.
+
+\section{Восемь адаптеров}
+
+\begin{small}
+\begin{longtable}{@{}p{2.7cm}p{2.9cm}p{4.6cm}p{4.0cm}@{}}
+\toprule
+\textbf{Класс / name} & \textbf{Эндпоинт} & \textbf{Синтаксис запроса} & \textbf{Пагинация / особенности}\\
+\midrule
+\endhead
+PubMed \texttt{pubmed} & E-utilities esearch/efetch &
+  \texttt{"term"[tiab]} + \texttt{[dp]} + \texttt{free full text[sb]} &
+  idlist $\leq$10000; batches esummary/efetch по 100 PMID; XML-парсер
+  \texttt{parse\_pubmed}; \textbf{+PMC-ветка} (db=pmc) \\
+EuropePMC \texttt{europepmc} & REST /search &
+  \texttt{TITLE:/ABSTRACT:}, \texttt{PUB\_YEAR:[..]}, \texttt{OPEN\_ACCESS:y} &
+  cursorMark; поля core; OA-ссылки из fullTextUrlList; \texttt{hasSuppl};
+  \texttt{xml\_url}=fullTextXML \\
+arXiv \texttt{arxiv} & export/api/query &
+  \texttt{ti:/all:"..."}, \texttt{ANDNOT}, \texttt{cat:...}, \texttt{submittedDate:[...]} &
+  start/max\_results по 100; Atom; всегда OA, \texttt{pdf\_urls}=export.arxiv.org \\
+OpenAlex \texttt{openalex} & /works &
+  plain-поиск \texttt{search=} + \texttt{filter=} &
+  cursor; \textbf{ключ обязателен} (\texttt{key\_required}); abstract
+  реконструируется из inverted index (\texttt{inv\_abstract}) \\
+Crossref \texttt{crossref} & /works & \textbf{без булева} (\texttt{boolean=False}):
+  просто слова & cursor; \texttt{type:journal-article}; локальная доп.\ фильтрация strict \\
+SemanticScholar \texttt{semanticscholar} & graph/paper/search & без булева &
+  offset, глубина $\leq$1000; поля externalIds/openAccessPdf \\
+CORE \texttt{core} & api.v3 search/works & булев + \texttt{yearPublished>=..} &
+  offset; \textbf{ключ обязателен}; Bearer \\
+DOAJ \texttt{doaj} & /api/search/articles & \texttt{bibjson.title/abstract},
+  \texttt{AND NOT} & page/pageSize 50; всегда OA \\
+\bottomrule
+\end{longtable}
+\end{small}
+
+PMC-ветка PubMed (\texttt{build\_pmc\_query} и \texttt{\_\_search\_pmc}) --- тот же
+E-utilities c \texttt{db=pmc}: теги \texttt{[Title]/[Abstract]/[pdat]}; если
+API сообщает \texttt{fieldsnotfound}, запрос повторяется без тегов; сбой PMC-ветки
+не роняет PubMed-часть (поле \texttt{pmc.error}). В PMCID-записях
+\texttt{is\_oa=True} --- PMC по определению открытый.
+
+\texttt{SOURCE\_CLASSES} --- реестр по \texttt{name};
+\texttt{DEFAULT\_SOURCES} --- порядок по умолчанию для конфига:
+\texttt{openalex, pubmed, europepmc, arxiv, semanticscholar, crossref, core, doaj}.
+
+% =====================================================================
+\chapter{Движок: скачивание (\texttt{core/resolve.py})}
+% =====================================================================
+
+\section{Цепочка кандидатов}
+
+\texttt{Downloader.candidates(rec)} --- ленивый генератор
+\texttt{(kind, url, origin)}; порядок = приоритет, дедуп по URL:
+
+\begin{enumerate}
+  \item \texttt{pdf\_urls} самого источника (\texttt{origin="source"});
+  \item PMC OA Web Service \texttt{oa.fcgi?id=PMC...} --- если есть PMCID и PMC
+        включён; каналы из \textbf{официального} OA-сервиса: \texttt{pdf} и
+        \texttt{tgz} (пакет Open Access Subset), ftp-ссылки переписываются на
+        \texttt{https://ftp.ncbi.nlm.nih.gov/...} (сайт PMC не трогается);
+  \item Unpaywall по DOI (лениво, только если предыдущие не сработали;
+        \texttt{is\_oa is False} --- не запрашивается);
+  \item Europe PMC fullTextXML --- запасная «легальная копия» в XML,
+        если есть PMCID (в \texttt{pdf\_only}-режиме XML не пробуется).
+\end{enumerate}
+
+Каждый адрес проходит \texttt{policy.rewrite} + \texttt{url\_allowed}.
+
+\section{Пакет PMC и безопасность распаковки}
+
+\texttt{extract\_main\_pdf} выбирает из \texttt{tar.gz} основной PDF
+(\texttt{\_pick\_main\_pdf}: максимальный из 1~KB--80~MB, имя без
+\texttt{supp$|$media$|$appendix$|$additional$|$mmc\d$|$moesm$|$dataset}), читает
+\emph{только выбранный элемент} и пишет в \texttt{dest} --- распаковки по именам
+из архива нет вовсе, path traversal невозможен.
+\texttt{extract\_supp\_from\_tgz/zip} --- все прочие файлы (кроме разметки
+\texttt{.nxml/.xml/.sgm} и основного PDF) в \texttt{supp/<статья>/} через
+\texttt{\_safe\_member\_name} (плоское имя: кроме букв, цифр, точек, дефисов
+и пробелов всё заменяется, длина до 120) и \texttt{\_reserve} (\texttt{name\_2.pdf}...).
+Лимиты: 40 MB/файл, 200 MB/статья, 40 файлов.
+
+\section{\texttt{fetch(rec, pdf\_only, supplements)} --- статус одной статьи}
+
+\begin{lstlisting}[style=py]
+existing = self.lib.find(rec)
+if existing and (not pdf_only or existing["file"].lower().endswith(".pdf")):
+    ...; return "exists"
+for kind, url, origin in self.candidates(rec):
+    ... download -> tmp(.part) -> проверка _valid -> os.replace(tmp, dest)
+    rec.file = rel; return kind                    # "pdf" | "xml"
+if tried == 0 and not errs: return "no_pdf" if pdf_only else "no_oa"
+return "failed: " + "; ".join(errs[:3])
+\end{lstlisting}
+
+\texttt{\_valid}: размер $\geq$1000 байт + магическое начало
+(\texttt{\%PDF} / \texttt{<?xml$|$<article$|$<pmc-articleset}).
+Блок \texttt{tgz} после успешной распаковки удаляется; при
+\texttt{supplements=True} из того же пакета сразу извлекаются доп. материалы
+(\texttt{\_supp\_from\_tgz}). Статус возвращается вызывающему --- счётчики ведёт
+\texttt{Agent.download}.
+
+\section{Пакетные prefetch'и}
+
+До начала скачивания \texttt{prefetch\_pmc\_oa} (чанки по 60 PMCID) заполняет
+\texttt{self.\_pmc\_cache} --- вместо \texttt{oa.fcgi} на каждую статью;
+\texttt{prefetch\_supp\_flags} (чанки по 50) --- один lite-запрос Europe PMC
+\texttt{PMCID:a OR PMCID:b} ради признака \texttt{hasSuppl} (поле
+\texttt{auto\_supp\_check}). \texttt{check\_supplements} для одной статьи
+сначала смотрит ссылки источника, потом Europe PMC (PMCID, иначе DOI), и в конце
+--- признак tgz-канала PMC OA.
+
+% =====================================================================
+\chapter{Движок: библиотека на диске (\texttt{core/store.py})}
+% =====================================================================
+
+\section{layout и формат индекса}
+
+\begin{lstlisting}[style=tx]
+library/               (= cfg["out"], относительно cwd данных)
+|-- index.json         # {"records": {pk: Record.dict}, "aliases": {key: pk}, "tags": {pk: [...]}}
+|-- pdf/<источник>/Автор_Год_Название_1a2b3c4d.pdf     # folders_by_source=True
+|-- xml/<источник>/...xml
+|-- supp/<источник>/<имя статьи>/<файл доп. материалов>
+|-- runs/<YYYYmmdd-HHMMSS>/{run.json, results.csv, candidates.json}
+`-- .http_cache/<sha256>
+\end{lstlisting}
+
+Имя файла строит \texttt{path\_for}:
+\texttt{safe\_name(автор)}\_\texttt{год}\_\texttt{safe\_name(заголовок)}\_8hex,
+где 8hex --- \texttt{sha1(primary\_key)[:8]}; \texttt{safe\_name} транслитерирует
+(NFKD + отбрасывание не-ASCII) и заменяет не-буквенно-цифровое на
+\texttt{\_}. Регулярка \texttt{OURS =
+\textbackslash\_\textbackslash d\{8\}\textbackslash.(pdf$|$xml)(\textbackslash.tgz)?(\textbackslash.part)?\$}
+отличает «файлы агента» от чужих в папке --- очистка/поиск сирот трогает только их.
+
+\section{Параллельность записи: merge-save}
+
+Индекс пишут и веб-эндпоинты (поток FastAPI), и подпроцесс runner'а --- два
+процесса, один файл. Поэтому \texttt{save(merge=True)} под
+\texttt{SAVE\_LOCK}: перед записью перечитать файл с диска и сделать
+\texttt{setdefault} по records/aliases/tags (чужие добавления --- база), затем
+\texttt{tmp + os.replace}. Операции, где удаление намеренное
+(\texttt{delete}, \texttt{clean}), зовут \texttt{save(merge=False)}, иначе
+удалённые записи «воскреснут» с диска.
+
+\section{Поиск, регистрация, orphan-механика}
+
+\texttt{find(rec)} --- по всем ключам через \texttt{aliases}, с проверкой, что файл
+реально на диске. \texttt{register(rec)} --- запись под существующим pk (первый
+совпавший alias) либо под собственным \texttt{primary\_key}, плюс регистрация
+всех ключей в aliases.
+
+\texttt{orphan\_files(fresh=15)} --- файлы статей, которых нет в индексе (следы
+потерянной записи); свежескачанные (<15~с) не считаются --- их регистрация может
+идти прямо сейчас. \texttt{adopt\_orphans} создаёт для них записи
+\texttt{status="recovered"} (имя источника --- из имени папки, заголовок --- из
+имени файла без хвоста). UI показывает счётчик «без индекса» и кнопку возврата.
+
+\texttt{purge\_parts} удаляет \texttt{*.part}; \texttt{prune\_empty} --- пустые
+папки источников и supp (снизу вверх). \texttt{stats()} --- числа и байты по
+pdf/xml/supp/cache/runs + \texttt{indexed}. \texttt{clean(runs, cache, articles)}
+--- пакетная чистка с приведением индекса в соответствие диску.
+\texttt{organize(dry\_run)} --- перенос плоских файлов в
+\texttt{pdf/<источник>/} с переездом доп. материалов и правкой \texttt{file}
+в индексe.
+
+\section{Запись отчёта запуска}
+
+\texttt{write\_run(run\_id, meta, records, candidates)}:
+\texttt{run.json} (meta как есть, indent=2, ensure\_ascii=False),
+\texttt{candidates.json} --- \textbf{полный} список найденных
+($\{$"pk":..., поля Record$\}$, indent=1), \texttt{results.csv} ---
+UTF-8-BOM, колонки \texttt{n,status,score,year,title,authors,doi,pmid,pmcid,
+arxiv\_id,sources,cited\_by,is\_oa,file,url} (Excel открывает кириллицу корректно).
+
+% =====================================================================
+\chapter{Движок: оркестратор \texttt{Agent}}
+% =====================================================================
+
+\section{Сборка объекта}
+
+\texttt{Agent(cfg, log)} в \texttt{\_\_init\_\_}: \texttt{Policy()} (+ ускорение
+NCBI до 10 запр./с при наличии ключа), \texttt{Library(cfg["out"])} c немедленным
+\texttt{purge\_parts()}, \texttt{PoliteClient} с UA
+\texttt{"litagent/1.0 (mailto:e-mail)"}, \texttt{make\_sources(ctx)} +
+\texttt{\_attach\_custom\_sites()} (сайт с невалидным описанием или занятым именем
+пропускается с логом; добавляется его \texttt{min\_interval} в политики и
+\texttt{llm\_info} в контекст LLM), \texttt{Downloader}, \texttt{run\_id =
+\%Y\%m\%d-\%H\%M\%S}, пустые \texttt{runlog/found}.
+
+\section{Поиск: параллельно, но «источник не валит запуск»}
+
+\texttt{search(specs, names, limit)} строит задачи
+\texttt{[(spec, name)]} и гоняет их в \texttt{ThreadPoolExecutor(10)}. Логика
+\texttt{one(spec,name)}:
+
+\begin{itemize}
+  \item \texttt{disabled} (словарь под замком): источник, давший
+        \texttt{Blocked} или недоступный по ключу, выключается для всех задач;
+  \item сырой запрос \texttt{spec.raw[name}] с \texttt{HttpError} --- один повтор
+        без него (\texttt{info["raw\_failed"]});
+  \item успех: \texttt{r.sources=[name]} для всех, локальный фильтр
+        \texttt{spec.local\_ok(r, strict=not src.boolean)} --- у небулевых
+        источников (Crossref/S2) группы проверяются дома;
+  \item запись $\{$source, spec, found, fetched, kept, query, translation, error?$\}$
+        $\rightarrow$ \texttt{runlog} (потом в \texttt{run.json.queries}).
+\end{itemize}
+
+Возврат --- \texttt{dedupe(allrecs)}; сразу \texttt{update\_run(\{"queries":
+runlog\})}, чтобы запросы пережили Ctrl+C.
+
+Ранжирование \texttt{rank}: сортировка
+\texttt{(-score (пустой = 5.0), -len(sources), -cited\_by)}
+--- LLM-оценка важнее, затем «статью нашли несколько баз», затем цитирования.
+\texttt{track\_found} накапливает \texttt{self.found} (склеивая дубли) --- это
+будущий \texttt{candidates.json}.
+
+\section{Живучесть отчёта: begin\_run / note\_progress / partial}
+
+\texttt{begin\_run} создаёт \texttt{runs/<id>/run.json} СРАЗУ со
+\texttt{status:"running"} и параметрами; \texttt{update\_run} дописывает поля
+(specs, rounds, queries); \texttt{note\_progress} --- после КАЖДОЙ скачанной
+статьи обновляет счётчики; \texttt{write\_partial\_report} (в
+\texttt{except KeyboardInterrupt} команд runner'а) --- то же плюс
+\texttt{status:"interrupted"} и \texttt{candidates.json}. Поэтому отменённый
+запуск остаётся в UI с параметрами и всем, что успело скачаться.
+
+\section{Скачка: скользящее окно}
+
+Ядро \texttt{Agent.download} --- событийный цикл на futures без семафоров:
+
+\begin{lstlisting}[style=py]
+def fill():
+    while len(pending) < self.workers and attempts < cap and \
+          (unlimited or got + len(pending) < max_downloads):
+        r = next_record()
+        if r is None: return
+        attempts += 1
+        pending[ex.submit(self.downloader.fetch, r, pdf_only, supplements)] = r
+
+fill()
+while pending:
+    finished, _ = wait(list(pending), return_when=FIRST_COMPLETED)
+    for fut in finished: collect(fut)   # учёт/индекс — только в главном потоке
+    fill()
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{cap = len(records)} при безлимита иначе \texttt{max\_downloads*4}
+        (x10 для pdf\_only: «без PDF» отсеивается много);
+  \item \texttt{collect}: статус записи, инкремент счётчика,
+        \texttt{lib.register + lib.save} после каждого успеха
+        (\texttt{counts["supp"]} $+=$ \texttt{len(r.supp)}), авто-тег при
+        \texttt{auto\_tags} (сбой тегов глотается), лог-строка
+        \texttt{"[N] pdf Иванов (2024) ..."};
+  \item \texttt{next\_record} пропускает не-OA при \texttt{oa\_only}
+        ($\rightarrow$ \texttt{skip:not\_oa});
+  \item \texttt{pdf\_only}: сортировка «вероятный PDF сначала»
+        (\texttt{pdf\_urls/pmcid/is\_oa}), чтобы окна не тратились заведомо мимо;
+  \item Ctrl+C: \texttt{with ThreadPoolExecutor} дожидается воркеров,
+        готовые futures собираются, индекс сохранён.
+\end{itemize}
+
+\texttt{download\_until(records, target, ...)} --- внешний цикл «набрать N PDF»:
+качает пакет, не добирает --- вызывает \texttt{more(round)} (делегат к
+\texttt{make\_deepener}), который повторяет поиск с лимитом на источник
+$\times 2^{\mathrm{раунд}}$ (потолок \texttt{deepen\_limit\_cap}), отфильтровывая
+уже виденные ключи; остановка по достижению цели, пустой выдаче или
+\texttt{deepen\_rounds}.
+% =====================================================================
+\chapter{Внутренний драйвер: \texttt{server/runner.py}}
+% =====================================================================
+
+Модуль запускается как \texttt{python -m server.runner <cmd> ...}. Это НЕ CLI для
+пользователя (справка \texttt{add\_help=False}), а программный интерфейс веб-бэкенда:
+argparse-подкоманды \texttt{manual$|$auto$|$check$|$download} ровно те, что
+генерирует \texttt{build\_searchargv/post\_run\_download/post\_check}.
+
+\section{Разбор аргументов и применение переопределений}
+
+\texttt{build\_parser()} собирает субпарсеры; общий набор флагов ---
+\texttt{\_common()}: строки (\texttt{--config --out --sites-file --email --sources
+--site --topics-file --goal-file --presets-file --llm-url --model
+--gigachat-ca-bundle}), числа (\texttt{--limit --year-from --year-to --workers
+--max-downloads --deepen-rounds --rounds --min-results}, \texttt{-n/--count}),
+булевы (\texttt{--no-pmc --oa-only --title-only --strict --no-download --pdf-only
+--supplements --auto-tags --dry-run --flat --no-llm --llm-filter}),
+выбором --- \texttt{--llm-provider}, \texttt{--gigachat-scope}.
+
+\texttt{apply\_overrides(cfg, a)} модифицирует конфиг флагами и выводит производные
+семантики:
+
+\begin{itemize}
+  \item \texttt{--count N} $\Rightarrow$ принудительный \texttt{pdf\_only=True}
+        («N статей» = N реально скачанных PDF) и
+        \texttt{cfg["max\_downloads"]=N};
+  \item \texttt{--pdf-only} $\Rightarrow$ \texttt{oa\_only=True} и конфликт с
+        \texttt{--no-download} (выход с объяснением);
+  \item \texttt{--site NAME} --- единственный сайт (сверка с реестром и
+        forbidden; взаимно исключается с \texttt{--sources});
+  \item источники не заданы явно $\Rightarrow$ к \texttt{cfg["sources"]}
+        дописываются включённые пользовательские сайты из \texttt{custom\_sites.json};
+  \item \texttt{--flat/--no-pmc/--workers/--supplements/--auto-tags} --- правки
+        соответствующих ключей конфига.
+\end{itemize}
+
+\section{\texttt{cmd\_manual} --- пошагово}
+
+\begin{enumerate}
+  \item \texttt{load\_config}; пресет: \texttt{--preset} подмешивается через
+        \texttt{presets.apply} (см.\ ниже), \texttt{--save-preset} снимает
+        \emph{до} \texttt{apply\_overrides} слепок аргументов
+        (\texttt{presets.snapshot}) --- иначе в пресет утекут производные флаги;
+  \item разбор мини-языка: \texttt{-q} $\rightarrow$ \texttt{parse\_topic(t,
+        **common)}, \texttt{--group} парсится и его группы \emph{дописываются к
+        каждому} спеку, \texttt{--exclude} $\rightarrow$ через \texttt{parse\_topic("-x")},
+        \texttt{--raw src=q} $\rightarrow$ в \texttt{spec.raw}, темы из файла
+        (\texttt{--topics-file}, строки с \texttt{\#} --- комментарии);
+  \item \texttt{dry\_run} $\rightarrow$ напечатать \texttt{build\_queries} (какие
+        строки уйдут в каждый источник) и выйти 0 --- на этом работает кнопка
+        предпросмотра запросов;
+  \item \texttt{begin\_run("manual", specs, run\_params(...))} --- отчёт создан;
+  \item \texttt{records = agent.search(...)}; \texttt{agent.track\_found} ---
+        кандидаты переживут отмену; на \texttt{KeyboardInterrupt} ---
+        \texttt{write\_partial\_report} и проброс;
+  \item \texttt{more = make\_deepener(...)};
+        \texttt{finish\_and\_report(agent, "manual", specs, records, a, cfg, more=more)}.
+\end{enumerate}
+
+\section{\texttt{finish\_and\_report}: скачка, отчёт, лог}
+
+Порядок: \texttt{agent.rank} $\rightarrow$ таблица топ-15
+(\texttt{table()}: «OA/--/? [источники] s=оценка Автор (год) заголовок») $\rightarrow$
+если не \texttt{no\_download}: выбор \texttt{download\_until} (для
+\texttt{--count}/безлимита) или \texttt{download} (фиксированный потолок), лог
+«Скачивание заняло N с (потоков: X; запросов: Y, повторов: Z)» (считается по
+дельте \texttt{client.stats}); поле \texttt{target:\{requested,reached,candidates\}}
+или \texttt{unlimited}; при \texttt{pdf\_only} --- отсев записей без PDF в
+\texttt{pdf\_only:\{with\_pdf,dropped,no\_pdf,not\_checked,dropped\_titles\}};
+\texttt{agent.finish(...)} пишет финальный \texttt{run.json}/CSV/candidates и
+печатает «отчёт запуска: <путь>» --- ту самую строку, по которой JobManager
+находит run\_id. Обёртка \texttt{finish\_and\_report} ловит
+\texttt{KeyboardInterrupt} ради partial-отчёта и пробрасывает код возврата 130
+(\texttt{main}).
+
+\section{\texttt{cmd\_auto}}
+
+Цель $\rightarrow$ заметки (\texttt{Notes.load(*paths)}, путь не найден ---
+выход) $\rightarrow$ \texttt{make\_llm} (\texttt{ping} не прошёл --- лог с
+причиной и продолжаем с эвристикой, \texttt{llm=None}) $\rightarrow$
+\texttt{auto\_search(agent, llm, notes, goal, names, defaults, rounds, min\_results)}
+$\rightarrow$ \texttt{track\_found} + \texttt{update\_run(specs, rounds: plan\_log,
+topics)} $\rightarrow$ опциональный \texttt{llm\_filter} (порог
+\texttt{min\_score}) $\rightarrow$ deepener, углубляющий \emph{последний реально
+работавший} набор источников (\texttt{used} считается из \texttt{runlog} по
+\texttt{round == last}) с пост-фильтром $\rightarrow$
+\texttt{finish\_and\_report(..., \{"goal": goal, "rounds": plan\_log\})}.
+
+\section{\texttt{cmd\_check} и \texttt{cmd\_download}}
+
+\texttt{check} --- по каждому доступному источнику тестовый поиск
+\texttt{"machine learning", limit=1}: строки «OK найдено N, первая: ...» /
+«FAIL тип: текст»; затем пинг LLM. Код возврата 1, если был хотя бы один FAIL.
+
+\texttt{download} --- скачивание по выбору из \texttt{candidates.json}
+(флаг \texttt{--select "1,3,5-8"} разбирает \texttt{parse\_selection}: «все/all/*»,
+«нет/0/-», числа и диапазоны; неверные токены собираются в \texttt{bad}).
+После скачивания \textbf{обновляет статусы в самом candidates.json}
+(\texttt{status/file} выбранных) и сохраняет индекс --- панель «Найденные статьи»
+остаётся актуальной для повторного выбора.
+
+\section{\texttt{LITAGENT\_WEB\_PARAMS}}
+
+\texttt{run\_params} мержит в отчёт JSON формы поиска, переданный JobManager'ом
+через окружение (флаг $\rightarrow$ $\{$params$\}$ $\rightarrow$ env $\rightarrow$
+\texttt{run.json.params}, помеченный \texttt{"web": true}). Это сохраняет форму
+запуска даже тогда, когда CLI-argv её не несёт (например, группы и raw-карта).
+
+% =====================================================================
+\chapter{Авто-режим: \texttt{core/planner.py} и \texttt{core/llm.py}}
+% =====================================================================
+
+\section{Промпт планировщика}
+
+\texttt{SCHEMA} фиксирует ответ модели:
+\texttt{rationale, sources[], groups[[term, synonym]], exclude[], year\_from/to,
+open\_access\_only, title\_only, arxiv\_categories[], raw\{\}, max\_per\_source}.
+\texttt{build\_system(policy, notes, available)} склеивает блоки в жёстком порядке:
+роль («reply with ONE JSON object») $\rightarrow$ схема $\rightarrow$ правила
+планирования (перевод терминов в английский, 2--4 группы, без операторов внутри
+терминов, подбор источников по тематике) $\rightarrow$ «HARD RULES» из
+\texttt{policy.rules} $\rightarrow$ AVAILABLE SOURCES (about из policies + своих
+сайтов) $\rightarrow$ SYNTAX HINTS $\rightarrow$ одиночный источник (если задан)
+$\rightarrow$ USER-ADDED (полные \texttt{llm\_details()}) $\rightarrow$ заметки из
+файла ($\leq$320 символов на строку, \texttt{PLAN\_NOTE\_LEN}) $\rightarrow$
+AGENT-строки $\rightarrow$ USER NOTES (высший приоритет).
+
+\section{\texttt{request\_plan} и «русский повтор»}
+
+Модель часто отдаёт нечистый JSON --- \texttt{extract\_json} (срезка
+\texttt{<think>}, \texttt{```json}, балансировка скобок по состоянию
+строка/экран). Если цель кириллическая и термины плана тоже --- автоматический
+повторный запрос «Translate ALL terms to English и верни JSON снова»; принимается
+только если вторая попытка без кириллицы.
+
+\texttt{normalize\_plan} переживает «обёртки» $\{$"plan": \{...\}$\}$ (2 уровня),
+ключи в другом регистре, группы строкой/словарём, sources строкой;
+алиасы имён источников (\texttt{\_SRC\_ALIASES}: «semantic scholar», «s2», «epmc», ...)
+нормализуются \texttt{\_norm\_source} с приведением к регистронезависимому слитному
+написанию. \texttt{plan\_to\_spec} отсекает лишнее (групп $\leq$6, терминов $\leq$8,
+исключений $\leq$6, arxiv-категорий $\leq$5), инвертирует перепутанные годы,
+лимит $\leftarrow$ план, но явный пользовательский лимит главнее.
+
+\section{Эвристика без LLM}
+
+\texttt{heuristic\_plan} извлекает: «за последние N лет» (regex RU/EN) $\rightarrow$
+\texttt{year\_from}; «открытый доступ/open-access» $\rightarrow$ OA; явные 4-значные
+годы $\rightarrow$ диапазон; мини-язык \texttt{";"/"|$|$"} через
+\texttt{parse\_topic}; иначе --- до 4 токенов $\geq$3 символов вне стоп-листа
+(\texttt{\_STOP}: RU/EN служебные + «study/paper/...»). Кириллица в токенах
+добавляет в rationale предупреждение «кириллица не переводится».
+
+\section{Цикл \texttt{auto\_search}}
+
+\begin{lstlisting}[style=py]
+for rnd in range(1, rounds+1):
+    names = agent.check_sources(plan.sources)
+    recs = agent.search([plan.spec], names, plan.limit)     # + предупреждения notes.warnings
+    plan_log.append({"round": rnd, "source": plan.source, "plan": plan.raw_plan,
+                     "spec": ..., "unique_after": len(allrecs)})
+    if rnd >= rounds or llm is None: break
+    verdict, reason, new = review_plan(llm, ...)   # {"verdict": ok|too_few|too_broad|off_topic, "plan": {...}}
+    if verdict == "ok" and len(allrecs) >= min_results: break
+    if new is None: break
+    plan = new
+return allrecs, specs, plan_log
+\end{lstlisting}
+
+\texttt{summarize\_results} для ревью --- построчная сводка runlog
+(«openalex: total hits 1203, fetched 60, kept 58 $\mid$ translation: ...»,
+ошибки/пропуски) + 12 названий примеров.
+
+\texttt{llm\_filter} бьёт записи на пакеты по 6, грейдит параллельно
+(ThreadPool $\leq$4; локальная Ollama всё равно считает последовательно,
+облачная --- выигрывает), оценки пишутся в \texttt{r.score}, фильтр оставляет
+\texttt{score >= min\_score} или без оценки (сбой пакета не удаляет статьи).
+
+\section{Клиент LLM}
+
+Три транспорта за одним интерфейсом \texttt{chat/chat\_json/ping}:
+\texttt{ollama} (\texttt{/api/chat}, \texttt{format:"json"}, \texttt{think:false}
+с фолбэком для старых версий, \texttt{num\_ctx} из \texttt{\_ctx\_for}:
+потребный размер из длины промпта, удвоением до 32768),
+\texttt{openai}-совместимый (\texttt{/chat/completions}, Bearer опционально),
+\texttt{gigachat} (OAuth-обмен: \texttt{gigachat\_key = base64("ClientID:Secret")},
+POST \texttt{/oauth} с scope и RqUID, токен кэшируется под замком до
+\texttt{expires\_at}, 401 $\rightarrow$ принудительное обновление и одна повторная
+попыта; TLS --- сертификат Минцифры: \texttt{ca\_bundle} или системное
+хранилище, текстовая подсказка при SSLCertVerificationError).
+\texttt{chat\_json(system, user, retries=2)}: невалидный JSON $\rightarrow$
+повтор с дописанным требованием «ONE valid JSON object and nothing else».
+
+\section{Заметки пользователя (\texttt{core/notes.py})}
+
+Формат .tex-аналитики --- карточки \texttt{\textbackslash begin\{syscard\}\{Заголовок источника\}}
+с \texttt{\textbackslash row\{Синтаксис запросов\}\{...\}} и пр.;
+\texttt{map\_title} связывает заголовок с именем источника по regex-таблице;
+\texttt{clean\_tex} разворачивает экранированные символы, снимает макросы со
+скобками (итеративно), конвертирует стрелки; \texttt{read\_group} --- ручной
+балансировщик \texttt{\{...\}} (учитывает \texttt{\textbackslash\textbackslash(}).
+\texttt{\% AGENT: ...} --- строки, адресованные агенту напрямую.
+warnbox/notebox $\rightarrow$ глобальные заметки. Всё это встраивается в
+системный промпт; \texttt{warnings(source)} добавляет в лог предупреждения из
+строки «Статус данных» («противореч...», «вторичн...»). .md/.txt читаются как
+пользовательский текст без разбора.
+
+% =====================================================================
+\chapter{Свои сайты, пресеты, авто-теги}
+% =====================================================================
+
+\section{\texttt{core/customsites.py}: формат \texttt{Site}}
+
+Описание сайта (JSON, ~35 полей) --- это одновременно конфиг адаптера и текст для
+LLM. Группы полей:
+
+\begin{small}
+\begin{tabular}{@{}p{5.4cm}p{9.2cm}@{}}
+\toprule
+\textbf{Группа} & \textbf{Поля}\\
+\midrule
+адрес & \texttt{search\_url} (https; http лишь localhost), \texttt{host} (readonly)\\
+запрос & \texttt{query\_param}, \texttt{query\_style: boolean$|$plain},
+  \texttt{op\_and/or/not}, \texttt{quote\_phrases},\\
+  & \texttt{query\_template} (обязателен \texttt{\{query\}}), \texttt{static\_params}\\
+фильтры & \texttt{year\_from/to\_param+fmt} (\texttt{\{year\}}), \texttt{oa\_param/oa\_value}\\
+выдача & \texttt{limit\_param}, \texttt{max\_per\_request}, \texttt{pagination: page$|$offset$|$none},
+  \texttt{page\_param/page\_start}\\
+ключ & \texttt{key\_env} (имя переменной; сам ключ в файл не пишется), \texttt{key\_param} или
+  \texttt{key\_header+key\_prefix}\\
+разбор & \texttt{results\_path}, \texttt{total\_path}, \texttt{fields\{title,authors,year,doi,abstract,}\\
+  \texttt{pdf\_url,url,venue,is\_oa,cited\_by,keywords\}}, доп.\ материалы:
+  \texttt{supp\_flag}, \texttt{supp\_path}, \texttt{supp\_url} (\{id\},\{doi\}), \texttt{id\_param}\\
+вежливость/метаданные & \texttt{min\_interval}, \texttt{about}, \texttt{notes},
+  \texttt{enabled}, \texttt{origin}\\
+\bottomrule
+\end{tabular}
+\end{small}
+
+\textbf{Пути в JSON} задаются строкой: \texttt{a.b} --- вложенные ключи,
+\texttt{authors[].name} --- поле у каждого элемента списка
+(\texttt{get\_path}). \textbf{Пользовательские сайты поддерживают только GET и
+JSON-ответы:} HTML-выдачи не разбираются на уровне клиента
+(\texttt{fetch\_json}: «ответ не JSON (HTML-страницы агент не разбирает; нужен API)»).
+
+\texttt{CustomSource.search(spec, limit)} --- универсальный цикл: сборка
+параметров $\rightarrow$ fetch\_json $\rightarrow$ \texttt{\_items} (первая
+страница при пустом results\_path кидает понятную ошибку с верхним уровнем
+ключа) $\rightarrow$ \texttt{record\_from} (+\_supp для доп.\ материалов)
+$\rightarrow{}$ переход по page/offset; стоп по пустой странице, недобору
+страницы или \texttt{fetched >= found}; 200 итераций как предохранитель.
+
+\texttt{validate(pol)} перечисляет ошибки человеческим языком (список строк);
+\texttt{name\_error} --- имя по regex \texttt{\^{}{[}a-z{]}{[}a-z0-9\_{]}\{1,30\}\$},
+занятость встроенным/запрещённым. \texttt{SiteRegistry.load} при битом файле
+ставит \texttt{reg.error} и живёт без сайтов; \texttt{save} в этом состоянии
+запрещён (не затирать). \texttt{llm\_details()/llm\_info()} --- текстовое
+описание сайта для промпта (Request/Query syntax/Year filter/Paging/API key/Notes).
+
+\texttt{guess\_mapping(data)} (для кнопки «probe»): обход до глубины 3 в поиске
+списков словарей, приоритет имён \texttt{results/items/...}, перебор
+\texttt{\_FIELD\_CANDIDATES} (\texttt{title$\rightarrow$[title,name,display\_name,headline]},
+pdf\_url$\rightarrow$[pdf\_url,downloadUrl,openAccessPdf.url,...]) и
+\texttt{\_TOTAL\_CANDIDATES} (\texttt{meta.count}, \texttt{hits.total.value}, ...).
+Это подсказки --- пользователь правит в опроснике.
+
+\section{\texttt{core/presets.py}}
+
+\texttt{presets.json} = \texttt{\{"presets": \{имя: \{description, saved, args\}\}\}}.
+Ключи args ограничены списками \texttt{LIST\_KEYS} (query, group, exclude, raw,
+arxiv\_cat --- дополняются при apply), \texttt{FLAG\_KEYS} (включаются OR),
+\texttt{VALUE\_KEYS} (числа/строки; берутся из пресета, только если не заданы в
+CLI; явный выбор источников/числа в CLI \emph{заменяет} пресет целиком).
+\texttt{to\_cli(args)} собирает готовую строку «litagent manual -q ... --limit ...»
+--- UI показывает её на карточке пресета.
+
+\section{\texttt{core/tags.py}}
+
+\texttt{suggest\_tags(rec)}: (1) \texttt{split\_keywords} --- keyword-поля
+источников (строка/список/вложенные словари, разделители \texttt{;$|$,$\backslash$
+n}, \texttt{/} сохраняется: «Crispr/cas» --- один термин), регистр источника
+бережётся (GNN, CRISPR-Cas9); (2) если мало --- \texttt{title\_phrases}
+(капитализированные последовательности + 3/2-граммы + одиночные слова, с подавлением
+подстрочных фраз через \texttt{subseq}); (3) если всё мало ---
+\texttt{text\_terms} (слова аннотации $\geq$5 букв, встречающиеся $\geq$2 раз).
+Фильтрует стоп-лист (служебные RU/EN, научный шум «study/method/...»,
+MeSH-демография «adult, aged, ...»), длина $\leq$4 слов / 32 символа,
+до 6 тегов. Ручные теги без \texttt{force} не перетираются.
+% =====================================================================
+\chapter{Фронтенд: \texttt{static/index.html}}
+% =====================================================================
+
+Весь интерфейс --- один файл на $\approx$2000 строк: `<style>` (CSS-переменные,
+тёмная тема), разметка семи страниц (\texttt{\#page-search}, \ldots, \texttt{\#page-config}), `<script>` без единой внешней зависимости и без сборщика. Никаких
+фреймворков; шаблонизация --- строковые литералы + \texttt{esc()}.
+
+\section{Утилитный минимум}
+
+\begin{lstlisting}[style=js]
+const $=(s,root)=>(root||document).querySelector(s), $$=(s,root)=>[...(root||document).querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});
+  let data=null; try{data=await r.json();}catch(e){}
+  if(!r.ok){const e=data&&data.error;const err=new Error(typeof e==="string"?e:"Ошибка запроса");
+            err.detail=e;err.status=r.status;throw err;}
+  return data;
+}
+\end{lstlisting}
+
+\texttt{api} --- единственная точка выхода в сеть: разбор \texttt{\{"error":...\}}
+в \texttt{Error} (сохраняются \texttt{detail} --- словарь полей для конфига, и
+\texttt{status}); вызовы обёрнуты в \texttt{toast(e.message,"bad")}.
+\texttt{confirmBox(title,text)} --- промис-подтверждение через модалку (вместо
+\texttt{confirm}: стилизуема и переводится языковым движком). \texttt{toast} ---
+4.2 с с fade-out. \texttt{fileHref(f)= "/files/"+f.split("/").map(encodeURIComponent)...}
+--- все ссылки на PDF/XML идут через защищённый роут отдачи файлов.
+
+\section{Навигация: hash-роутер с историей}
+
+\begin{lstlisting}[style=js]
+const loaders={search:loadSearch,library:loadLibrary,runs:loadRuns,modules:loadModules,
+               presets:loadPresets,sites:loadSites,config:loadConfig};
+function showPage(name,arg,fromPop){
+  ...toggle .active...
+  const hash="#"+name+(arg?"/"+arg:"");
+  routedHash=hash;
+  if(location.hash!==hash){ fromPop?history.replaceState(null,"",hash):history.pushState(null,"",hash); }
+  loaders[name](arg).catch(e=>toast(e.message,"bad"));
+}
+window.addEventListener("popstate",routeHash); window.addEventListener("hashchange",routeHash);
+\end{lstlisting}
+
+Формат \texttt{\#runs/20261211-010203}, \texttt{\#modules/forest\_plot} --- вторая
+сегментная часть передаётся лоадеру аргументом (\texttt{openRun}/{\,}openModule).
+Защита от двойной загрузки: \texttt{routeHash} игнорирует хеш, который сам же
+установил (\texttt{routedHash}), т.\,к. на «назад» прилетают и popstate, и
+hashchange. Кнопки навигации --- делегированный клик по \texttt{\#nav}.
+
+\section{Страница «Поиск»}
+
+Две формы (manual/auto) переключаются сегментом \texttt{\#mode-seg}
+(\texttt{form-manual/form-auto}). Общий каркас: чипы источников
+(\texttt{sourceChips} $\rightarrow$ \texttt{data-src}, мультивыбор), чипы-флаги
+(\texttt{data-flag}), поля \texttt{numVal(id)}. Функция
+\texttt{syncUnlimited} связывает флаг «unlimited» с блокировкой полей
+max\_downloads/count и снятием no\_download (зеркало серверной валидации).
+
+\texttt{manualPayload()/autoPayload()} собирают ровно тот JSON, который ожидает
+\texttt{build\_search\_argv}: topics[] (строки textarea), preset, group[], exclude[],
+raw (пары \texttt{src=query} из textarea), arxiv\_cats[], save\_preset/preset\_desc,
+goal/rounds/min\_results/min\_score для auto + все флаги через
+\texttt{flagPayload}. POST \texttt{/api/search} $\rightarrow$
+\texttt{attachJob(r.job.id)}.
+
+Дополнительно страница показывает \texttt{\#search-warn} (нет e-mail), подсказку
+«Заметки для модели: ...» из конфига и перехватывает \texttt{localStorage.
+litagent\_picos\_query} $\rightarrow$ тема подставляется в форму (мост из модуля
+PICOS, \S\ref{sec:modules-ch}).
+
+\section{Консоль задачи}
+
+\texttt{attachJob(id)} $\rightarrow$ цикл \texttt{pollJob()} каждые 900 мс:
+GET \texttt{/api/jobs/<id>?since=N}, новые дописываются в \texttt{\#console}
+спанами \texttt{.ln} (автопрокрутка, только если пользователь у нижнего края);
+\texttt{jobSince=j.total}. По завершении --- бейдж (готово/ошибка (код N)/
+отменено), остановка таймера, и если есть \texttt{run\_id} ---
+\texttt{renderJobResult(run)}: плитки (уникальных записей, PDF, уже было, XML,
+без PDF/ошибок, цель по PDF), ссылка «Открыть полный отчёт» и панель выбора
+статей \texttt{pickPanel(run.id,cands)} (см.\ ниже) либо таблица результатов.
+
+\texttt{pickPanel} рисует чекбокс-таблицу всех \texttt{candidates}: авторы, год,
+источники, бейдж доступности («PDF возможен» --- есть pdf\_url/PMCID/is\_oa),
+статус скачивания; кнопки «Скачать выбранное» $\rightarrow$ POST
+\texttt{/api/runs/<id>/download} $\{$select:[...номера], oa\_only, pdf\_only,
+supplements, workers$\}$, фильтры «только OA/только с PDF», «скачать всё».
+Отправка --- фоновая задача; прогресс снова через pollJob.
+
+\section{Страница «Библиотека»}
+
+\texttt{loadLibrary()} тянет \texttt{/api/library?sort=...} один раз на вход,
+дальше перерисовывает локально (\texttt{libFiltered}: поиск по подстроке,
+фильтр источника, тегов, доп.\ материалов; чипы \texttt{renderTagFilter}).
+Постраничный рендер: \texttt{libShown=60}, кнопка «ещё». Карточка записи:
+статус-бейдж (pdf/xml/exists/failed...), ссылки \texttt{fileHref}, теги
+(редактируемые: чипы + input + «+ тег»; авто-тег --- POST tags/auto), доп.
+материалы (список, «докачать» $\rightarrow$ supplements/fetch, ручной URL,
+удаление), цитирования (кнопка $\rightarrow$ /api/library/citations), удаление
+с мультивыбором (\texttt{libSel}), стат-плитки сверху из \texttt{stats} (+orphan
+«без индекса»). Консольные операции (чистка кэша/удаление запусков) ---
+через confirmBox и toast-ответы сервера.
+
+\section{Страница «Запуски»}
+
+\texttt{loadRuns()} --- таблица последних $\leq$200 запусков: id (человеческий
+\texttt{fmtRunId}), режим, тема/цель, статус, уникальные, скачанные
+(\texttt{PDF 3 + 2 уже есть, XML 1, доп. 4}), HTTP-статистика (запросы, повторы).
+\texttt{openRun(id)} --- детали: параметры (run.json.params), запросы по
+источникам (queries: найдено/взято/после фильтра/translation), счётчики,
+кнопка «Повторить в форме» (\texttt{run-repeat}: цель/темы/источники/годы/лимиты
+подставляются в поиск), candidates-панель или results-таблица, удаление запусков.
+
+\section{Страница «Модули»}
+\label{sec:modules-ch}
+
+Каталог: GET \texttt{/api/modules} (один раз, кэш \texttt{modData}); чипы
+категорий из \texttt{categories} со счётчиками; поиск по
+title+description+features; карточка --- SVG-иконка из словаря
+\texttt{MOD\_ICONS[manifest.icon]} (18 inline-иконок, stroke=currentColor),
+2-строчный заголовок (ellipsis), описание, $\leq$4 чипа фич + «+N», кнопки.
+Открытие модуля:
+
+\begin{lstlisting}[style=js]
+function frameGo(url){ const fr=$("#mod-frame");
+  try{ fr.contentWindow.location.replace(url); }catch(e){ fr.src=url; } }
+function openModule(id){
+  $("#mod-newtab").href="/modules/"+encodeURIComponent(id)+(window.langQs?langQs():"");
+  frameGo("/modules/"+encodeURIComponent(id)+(window.langQs?langQs():""));
+  if(location.hash!=="#modules/"+id) history.replaceState(null,"","#modules/"+id);
+}
+\end{lstlisting}
+
+iframe грузит \texttt{/modules/<id>} в режиме страницы (сервер подмешивает
+переводчик, если активен EN). \texttt{location.replace} --- чтобы смена адреса
+внутри iframe не создавала записей истории: иначе кнопка «назад» откатывала бы
+iframe на \texttt{about:blank} (пустой экран), а не в каталог. Мост PICOS:
+модуль пишет \texttt{localStorage.litagent\_picos\_query}, фронт при входе на
+«Поиск» забирает и очищает его.
+
+\section{Страницы «Сайты» и «Конфиг»}
+\label{sec:sites}
+
+«Сайты»: секции встроенных (чипы), запрещённых (имя + текст политики из
+\texttt{forbidden\_sources}) и своих карточек (вкл/выкл, редактирование,
+удаление, «проверить»). Форма добавления --- пошаговый опросник, полностью
+сервероглазный: \texttt{collectSiteForm()} $\rightarrow$ POST \texttt{/api/sites/probe}
+(поле «Как сайт понимает запрос»: top-level ключи, предложенные
+results\_path/total\_path/fields + пример записи $\rightarrow{}$ автозаполнение) $\rightarrow$
+POST \texttt{/api/sites/test} (реальный поиск: found + records + warnings) $\rightarrow$
+POST \texttt{/api/sites}. Ошибки валидации --- список строк, выводится над формой.
+
+«Конфиг»: \texttt{loadConfig} --- GET \texttt{/api/config}
+($\{$path, exists, cfg (файл+дефолты, без env), env\_overrides[]$\}$); поля
+генерируются по ключам cfg; $\texttt{env\_overrides}$ показывает «перекрывается
+\$NCBI\_API\_KEY» (поле блокируется). \texttt{cfgCollect()} $\rightarrow$ POST
+\texttt{/api/config}; при 400 с словарём ошибок --- подсветка полей
+(\texttt{err.detail[field]}), успех --- toast «Сохранено: <путь>».
+
+% =====================================================================
+\chapter{Переводчик RU$\rightarrow$EN: \texttt{lang-dict.js} + \texttt{lang.js}}
+\label{ch:lang}
+% =====================================================================
+
+Одна кнопка с подписью «EN» (в исходнике --- с глобусом, заменяемым шрифтом) весь интерфейс, включая страницы 76
+модулей в iframe и динамический контент. Никаких двух версий разметки: RU остаётся
+источником истины, EN собирается в рантайме подменой текстовых узлов.
+
+\section{Формат словаря}
+
+\texttt{window.LITAGENT\_DICT} --- шаблонный литерал с одной парой на строку:
+
+\begin{lstlisting}[style=jb]
+Точный ключ ↔ Exact value
+Пропущено строк: {} (проверьте формат). ↔ Skipped rows: {} (check the format).
+{} мин {} с ↔ {} min {} s            # {n} — числовой плейсхолдер
+SE ⟷ SD ⟷ CI ⟷ дисперсия ↔ SE ↔ SD ↔ CI ↔ variance   # ⟷ — экранированная «↔» в ключе
+\end{lstlisting}
+
+Сейчас $\approx$4180 записей (430 КБ): интерфейс, каталог и манифесты модулей,
+официальные формулировки пунктов шкал (RoB 2/ROBINS/QUIPS/JBI/AMSTAR/GRADE/
+PRISMA...), формулы, плейсхолдеры textarea.
+
+\section{Компиляция словаря (\texttt{build()})}
+
+Каждая строка находит СЕПАРТОР « \texttt{↔} » \emph{первое} вхождение; левая часть
+после \texttt{trim} и замены \texttt{⟷}$\rightarrow$\texttt{↔} --- ключ. Ветки:
+
+\begin{itemize}
+  \item без плейсхолдеров --- \texttt{EXACT[ключ]=значение} + чип: regex
+        \texttt{literal} с lookbehind/lookahead по классу
+        \texttt{WRE=[0-9A-Za-zА-Яа-яЁё]} \emph{только с тех сторон, где ключ сам
+        буквенный} (иначе «из» резало бы «реализуется», а «с» --- «считается»);
+  \item с \texttt{\{\}}/\texttt{\{n\}} --- токенный разбор
+        \texttt{split(/(\{\}|\textbackslash{}\{n\})/)}: (а) точный якорный
+        \texttt{\textasciicircum{}(.+?)...\$} $\rightarrow$ \texttt{WILD}
+        (\texttt{\{n\}} $\rightarrow$ \texttt{([0-9]+(?:{[}.{]},..)?)});
+        (б) неанкерованный чип $\rightarrow$ \texttt{FRAGS} с групповой
+        подстановкой \texttt{\$1...\$k} --- чтобы шаблон работал внутри больших
+        строк. Границы добавляются только на внешних концах всего ключа
+        (иначе «Образец\{n\}» не склеить: между сегментом и плейсхолдером
+        lookahead запрещал бы цифру).
+\end{itemize}
+
+Каждый чип получает \emph{зонд} (\texttt{longestLit} --- самый длинный
+непустой буквальный фрагмент $\geq$3 символов) и его первый символ --- для
+двухступенчатого отсечения ниже. Списки сортируются по убыванию длины ключа
+(длинные фразы матчатся раньше коротких).
+
+\section{Разрешение строки (\texttt{lookup})}
+
+\begin{lstlisting}[style=js]
+function lookup(text) {
+  var t = text.trim();
+  if (!CYR.test(t)) return null;                 // не по-русски — не трогаем
+  t = t.replace(/\s+/g, ' ');                    // нормализация переносов/табов
+  if (EXACT[t]) return chipFragments(text.replace(text.trim(), ...));
+  for (WILD по убыванию длины) { probe; if (regex.exec(t)) подставить группы и дочиповать; }
+  var chipped = chipFragments(t);
+  if (chipped !== t) return text.indexOf(t) >= 0 ? text.replace(t, chipped) : chipped;
+  return null;
+}
+\end{lstlisting}
+
+Каскад «точное $\rightarrow$ шаблон $\rightarrow$ фразы» закрывает и рантайм-шаблоны:
+DOM-текст «показано 15 из 15» собирается из трёх текстовых узлов --- средний
+попадает как целый узел, крайние чинятся чипами «показано», «из».
+Важная деталь: ветки возвращают \texttt{chipped} целиком, когда нормализованный
+\texttt{t} не является подстрокой оригинала (\texttt{\textbackslash n} внутри
+textarea-плейсхолдеров --- подстановка в original не находила цель).
+
+\section{Чип-каскад и его производительность}
+
+\begin{lstlisting}[style=js]
+function chipFragments(text) {
+  var out = text, guard = 0;
+  while (CYR.test(out) && guard++ < 14) {
+    var have = {}; for (...) have[out.charAt(c)] = 1;      // алфавит строки
+    for (f of FRAGS) {
+      if (f[3] && (!have[f[4]] || out.indexOf(f[3]) < 0)) continue;  // O(1)-отсев
+      f[0].lastIndex = 0;                                // глобальный regex: сброс!
+      if (f[0].test(out)) out = out.replace(f[0], f[1]); // групповая или константная
+      f[0].lastIndex = 0;
+    }
+    if (out === before) break;
+  }
+  return out;
+}
+\end{lstlisting}
+
+История багов, которые здесь живут (и обязательны к сохранению при правках):
+(a) \texttt{g}-regex'ы переиспользуются между вызовами --- без сброса
+\texttt{lastIndex} часть замен молча терялась («переведено наполовину»);
+(b) отсев по зонду $\rightarrow$ regex $\rightarrow$ ~4100 чипов проходят за
+$<$0.01 c на строку без попаданий; (c) замена идёт только пока остаётся кириллица
+и есть прогресс --- защита от циклических переписываний.
+
+\section{Привязка к DOM}
+
+\texttt{walk(root)} --- TreeWalker (nodeFilter=5: элементы+текст): текстовые узлы
+через \texttt{trNode} (пропуск script/style), атрибуты
+\texttt{placeholder/title/aria-label} через \texttt{trAttr}. Оригиналы складываются
+в \texttt{touched=[[node, оригинал]]} --- \texttt{restore()} мгновенно возвращает RU.
+Флаг \texttt{MUT} гасит рекурсию: MutationObserver
+(\texttt{childList+characterData, subtree}) игнорирует собственные правки и
+переводит всё добавленное динамически (та же логика, что покрывает
+\texttt{innerHTML=...} перерисовки UI).
+
+\texttt{setLang(v)}: пишем \texttt{localStorage.litagent\_lang}; restore;
+applyAll; обновляем кнопку; всем iframe с \texttt{src$\sim$\#/modules/\#}
+перезаписываем \texttt{?lang=v} (модуль сам перечитает свой словарь). Событие
+\texttt{storage} синхронизирует другие вкладки. Экспортируемые хуки:
+\texttt{window.LITAGENT\_RELANG=setLang}, \texttt{window.LITAGENT\_LOOKUP=lookup}
+(аудит-скрипты гоняют по ним весь UI), \texttt{window.langQs()} возвращает
+\texttt{"?lang=en"|"ru"} для ссылок/iframe. Кнопка внедряется только в верхнем
+окне (\texttt{window.top===window.self}).
+
+\section{Серверная часть перевода}
+
+Главная страница подключает оба скрипта статически; страницы модулей ---
+внедрением \texttt{</body>$\rightarrow$<script lang-dict><script lang>} при
+\texttt{?lang=en} (см.\ \S 2.5). Поэтому \texttt{modules/*/index.html} не знают о
+переводе ничего, и их словарь не дублируется. \texttt{Cache-Control: no-store}
+гарантирует мгновенное применение новых записей без перезапуска сервера.
+
+% =====================================================================
+\chapter{Система модулей (\texttt{modules/})}
+% =====================================================================
+
+\section{Реестр}
+
+\texttt{modules/api.py} сканирует папки пакета: модуль = директория с
+\texttt{manifest.json} + \texttt{index.html}. \texttt{\_read\_manifest}
+валидирует \texttt{id=\textasciicircum{}{[}a-z{]}{[}a-z0-9\_{]}\{1,40\}\$} (и совпадение id с
+именем папки), непустой title, наличие index.html; нормализует категорию
+(неизвестная $\rightarrow$ \texttt{other}), обрезает поля (title 120, description
+500, features $\leq$8 по 80, icon 20). Каталог сортируется по порядку
+\texttt{CATEGORIES} (14 рубрик: prisma, search, quality, meta, tests, epi, assoc,
+desc, power, pval, plots, protocol, bio, other), внутри --- по названию
+(casefold). \texttt{module\_page(id)} просто отдаёт байты index.html; всё
+остальное --- на фронтенде.
+
+\section{Внутреннее устройство модуля}
+
+\texttt{index.html} самодостаточен: свой CSS-каркас (те же переменные темы,
+тёмный фон \texttt{\#12151b}, акцент \texttt{\#e0a437}), свой JS без библиотек.
+Математика пишется на чистом JS: собственные реализации t/F/$\chi^2$/нормальных
+квантилей, бисекция и Ньютон для обратных функций, incomplete beta/gamma ---
+поэтому модули проходят quickjs-смоуки (dev-инфраструктура) без браузера.
+Общие паттерны модулей:
+
+\begin{itemize}
+  \item textarea-блоки ввода («название; эффект; SE» построчно) + разбор с
+        подсчётом пропущенных строк («Пропущено строк: \{\}» --- и словарь, и
+        аудит перевода покрывают оба языка);
+  \item состояние --- \texttt{localStorage} по id модуля (кнопка «сохранить в
+        браузере»), примеры в одну кнопку;
+  \item экспорт --- CSV из строк, SVG сериализацией собственного графа, печать/копирование;
+  \item URL-параметры у графических модулей --- общий формат ссылки на результат;
+  \item шкалы (RoB 2, ROBINS-I/E, QUIPS, JBI, AMSTAR 2, GRADE, QUADAS-2): домены
+        из манифеста, авто-суждение по упрощённому официальному алгоритму,
+        итог = худший домен, сводная таблица + CSV.
+\end{itemize}
+
+\section{Как добавить модуль}
+
+Положить \texttt{modules/<id>/\{manifest.json, index.html\}} --- реестр подхватит
+без правок кода; категория берётся из манифеста. Тест
+\texttt{test\_web.TestModulesCatalog} проверяет, что каждый каталог отдаётся
+роутом и содержит \texttt{<title>} без внешних ссылок на CDN.
+
+% =====================================================================
+\chapter{Форматы файлов данных}
+% =====================================================================
+
+\section{\texttt{litagent.toml}}
+
+Читается \texttt{tomllib}, пишется \texttt{server.config.dump\_toml} (ключи в
+порядке DEFAULT\_CFG, секции keys/llm/auto/web, комментарий-подсказка у каждого
+поля). Переменные окружения (LITAGENT\_EMAIL, NCBI\_API\_KEY, ...) перекрывают
+файл; в репозиторий не попадает (.gitignore).
+
+\section{\texttt{run.json}} (один на запуск)
+
+\begin{lstlisting}[style=jb]
+{ "run_id": "20261211-010203", "started": "2026-12-11T01:02:03",
+  "status": "running | done | interrupted",
+  "mode": "manual | auto | download",
+  "http": {"requests": 97, "retries": 10, "cache_hits": 42},
+  "cli": "litagent manual -q '…' --limit 50",     # или веб-форма + "web": true
+  "topics": ["..."], "sources": ["openalex", ...],
+  "flags": {"oa_only": true, ...}, "nums": {"limit": 50, ...},
+  "queries": [ {"source":"openalex","spec":"...","found":1203,"fetched":60,
+                "kept":58,"translation":"...","round":1}, ... ],
+  "specs": [SearchSpec...], "rounds": [план-лог авто-режима],
+  "total_unique": 214,
+  "downloads": {"pdf":15,"xml":0,"exists":2,"no_oa":3,"no_pdf":9,"failed":1,
+                "skipped":0,"supp":130},
+  "target": {"requested":10,"reached":7,"candidates":84},      # --count
+  "pdf_only": {"with_pdf":15,"dropped":9,"dropped_titles":[...]},
+  "goal": "...", "unlimited": {...} }
+\end{lstlisting}
+
+Пишется инкрементально: begin\_run $\rightarrow$ update\_run $\rightarrow$
+note\_progress после каждой статьи $\rightarrow$ finish. Прерванный запуск
+сохраняет всё, что успело: статус interrupted, partial candidates.json.
+
+\section{Остальные}
+
+\texttt{candidates.json} --- массив $\{$"pk" + все поля Record$\}$; обновляется
+командой download (status/file выбранных). \texttt{results.csv} --- см.\
+\S 6.5. \texttt{index.json} --- records/aliases/tags.
+\texttt{custom\_sites.json} --- $\{$version:1, sites:[Site.to\_dict()]\}
+(ключевые слова в env, сам ключ не хранится). \texttt{presets.json} ---
+см.\ \S 8.2.
+
+% =====================================================================
+\chapter{Развёртывание}
+\label{ch:deploy}
+% =====================================================================
+
+\section{Docker}
+
+\begin{lstlisting}[style=sh]
+FROM python:3.12-slim
+COPY requirements.txt . && pip install -r requirements.txt
+COPY core server modules static certs app.py ...
+RUN useradd -m litagent && mkdir -p /data && chown -R litagent ...
+USER litagent
+ENV PYTHONPATH=/app LITAGENT_DATA_DIR=/data LITAGENT_HOST=0.0.0.0 LITAGENT_PORT=8765
+VOLUME /data ; EXPOSE 8765
+HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8765/health',timeout=3)"
+CMD ["python", "app.py"]
+\end{lstlisting}
+
+\texttt{docker-compose.yml}: сервис + именованный том \texttt{litagent-data:/data},
+проброс 8765, \texttt{restart: unless-stopped}, ключи --- через
+\texttt{.env}/environment (комментарии в файле). \texttt{PYTHONPATH=/app}
+обязателен: JobManager запускает runner из \texttt{/data}, пакеты лежат в
+\texttt{/app}.
+
+\section{Облако/Proccoli/Procfile и голый хостинг}
+
+\texttt{Procfile}: \texttt{web: python app.py} (один процесс --- снова про
+одноворкерность). Для публичного деплоя: \texttt{LITAGENT\_HOST=0.0.0.0},
+ключи только переменными окружения, e-mail через \texttt{LITAGENT\_EMAIL};
+параллельные реплики на один том недопустимы (память задач + index.json).
+DEPLOY.md описывает systemd-юнит и HTTPS через reverse proxy; сам сервер TLS не
+терминирует.
+
+% =====================================================================
+\chapter{Тестирование}
+% =====================================================================
+
+\texttt{python3 -m unittest discover -s tests} --- 229 тестов, полностью офлайн
+(\texttt{test\_core.py} 151, \texttt{test\_web.py} 78):
+
+\begin{itemize}
+  \item \textbf{Ядро}: нормализация и дедуп, parse\_topic/local\_ok, Policy,
+        PoliteClient против loopback-HTTP-сервера (ретраи, Retry-After, Blocked,
+        кэш, магические байты), парсеры источников на фикстурах XML/JSON,
+        распаковка tgz/zip (в т.\,ч. path-traversal-ловушки), Library
+        (merge-save, orphan-adopt, delete), Agent.download на фейковом
+        downloader'е, planner на подставной LLM, notes на реальном
+        \texttt{examples/literature\_search\_systems.tex}, customsites
+        get\_path/guess\_mapping/pagination.
+  \item \textbf{Web}: \texttt{create\_app(WebApp(cwd=tmpdir))} + TestClient ---
+        контракт каждого роута (коды, формат \texttt{\{"error": ...\}}),
+        config save/load (TOML round-trip), build\_searchargv (все флаги и
+        конфликты), jobs: старт/409/отмена/стрим since, runs detail,
+        выборочное download, sites probe/test против локального JSON-сервера,
+        отдача файлов (traversal, .part, 403), \texttt{/health}, маршруты
+        \texttt{/lang.js}, \texttt{/lang-dict.js} и инъекция \texttt{?lang=en}.
+  \item \textbf{Модули}: реестр (валидность манифестов, сортировка, категории) и
+        выдача страниц.
+\end{itemize}
+
+Математика модулей дополнительно прогоняется quickjs-смоуками --- скрипты
+dev-контура (вне репозитория): каждый \texttt{<script>} модуля исполняется в
+quickjs на типовых данных и сверяется с эталоном.
+
+% =====================================================================
+\chapter{Инварианты и подводные камни (чеклист правок)}
+% =====================================================================
+
+\begin{enumerate}
+  \item \textbf{Одна фоновая задача.} Любая тяжёлая запись в библиотеку обязана
+        смотреть \texttt{job\_running()} (delete --- 409, citations --- отложенный ответ).
+  \item \textbf{Атомарная запись файлов:} \texttt{tmp + os.replace} --- конфиг,
+        индекс, реестр сайтов, кэш-файлы.
+  \item \textbf{Индекс переживает два писателя} (подпроцесс + потоки FastAPI):
+        merge-save под \texttt{SAVE\_LOCK}; \texttt{merge=False} только при
+        намеренном удалении.
+  \item \textbf{Отмена = SIGINT.} Runner обязан на KeyboardInterrupt писать
+        partial-отчёт и не терять скачанное; новые фазы --- оборачивать в
+        \texttt{finish\_and\_report}-подобные обёртки.
+  \item \textbf{Никогда не парсить HTML-выдачи} --- и ядро, и Site-адаптер;
+        только официальные JSON-API (правило и в policies.rules, и в текстах UI).
+  \item \textbf{401/403 --- стоп хоста} (Blocked, \texttt{client.blocked}); ретраи
+        только на 429/5xx/сеть.
+  \item \textbf{Ключи не пишутся в файлы конфигурации сайтов} --- только имена
+        переменных окружения.
+  \item \textbf{Языковой контракт:} новые строки UI --- по-русски в исходнике +
+        строка в \texttt{lang-dict.js} (или чип); ключи с «↔» писать через
+        \texttt{⟷}; числовые вставки --- \texttt{\{n\}} (обычный \texttt{\{\}}
+        опасен на границах слов: кейс «\{\} с»).
+  \item \textbf{Формат ошибок «error»} --- строка, либо словарь полей для
+        валидации (json-строка в ApiError); менять --- ломать фронт.
+  \item \textbf{Строка «отчёт запуска: »} --- протокол Job$\leftrightarrow$runner;
+        переименование синхронно правит парсер в \texttt{jobs.py}.
+  \item \textbf{Списки регекспов/чипов глобальны и stateful:} сбрасывать
+        \texttt{lastIndex} перед \texttt{test}/после; при правке \texttt{build()}
+        прогонять quickjs-харнесс (EXACT/WILD/FRAGS + граничные кейсы).
+  \item \textbf{Статика читается с диска на каждый запрос} --- правки index.html,
+        lang-dict.js, модулей не требуют рестарта; меняются только роуты.
+\end{enumerate}
+
+\vspace{1cm}
+\begin{center}
+\footnotesize Литература по коду: исходники репозитория
+\texttt{elzido/litagent\_web} (комментарии в коде --- основной источник
+обоснований). Архитектурная карта --- \texttt{ARCHITECTURE.md} полной версии
+\texttt{elzido/Litagent}.
+\end{center}
+
+\end{document}
