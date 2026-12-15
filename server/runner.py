@@ -301,6 +301,8 @@ def make_llm(cfg: dict, a) -> LLM | None:
         return None
     c = cfg["llm"]
     provider = a.llm_provider or c["provider"]
+    if provider == "none":                      # эвристика по умолчанию: локальную модель сервер не тянет
+        return None
     api_key = gigachat_auth(cfg) if provider == "gigachat" else c.get("api_key") or None
     llm = LLM(provider, a.llm_url or c["base_url"] or None, a.model or c["model"],
               float(c["temperature"]), int(c["timeout"]), api_key, int(c.get("num_ctx") or 8192),
@@ -397,11 +399,14 @@ def cmd_check(a) -> int:
             bad += 1
             log(f"[{n:<16}] FAIL  {type(e).__name__}: {str(e)[:140]}")
     c = cfg["llm"]
-    api_key = gigachat_auth(cfg) if c["provider"] == "gigachat" else c.get("api_key") or None
-    llm = LLM(c["provider"], c["base_url"] or None, c["model"], api_key=api_key,
-              scope=c.get("scope") or "GIGACHAT_API_PERS", ca_bundle=c.get("ca_bundle") or None,
-              oauth_url=c.get("oauth_url") or None)
-    log(f"[LLM {llm.provider:<11}] {'OK' if llm.ping() else 'недоступна'} ({llm.base_url}, модель {llm.model})")
+    if c["provider"] == "none":
+        log("[LLM none        ] эвристика (без модели)")
+    else:
+        api_key = gigachat_auth(cfg) if c["provider"] == "gigachat" else c.get("api_key") or None
+        llm = LLM(c["provider"], c["base_url"] or None, c["model"], api_key=api_key,
+                  scope=c.get("scope") or "GIGACHAT_API_PERS", ca_bundle=c.get("ca_bundle") or None,
+                  oauth_url=c.get("oauth_url") or None)
+        log(f"[LLM {llm.provider:<11}] {'OK' if llm.ping() else 'недоступна'} ({llm.base_url}, модель {llm.model})")
     return 1 if bad else 0
 
 
@@ -498,7 +503,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     for flag in ("--no-pmc", "--oa-only", "--title-only", "--strict", "--no-download", "--pdf-only",
                  "--supplements", "--auto-tags", "--dry-run", "--flat", "--no-llm", "--llm-filter"):
         p.add_argument(flag, action="store_true")
-    p.add_argument("--llm-provider", choices=["ollama", "openai", "gigachat"])
+    p.add_argument("--llm-provider", choices=["none", "ollama", "openai", "gigachat"])
     p.add_argument("--gigachat-scope", choices=list(GIGACHAT_SCOPES))
 
 

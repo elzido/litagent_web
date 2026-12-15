@@ -82,7 +82,7 @@ COMMENTS = {
     "keys.gigachat_client_id": "GigaChat: Client ID из кабинета Sber Studio",
     "keys.gigachat_client_secret": "GigaChat: Client Secret оттуда же; Base64-ключ агент соберёт сам",
     "keys.gigachat": "запасной вариант: готовый ключ авторизации (лучше переменная GIGACHAT_CREDENTIALS)",
-    "llm.provider": "ollama, openai (LM Studio, llama.cpp server, vLLM) или gigachat (облако Сбера)",
+    "llm.provider": "none — эвристика без модели (по умолчанию); ollama, openai (LM Studio, llama.cpp server, vLLM) или gigachat (облако Сбера)",
     "llm.base_url": "пусто = адрес по умолчанию для провайдера",
     "llm.model": "для gigachat: GigaChat, GigaChat-Pro, GigaChat-Max, GigaChat-2, GigaChat-2-Pro, GigaChat-2-Max, GigaChat-3-Lightning",
     "llm.num_ctx": "окно контекста Ollama; без него Ollama режет длинный промпт (заметки из .tex)",
@@ -198,8 +198,8 @@ def validate_config(data: dict, known_sources: list[str], base: dict | None = No
         errors["sources"] = "неизвестные источники: " + ", ".join(bad)
     if not cfg["sources"]:
         errors["sources"] = "выберите хотя бы один источник"
-    if cfg["llm"]["provider"] not in ("ollama", "openai", "gigachat"):
-        errors["llm.provider"] = "ollama, openai или gigachat"
+    if cfg["llm"]["provider"] not in ("none", "ollama", "openai", "gigachat"):
+        errors["llm.provider"] = "none (эвристика), ollama, openai или gigachat"
     if cfg["llm"]["scope"] not in GIGACHAT_SCOPES:
         errors["llm.scope"] = " или ".join(GIGACHAT_SCOPES)
     for f, lo, hi in (("llm.temperature", 0, 2), ("llm.timeout", 1, 3600), ("llm.num_ctx", 512, 10**6),

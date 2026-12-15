@@ -60,7 +60,7 @@ async def json_body(request: Request) -> dict:
 
 def _is_public(path: str) -> bool:
     """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth."""
-    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/api/modules")
+    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/module-mobile.css", "/api/modules")
             or path.startswith("/modules/") or path.startswith("/api/auth/"))
 
 
@@ -180,6 +180,10 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def lang_dict_js():
         return Response((STATIC_DIR / "lang-dict.js").read_bytes(), media_type="application/javascript; charset=utf-8")
 
+    @api.get("/module-mobile.css", include_in_schema=False)
+    def module_mobile_css():
+        return Response((STATIC_DIR / "module-mobile.css").read_bytes(), media_type="text/css; charset=utf-8")
+
     @api.get("/files/{rel:path}", include_in_schema=False)
     def files(rel: str, request: Request):
         ctype, data, name = W(request).get_file(rel)
@@ -190,6 +194,9 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     @api.get("/modules/{module_id}/", include_in_schema=False)
     def module_page(module_id: str, request: Request):
         page = request.app.state.web.get_module_page(module_id)   # каталог модулей публичный
+        # общая мобильная адаптация вёрстки модуля
+        if b"</head>" in page:
+            page = page.replace(b"</head>", b'<link rel="stylesheet" href="/module-mobile.css"></head>', 1)
         if request.query_params.get("lang") == "en":       # EN: подключаем переводчик прямо на странице модуля
             page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script></body>', 1)
         return Response(page, media_type="text/html; charset=utf-8")

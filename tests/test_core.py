@@ -624,7 +624,8 @@ class TestLLMDefaults(unittest.TestCase):
     def test_defaults(self):
         llm = LLM()
         self.assertEqual((llm.base_url, llm.model), ("http://127.0.0.1:11434", "gemma4"))
-        self.assertEqual(cli.DEFAULT_CFG["llm"]["model"], "gemma4")
+        self.assertEqual(cli.DEFAULT_CFG["llm"]["provider"], "none")   # по умолчанию эвристика, без локальной модели
+        self.assertEqual(cli.DEFAULT_CFG["llm"]["model"], "")
         self.assertEqual(cli.DEFAULT_CFG["llm"]["base_url"], "")                       # пусто -> 127.0.0.1:11434
         self.assertEqual(LLM("openai").base_url, "http://localhost:1234/v1")           # другой провайдер не затронут
 

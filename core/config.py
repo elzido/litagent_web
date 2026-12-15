@@ -18,7 +18,7 @@ DEFAULT_CFG = {
     "download_workers": 10, "download_timeout": 25, "download_retries": 2,
     "keys": {"ncbi": "", "openalex": "", "s2": "", "core": "", "gigachat": "",
              "gigachat_client_id": "", "gigachat_client_secret": ""},
-    "llm": {"provider": "ollama", "base_url": "", "model": "gemma4", "temperature": 0.2, "timeout": 300, "api_key": "", "num_ctx": 8192,
+    "llm": {"provider": "none", "base_url": "", "model": "", "temperature": 0.2, "timeout": 300, "api_key": "", "num_ctx": 8192,
             "scope": "GIGACHAT_API_PERS", "ca_bundle": "", "oauth_url": ""},
     "auto": {"rounds": 2, "min_results": 10, "llm_filter": False, "min_score": 6.0, "notes": []},
     "web": {"host": "127.0.0.1", "port": 8765, "open_browser": True},
