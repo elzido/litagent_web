@@ -114,7 +114,7 @@ class TestModels(unittest.TestCase):
         fast = Record(title="Fast host", doi="10.1/f", sources=["arxiv"])
         oa = Record(title="OA only", doi="10.1/o", is_oa=True)
         pmc = Record(title="PMCID only", doi="10.1/p", pmcid="PMC123")
-        nothing = Record(title="No hints", doi="10.1/n")
+        nothing = Record(title="No hints", doi="10.1/n", is_oa=False)
         ordered = sorted([nothing, fast, oa, direct, pmc], key=Record.cheapness)
         self.assertEqual([r.title for r in ordered], ["Direct pdf", "Fast host", "OA only", "PMCID only", "No hints"])
         # дефис/PMCID не штрафуют порядок относительно наличия pdf_urls
