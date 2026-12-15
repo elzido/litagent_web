@@ -28,7 +28,21 @@ from pathlib import Path
 
 from server import WebApp, create_app
 
-DATA_DIR = os.environ.get("LITAGENT_DATA_DIR") or os.getcwd()
+def _resolve_data_dir() -> Path:
+    env = os.environ.get("LITAGENT_DATA_DIR")
+    if env:
+        return Path(env).resolve()
+    cwd = Path.cwd()
+    if (cwd / "litagent.toml").exists():
+        return cwd
+    # dev-раскладка «репозиторий + каталог данных рядом»: запуск из репозитория без env
+    sibling = cwd.parent / "litagent-web-data"
+    if (sibling / "litagent.toml").exists() and not (cwd / "litagent.toml").exists():
+        return sibling
+    return cwd
+
+
+DATA_DIR = _resolve_data_dir()
 CONFIG = os.environ.get("LITAGENT_CONFIG") or None
 CONFIG_PATH = Path(CONFIG) if CONFIG else Path(DATA_DIR) / "litagent.toml"
 
