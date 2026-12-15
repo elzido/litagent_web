@@ -503,8 +503,13 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   #g-panel{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;border-left:none;border-top:none;border-radius:0}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
 }
+/* описания карточек никогда не создают свою прокрутку/не перехватывают свайп (все ширины) */
+#lib-list .card .cbody{overflow:visible!important;overscroll-behavior:auto!important}
+#lib-list .card .ca{max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
+#lib-list .card .fold:not(.collapsed){overflow:visible!important;overscroll-behavior:auto!important}
 /* карточки статей списка на узких экранах: блочный поток (без наложения текста на кнопки) */
 @media(max-width:820px){
+  #lib-list .card .ca{max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
   #lib-list .card:not(.open):not(.tagexp){display:block;height:auto;overflow:visible}
   #lib-list .card:not(.open):not(.tagexp) .cbody{display:block;overflow:visible;flex:none;min-height:0}
   #lib-list .card:not(.open):not(.tagexp) .cbody .ca{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-height:none;margin-bottom:8px}
