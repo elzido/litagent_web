@@ -354,6 +354,7 @@ details.adv summary:hover{color:var(--text)}
 .mod-head>div{min-width:0;flex:1}
 #mod-view-title{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mod-newtab{flex:none}
+#mod-frame{height:calc(100vh - 140px);min-height:520px}
 .mod-ico{width:38px;height:38px;flex:none;border-radius:10px;background:var(--accent-soft);border:1px solid rgba(226,176,74,.35);
   display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .mod-cat{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -382,14 +383,43 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   font:11.5px/1.6 var(--mono);color:var(--muted);overflow:auto;white-space:pre;margin-top:9px;max-height:7.8em;
   overscroll-behavior:contain;scrollbar-width:thin}
 .selbar{bottom:max(18px,env(safe-area-inset-bottom))}
+/* ---------- мобильная шапка и выдвижное меню ---------- */
+#m-header{display:none}
+#nav-backdrop{display:none}
 @media(max-width:900px){
   #app{flex-direction:column}
-  #sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px}
-  nav{flex-direction:row;flex-wrap:wrap}
-  nav button{padding:7px 11px}
-  nav button .nl{display:none}
-  .side-foot{flex-direction:row;flex-wrap:wrap}
-  #main{padding:18px 14px 60px}
+  #m-header{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,var(--bg1),rgba(21,24,30,.92));backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:10px 72px 10px 12px;min-height:52px}
+  #nav-toggle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+    background:var(--bg2);border:1px solid var(--line2);border-radius:10px;color:var(--text);cursor:pointer;
+    transition:transform .15s var(--ease)}
+  #nav-toggle:active{transform:scale(.94)}
+  .m-brand{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+  .m-brand .bt{font-family:Georgia,serif;font-size:17px;font-weight:700}
+  .m-brand .m-page{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sidebar{position:fixed;top:0;left:0;height:100vh;height:100dvh;width:272px;max-width:84vw;z-index:60;
+    flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:18px;
+    padding:20px 14px calc(16px + env(safe-area-inset-bottom));
+    transform:translateX(-104%);transition:transform .26s var(--ease);overflow-y:auto;
+    box-shadow:0 0 40px rgba(0,0,0,.5)}
+  body.nav-open #sidebar{transform:none}
+  body.nav-open{overflow:hidden}
+  #nav-backdrop{display:block;position:fixed;inset:0;background:rgba(6,7,9,.55);backdrop-filter:blur(2px);
+    z-index:55;opacity:0;pointer-events:none;transition:opacity .26s var(--ease)}
+  body.nav-open #nav-backdrop{opacity:1;pointer-events:auto}
+  nav{flex-direction:column;flex-wrap:nowrap}
+  nav button{padding:11px 12px}
+  nav button .nl{display:inline}
+  .side-foot{flex-direction:column;flex-wrap:nowrap}
+  #main{padding:16px 13px calc(64px + env(safe-area-inset-bottom));max-width:none}
+  .page>header{margin-bottom:16px}
+  .panel{padding:15px 14px}
+  #mod-frame{height:calc(100vh - 190px);min-height:420px}
+  .seg{width:100%}
+  .admin-row{gap:8px}
+  .admin-row .btn.small{flex:1 1 auto;justify-content:center}
+  .job-head .jt{min-width:0}
 }
 @media(max-width:560px){
   .cards{grid-template-columns:1fr;gap:11px}
@@ -402,6 +432,21 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .supp-tools .supp-url{min-width:100%}
   .supp-tools .btn{flex:1 1 auto;justify-content:center}
   #toasts{left:12px;right:12px;max-width:none}
+  .run-row{flex-wrap:wrap;gap:7px;padding:11px 12px}
+  .run-row .rsum{flex:1 1 100%;order:5;white-space:normal}
+  .run-row .rnum{margin-left:auto}
+  .mod-cards .card{height:auto;min-height:230px}
+  .mod-cards .card .cm{max-height:8.5em}
+  .stat-chips{gap:7px}
+  .stat{padding:7px 12px;font-size:12px;flex:1 1 auto}
+  .stat b{font-size:15px}
+  .auth-card{padding:20px 18px}
+  .modal{padding:18px 18px}
+  .pick-bar{padding:10px 12px}
+  .cfg-actions{gap:9px}
+  #cfg-path{flex:1 1 100%;order:5}
+  .meta-grid{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+  .admin-id{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -461,6 +506,13 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   </div>
 </div>
 <div id="app">
+  <header id="m-header">
+    <button type="button" id="nav-toggle" aria-label="Меню" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="m-brand"><span class="bt">litagent</span><span class="m-page" id="m-page-title">Поиск</span></div>
+  </header>
+  <div id="nav-backdrop"></div>
   <aside id="sidebar">
     <div class="brand">
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
@@ -696,7 +748,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           <span class="hint" id="mod-view-title" style="margin:0"></span>
           <a class="btn small ghost" id="mod-newtab" href="#" target="_blank" rel="noopener" style="margin-left:auto">Открыть в новой вкладке ↗</a>
         </div>
-        <iframe id="mod-frame" title="Модуль" style="width:100%;height:calc(100vh - 140px);min-height:520px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg1)"></iframe>
+        <iframe id="mod-frame" title="Модуль" style="width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg1)"></iframe>
       </div>
     </section>
 
@@ -1022,6 +1074,7 @@ function showPage(name,arg,fromPop){
   if(ACCOUNTS&&!ME&&!PUBLIC_ONLY){ showAuthGate(); return; }
   $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  closeNav(); setMobileTitle(name);
   const hash="#"+name+(arg?"/"+arg:"");
   routedHash=hash;
   /* переход создаёт запись истории — «назад» возвращает на прошлую страницу;
@@ -1039,6 +1092,14 @@ function routeHash(){
   showPage(name,rest.join("/"),true);
 }
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
+/* мобильное выдвижное меню */
+const PAGE_TITLES={search:"Поиск",library:"Библиотека",runs:"Запуски",modules:"Модули",presets:"Пресеты",sites:"Сайты",config:"Конфиг",account:"Аккаунт",admin:"Админ"};
+function setMobileTitle(name){const el=$("#m-page-title");if(el)el.textContent=PAGE_TITLES[name]||"litagent";}
+function closeNav(){document.body.classList.remove("nav-open");const t=$("#nav-toggle");if(t)t.setAttribute("aria-expanded","false");}
+function openNav(){document.body.classList.add("nav-open");const t=$("#nav-toggle");if(t)t.setAttribute("aria-expanded","true");}
+$("#nav-toggle").addEventListener("click",()=>document.body.classList.contains("nav-open")?closeNav():openNav());
+$("#nav-backdrop").addEventListener("click",closeNav);
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav();});
 window.addEventListener("popstate",routeHash);
 window.addEventListener("hashchange",routeHash);
 

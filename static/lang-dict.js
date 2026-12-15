@@ -4297,4 +4297,5 @@ E-mail (логин) ↔ E-mail (login)
 Хранилище без лимита ↔ Unlimited storage
 Сервер занят ↔ Server busy
 попробуйте чуть позже ↔ try again shortly
+Меню ↔ Menu
 `;

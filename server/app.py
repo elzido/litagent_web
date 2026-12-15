@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import traceback
 from pathlib import Path
@@ -110,6 +111,8 @@ class PrepareMiddleware:
                 if len(body) > 4096:
                     for i in range(0, len(body), 4096):
                         last = i + 4096 >= len(body)
+                        if i:
+                            await asyncio.sleep(0.002)   # пейсинг: некоторые среды не принимают чанки подряд без паузы
                         await send({"type": "http.response.body", "body": body[i:i + 4096],
                                     "more_body": True if not last else more})
                 else:
