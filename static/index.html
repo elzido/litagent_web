@@ -395,7 +395,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 #mod-honey.dragging{cursor:grabbing}
 #honey-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .honey-cell{position:absolute;width:100px;display:flex;flex-direction:column;align-items:center;gap:6px;
-  background:none;border:none;cursor:pointer;padding:0}
+  background:none;border:none;cursor:pointer;padding:0;transform-origin:50% 50%;will-change:transform,filter}
 .honey-ico{width:64px;height:64px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2);
   display:flex;align-items:center;justify-content:center;color:var(--accent);
   box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s var(--ease),border-color .15s var(--ease)}
@@ -804,7 +804,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
         <div class="cards mod-cards" id="mod-list"></div>
         <div id="mod-honey" style="display:none">
           <div id="honey-world"></div>
-          <span class="hint honey-hint">перетаскивайте · колесо/щипок — зум · тап — открыть</span>
+          <span class="hint honey-hint">свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть</span>
         </div>
         <details class="adv" style="margin-top:18px"><summary>Как добавить свой модуль</summary>
           <p class="hint" style="margin-top:10px">Модуль — это папка внутри <code style="font-family:var(--mono)">litagent/modules/</code>
@@ -1972,11 +1972,12 @@ function renderModules(){
       <span class="st mute" title="версия модуля">v${esc(m.version)}</span>
       <span class="st ok" style="margin-left:auto">бесплатно</span></div></div>`).join("");
 }
-/* ---------- «соты» модулей (пан/зум, тап) ---------- */
+/* ---------- «соты» модулей (как Apple Watch: фокус в центре, пан/зум, доводка) ---------- */
 let modView="cards";
-const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false};
+const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,downCell:null};
 function renderHoney(list){
   const wrap=$("#mod-honey"), world=$("#honey-world");
+  H.cells=[];
   if(!list.length){world.innerHTML='<div class="empty" style="position:absolute;left:0;top:40%;width:100%">Ничего не нашлось.</div>';return;}
   const sx=104, sy=92, cols=6;
   let html="";
@@ -1986,20 +1987,50 @@ function renderHoney(list){
       <span class="honey-ico">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
       <span class="honey-label">${esc(m.title)}</span></button>`;});
   world.innerHTML=html;
-  const rows=Math.ceil(list.length/cols);
-  const ww=cols*sx+sx/2+100, wh=rows*sy+120;
-  H.k=1; H.tx=(wrap.clientWidth-ww)/2; H.ty=(wrap.clientHeight-wh)/2;
+  H.cells=[...world.querySelectorAll("[data-honey]")].map(el=>({id:el.dataset.honey,x:parseFloat(el.style.left),y:parseFloat(el.style.top),el}));
+  const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
+  H.k=1.3; H.tx=wrap.clientWidth/2-mid.x*H.k; H.ty=wrap.clientHeight/2-mid.y*H.k;
   honeyApply(); honeyBind();
 }
-function honeyApply(){ $("#honey-world").style.transform=`translate(${H.tx}px,${H.ty}px) scale(${H.k})`; }
+function honeyApply(){
+  const wrap=$("#mod-honey");
+  $("#honey-world").style.transform=`translate(${H.tx}px,${H.ty}px) scale(${H.k})`;
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const fs=Math.min(1,Math.max(0,(H.k-0.55)/0.9));      // сила «фокуса»: при отдалении → 0 (видно все)
+  const R=Math.min(W,Hh)*0.42;
+  H.cells.forEach(c=>{
+    const sx=H.tx+c.x*H.k, sy=H.ty+c.y*H.k;
+    const d=Math.hypot(sx-W/2, sy-Hh/2);
+    const f=Math.min(1,Math.max(0,1-d/R));
+    const s=1+fs*(0.55*f-0.25);
+    const blur=fs*(1-f)*4;
+    c.el.style.transform=`scale(${s.toFixed(3)})`;
+    c.el.style.filter=blur>0.15?`blur(${blur.toFixed(2)}px)`:"none";
+    c.el.style.opacity=(1-0.35*(1-f)*fs).toFixed(2);
+    c.el.style.zIndex=String(Math.round(f*100));
+  });
+}
 function honeyZoom(sx,sy,f){ const nk=Math.min(3,Math.max(0.4,H.k*f));
   H.tx=sx-(sx-H.tx)*(nk/H.k); H.ty=sy-(sy-H.ty)*(nk/H.k); H.k=nk; honeyApply(); }
+function honeySnap(){
+  const wrap=$("#mod-honey"); if(!H.cells.length)return;
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  let best=null,bd=1e9;
+  H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.x*H.k-W/2, H.ty+c.y*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
+  if(!best)return;
+  const tx0=H.tx,ty0=H.ty, tx1=W/2-best.x*H.k, ty1=Hh/2-best.y*H.k, t0=performance.now();
+  cancelAnimationFrame(H.snapRaf);
+  const step=t=>{const p=Math.min(1,(t-t0)/220), e=1-Math.pow(1-p,3);
+    H.tx=tx0+(tx1-tx0)*e; H.ty=ty0+(ty1-ty0)*e; honeyApply();
+    if(p<1)H.snapRaf=requestAnimationFrame(step);};
+  H.snapRaf=requestAnimationFrame(step);
+}
 function honeyBind(){
   if(H.bound)return; H.bound=true;
   const wrap=$("#mod-honey");
   const pos=e=>{const b=wrap.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
-  wrap.addEventListener("pointerdown",e=>{wrap.setPointerCapture(e.pointerId);const p=pos(e);
-    H.pointers.set(e.pointerId,p); H.moved=0;
+  wrap.addEventListener("pointerdown",e=>{cancelAnimationFrame(H.snapRaf);wrap.setPointerCapture(e.pointerId);const p=pos(e);
+    H.pointers.set(e.pointerId,p); H.moved=0; H.downCell=e.target.closest("[data-honey]");
     if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];H.pinch=Math.hypot(a.x-b.x,a.y-b.y);H.pan=null;return;}
     H.pan={x:p.x,y:p.y,tx:H.tx,ty:H.ty}; wrap.classList.add("dragging");});
   wrap.addEventListener("pointermove",e=>{const p=pos(e);
@@ -2010,8 +2041,9 @@ function honeyBind(){
       H.tx=H.pan.tx+dx;H.ty=H.pan.ty+dy;honeyApply();}});
   const up=e=>{H.pointers.delete(e.pointerId);H.pinch=0;wrap.classList.remove("dragging");
     const wasPan=H.pan; H.pan=null;
-    if(wasPan&&H.moved<6){const cell=e.target.closest("[data-honey]"); if(cell)showPage("modules",cell.dataset.honey);}
-    H.moved=0;};
+    if(wasPan&&H.moved<6){ if(H.downCell)showPage("modules",H.downCell.dataset.honey); }
+    else if(wasPan){ honeySnap(); }
+    H.downCell=null; H.moved=0;};
   wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
   wrap.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);honeyZoom(p.x,p.y,Math.exp(-e.deltaY*0.0012));},{passive:false});
 }
