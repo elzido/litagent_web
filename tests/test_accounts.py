@@ -247,6 +247,26 @@ class TestIsolationAndConfig(AcctTmp):
         self.assertEqual(got["cfg"]["keys"]["ncbi"], "")
         self.assertIn("keys", got["global_sections"])
 
+    def test_admin_config_email_follows_account(self):
+        # глобальный файл с "чужой" почтой; в режиме аккаунтов редактор конфига админа
+        # показывает и сохраняет почту аккаунта, а не устаревшее значение из файла
+        self.cfg.write_text('email = "stale@old.org"\nout = "library"\nsources = ["pubmed"]\n', encoding="utf-8")
+        am = AccountManager(self.dir, self.cfg, admin_email="master@e.org", admin_password="adminpass123")
+        admin = am.find_by_email("master@e.org")
+        w = am.web_for(admin)
+        got = w.get_config()
+        self.assertEqual(got["cfg"]["email"], "master@e.org")      # редактор показывает почту аккаунта
+        r = w.post_config({"sources": ["pubmed"], "llm": {"profiles": [], "active": ""}})
+        self.assertEqual(r["cfg"]["email"], "master@e.org")
+        self.assertIn('email = "master@e.org"', self.cfg.read_text(encoding="utf-8"))  # файл синхронизирован
+        # обычное сохранение профиля нейросети больше не "спорит" с почтой аккаунта
+        r2 = w.post_config({"sources": ["pubmed"],
+                            "llm": {"profiles": [{"name": "my-openai", "provider": "openai",
+                                                   "base_url": "http://gpu:8000/v1", "model": "my-model",
+                                                   "api_key": "k"}], "active": "my-openai"}})
+        self.assertEqual(r2["cfg"]["llm"]["active"], "my-openai")
+        self.assertEqual(r2["cfg"]["email"], "master@e.org")
+
 
 class TestAdminOps(AcctTmp):
     def test_require_admin(self):

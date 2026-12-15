@@ -2452,6 +2452,7 @@ async function loadConfig(){
     const f=$(`#cfg-form [data-field="${o.field}"] .fname`);
     if(f)f.insertAdjacentHTML("beforeend",`<span class="env-badge" title="Сейчас действует значение из переменной окружения">перекрывается $${esc(o.env)}</span>`);
   }
+  if(gs.length){const e=$('#cfg-form [name="email"]');if(e)e.readOnly=true,e.title="В режиме аккаунтов контактная почта берётся из аккаунта и совпадает с ним.";}
   $("#cfg-path").textContent="";
   renderLLMProfiles();
 }

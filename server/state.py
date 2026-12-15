@@ -271,9 +271,12 @@ class WebApp:
         return self.jobs.current.summary() if self.jobs.current else None
 
     def get_config(self) -> dict:
-        # админ в режиме аккаунтов правит глобальный конфиг (ключи/LLM/веб) — полный доступ
+        # админ в режиме аккаунтов правит глобальный конфиг (ключи/LLM/веб) — полный доступ.
+        # почта в конфиге всегда = почта аккаунта (источник правды), а не устаревшее значение из файла.
         if self.base_config_path is not None and self.account_user and self.account_user.get("role") == "admin":
-            return self.account_manager.global_web.get_config()
+            out = self.account_manager.global_web.get_config()
+            out["cfg"]["email"] = self.account_user["email"]
+            return out
         env = []
         if os.environ.get("LITAGENT_EMAIL"):
             env.append({"field": "email", "env": "LITAGENT_EMAIL"})
@@ -290,10 +293,12 @@ class WebApp:
                 "cfg": _merge_file(self.config_path), "env_overrides": env, "global_sections": []}
 
     def post_config(self, data: dict) -> dict:
-        if self.base_config_path is not None and self.account_user and self.account_user.get("role") == "admin":
-            return self.account_manager.global_web.post_config(data)
         if not isinstance(data, dict):
             raise ApiError(400, "Ожидается объект с полями конфига.")
+        if self.account_user:
+            data["email"] = self.account_user["email"]   # в режиме аккаунтов почта берётся из аккаунта
+        if self.base_config_path is not None and self.account_user and self.account_user.get("role") == "admin":
+            return self.account_manager.global_web.post_config(data)
         base = self.cfg() if self.base_config_path is not None else _merge_file(self.config_path)
         cfg, errors = validate_config(data, self.known_sources(), base=base)
         if errors:
