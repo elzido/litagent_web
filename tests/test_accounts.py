@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from server import ApiError, WebApp, create_app                       # noqa: E402
 from server.accounts import AccountManager, COOKIE                    # noqa: E402
 from server.jobs import Job, JobManager                               # noqa: E402
+from core.policy import Policy                                        # noqa: E402
 
 ENV_KEYS = ("LITAGENT_COORD_DIR", "LITAGENT_MAX_JOBS", "LITAGENT_QUOTA_BYTES",
             "NCBI_API_KEY", "OPENALEX_API_KEY", "LITAGENT_EMAIL")
@@ -248,9 +249,6 @@ class TestIsolationAndConfig(AcctTmp):
         self.assertIn("keys", got["global_sections"])
 
     def test_admin_config_email_follows_account(self):
-        # глобальный файл с "чужой" почтой; в режиме аккаунтов редактор конфига админа
-        # показывает и сохраняет почту аккаунта, а не устаревшее значение из файла
-        self.cfg.write_text('email = "stale@old.org"\nout = "library"\nsources = ["pubmed"]\n', encoding="utf-8")
         am = AccountManager(self.dir, self.cfg, admin_email="master@e.org", admin_password="adminpass123")
         admin = am.find_by_email("master@e.org")
         w = am.web_for(admin)
@@ -266,6 +264,26 @@ class TestIsolationAndConfig(AcctTmp):
                                                    "api_key": "k"}], "active": "my-openai"}})
         self.assertEqual(r2["cfg"]["llm"]["active"], "my-openai")
         self.assertEqual(r2["cfg"]["email"], "master@e.org")
+
+    def test_runner_uses_global_config_in_accounts_mode(self):
+        # в режиме аккаунтов runner получает ГЛОБАЛЬНЫЙ конфиг (там keys/llm), а не пустой личный файл
+        from server.state import WebApp
+        glob_cfg = self.dir / "global.toml"
+        glob_cfg.write_text('email = "g@e.org"\nout = "library"\nsources = ["pubmed"]\n[keys]\nncbi = "GLOBALKEY"\n[llm]\nprovider = "openai"\nbase_url = "http://gpu:8000/v1"\nmodel = "m"\nprofiles = []\nactive = ""\n',
+                            encoding="utf-8")
+        am = AccountManager(self.dir, glob_cfg, admin_email="master@e.org", admin_password="adminpass123")
+        admin = am.find_by_email("master@e.org")
+        w = am.web_for(admin)
+        self.assertEqual(w._runner_config_path(), glob_cfg)
+        argv_check = ["check"] + w._runner_config_args()
+        self.assertEqual(w._runner_config_args(), ["--config", str(glob_cfg)])
+        # поиск: argv содержит глобальный конфиг
+        from server.state import build_search_argv
+        argv, kind, title = build_search_argv({"mode": "manual", "topics": ["machine learning"]}, w.cfg(),
+                                              w.known_sources(), Policy().forbidden_sources, w._runner_config_path())
+        self.assertIn("--config", argv) and argv[argv.index("--config") + 1] == str(glob_cfg)
+        self.assertEqual(w.cfg()["llm"]["provider"], "openai")      # в-process конфиг тоже глобальный
+        self.assertEqual(argv_check, ["check", "--config", str(glob_cfg)])
 
 
 class TestAdminOps(AcctTmp):

@@ -212,6 +212,15 @@ class WebApp:
         return self.jobs.start(kind, argv, title, params, user_id=self._uid(),
                                cwd=self.cwd, quota_bytes=self._quota_total(), email=email)
 
+    def _runner_config_args(self) -> list[str]:
+        """Аргументы конфига для runner'а. В режиме аккаунтов runner работает от глобального
+        конфига (в личном файле нет keys/llm — их правит только админ), иначе от своего."""
+        p = self._runner_config_path()
+        return ["--config", str(p)] if p.exists() else []
+
+    def _runner_config_path(self) -> Path:
+        return self.base_config_path if self.base_config_path is not None else self.config_path
+
     # --- аккаунты / квота (режим LITAGENT_ACCOUNTS=on)
     @property
     def is_account_user(self) -> bool:
@@ -320,12 +329,12 @@ class WebApp:
     def post_search(self, p: dict) -> dict:
         cfg = self.cfg()
         pol = Policy()
-        argv, kind, title = build_search_argv(p, cfg, self.known_sources(), pol.forbidden_sources, self.config_path)
+        argv, kind, title = build_search_argv(p, cfg, self.known_sources(), pol.forbidden_sources, self._runner_config_path())
         job = self._start(kind, [sys.executable, "-m", "server.runner", *argv], title, web_search_params(p, argv))
         return {"job": job.summary()}
 
     def post_check(self) -> dict:
-        argv = ["check"] + (["--config", str(self.config_path)] if self.config_path.exists() else [])
+        argv = ["check"] + self._runner_config_args()
         job = self._start("check", [sys.executable, "-m", "server.runner", *argv], "Проверка источников и LLM")
         return {"job": job.summary()}
 
@@ -733,8 +742,7 @@ class WebApp:
             raise ApiError(404, f"У запуска {run_id} нет списка найденных статей (candidates.json). "
                                 "Повторите поиск новой версией litagent.")
         argv = ["download", "--run", run_id, "--out", str(self.library_root())]
-        if self.config_path.exists():
-            argv += ["--config", str(self.config_path)]
+        argv += self._runner_config_args()
         if data.get("all"):
             argv.append("--all")
         else:
