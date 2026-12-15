@@ -4304,4 +4304,24 @@ E-mail (логин) ↔ E-mail (login)
 Скачанные статьи, теги и доп. материалы ↔ Downloaded articles, tags and supplementary materials
 Сохранённые поисковые запросы ↔ Saved search queries
 Файл своих сайтов повреждён и не загружен — исправьте его или обратитесь к администратору. ↔ The custom sites file is corrupted and was not loaded — fix it or contact the administrator.
+Список ↔ List
+Граф ↔ Graph
+Связать ↔ Link
+Предложить связи (LLM) ↔ Suggest links (LLM)
+Пересобрать ↔ Re-layout
+узлов: ↔ nodes:
+связей: ↔ links:
+В списке ↔ In list
+Предложения LLM ↔ LLM suggestions
+Добавить ↔ Add
+Применить группы ↔ Apply groups
+Скрыть ↔ Hide
+Связь добавлена. ↔ Link added.
+Группы применены. ↔ Groups applied.
+Кликните вторую статью, чтобы связать ↔ Click a second article to link
+Кликните первую статью, затем вторую ↔ Click the first article, then the second
+LLM не настроен — включите провайдера (openai/gigachat/ollama) в конфиге. ↔ LLM is not configured — enable a provider (openai/gigachat/ollama) in Config.
+Мало статей для предложений (нужно хотя бы 2). ↔ Too few articles to suggest (need at least 2).
+Обе статьи должны быть в библиотеке. ↔ Both articles must be in the library.
+Показаны первые 220 ↔ showing first 220
 `;

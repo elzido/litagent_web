@@ -1022,3 +1022,41 @@ class TestHttp(Tmp):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGraph(Tmp):
+    """Граф статей: хранение ручных/LLM-связей и предложения LLM."""
+
+    def two_records(self):
+        from core.store import Library
+        from core.models import Record
+        lib = Library(self.cwd / "library")
+        for doi, title in (("10.1/a", "Paper A"), ("10.1/b", "Paper B")):
+            lib.register(Record(title=title, doi=doi, sources=["pubmed"], keywords=["crispr"]))
+        lib.save()
+        return "doi:10.1/a", "doi:10.1/b"
+
+    def test_link_crud(self):
+        a, b = self.two_records()
+        self.assertEqual(self.app.get_graph()["links"], [])
+        r = self.app.post_graph_link({"a": a, "b": b})
+        self.assertEqual(len(r["links"]), 1)
+        r = self.app.post_graph_link({"a": b, "b": a})          # дубль не создаётся
+        self.assertEqual(len(r["links"]), 1)
+        r = self.app.delete_graph_link({"a": a, "b": b})
+        self.assertEqual(r["links"], [])
+
+    def test_link_validation(self):
+        a, b = self.two_records()
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_link({"a": a, "b": a})
+        self.assertEqual(cm.exception.code, 400)
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_link({"a": a, "b": "doi:nope"})
+        self.assertEqual(cm.exception.code, 404)
+
+    def test_suggest_without_llm_409(self):
+        self.two_records()
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_suggest()
+        self.assertEqual(cm.exception.code, 409)

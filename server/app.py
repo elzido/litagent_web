@@ -351,6 +351,23 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def library_delete(request: Request, data: dict = Depends(json_body)):
         return W(request).post_library_delete(data)
 
+    # --- граф статей
+    @api.get("/api/library/graph")
+    def graph_get(request: Request):
+        return W(request).get_graph()
+
+    @api.post("/api/library/graph/link")
+    def graph_link(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_graph_link(data)
+
+    @api.delete("/api/library/graph/link")
+    def graph_unlink(request: Request, data: dict = Depends(json_body)):
+        return W(request).delete_graph_link(data)
+
+    @api.post("/api/library/graph/suggest")
+    def graph_suggest(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_graph_suggest()
+
     @api.post("/api/library/citations")
     def citations(request: Request, data: dict = Depends(json_body)):
         return W(request).post_citations(data)
