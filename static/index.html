@@ -474,10 +474,6 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .run-row .rnum{margin-left:auto}
   .mod-cards .card{height:auto;min-height:0}
   .mod-cards .card .cm{max-height:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overscroll-behavior:auto}
-  #lib-list .card:not(.open):not(.tagexp){height:auto}
-  #lib-list .card:not(.open):not(.tagexp) .cbody{overflow:visible}
-  #lib-list .card .ca{max-height:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
-  #lib-list .card.open .ca{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
   .stat-chips{gap:7px}
   .stat{padding:7px 12px;font-size:12px;flex:1 1 auto}
   .stat b{font-size:15px}
@@ -491,6 +487,18 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .graph-wrap{height:calc(100vh - 300px);min-height:340px}
   #g-panel{width:100%;max-width:none;top:auto;height:54%;border-left:none;border-top:1px solid var(--line)}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
+}
+/* карточки статей списка на узких экранах: блочный поток (без наложения текста на кнопки) */
+@media(max-width:820px){
+  #lib-list .card:not(.open):not(.tagexp){display:block;height:auto;overflow:visible}
+  #lib-list .card:not(.open):not(.tagexp) .cbody{display:block;overflow:visible;flex:none;min-height:0}
+  #lib-list .card:not(.open):not(.tagexp) .cbody .ca{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-height:none;margin-bottom:8px}
+  #lib-list .card .actions{margin-top:10px;padding-top:0;flex:none}
+  #lib-list .card:not(.open) .tagrow{flex-wrap:wrap;overflow:visible}
+  #lib-list .card:not(.open) .tagline{white-space:normal;flex-wrap:wrap;overflow:visible}
+  #lib-list .card .mchips{max-height:none;overflow:visible}
+  #lib-list .card .metarow{flex-wrap:wrap}
+  #lib-list .card.open .ca{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
