@@ -208,8 +208,9 @@ class WebApp:
         return None
 
     def _start(self, kind: str, argv: list[str], title: str, params: dict | None = None):
+        email = self.account_user["email"] if self.account_user else None
         return self.jobs.start(kind, argv, title, params, user_id=self._uid(),
-                               cwd=self.cwd, quota_bytes=self._quota_total())
+                               cwd=self.cwd, quota_bytes=self._quota_total(), email=email)
 
     # --- аккаунты / квота (режим LITAGENT_ACCOUNTS=on)
     @property

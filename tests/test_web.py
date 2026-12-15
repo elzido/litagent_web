@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -23,7 +24,7 @@ from core.http import PoliteClient                              # noqa: E402
 from core.models import Record                                  # noqa: E402
 from core.policy import Policy                                 # noqa: E402
 from core.store import Library                                  # noqa: E402
-from server import ApiError, JobManager, WebApp, create_app        # noqa: E402
+from server import ApiError, Job, JobManager, WebApp, create_app        # noqa: E402
 from server.state import build_search_argv                         # noqa: E402
 from server.config import dump_toml, validate_config               # noqa: E402
 
@@ -1115,3 +1116,48 @@ class TestLLMProfiles(Tmp):
                                    "active": "n"}})
         self.assertEqual(r["cfg"]["llm"]["active"], "n")
         self.assertTrue((self.cwd / "litagent.toml").exists())
+
+    def test_runner_job_gets_account_email_in_env(self):
+        # в режиме аккаунтов почта не лежит в файле — она должна попадать в окружение runner'а
+        import io
+        captured = {}
+
+        def fake_popen(argv, **kw):
+            captured["env"] = kw.get("env")
+            p = mock.MagicMock(returncode=0)
+            p.stdout = io.BytesIO(b"")
+            p.wait.return_value = 0
+            return p
+
+        orig_popen, subprocess.Popen = subprocess.Popen, fake_popen
+        try:
+            jm = JobManager(self.cwd, max_jobs=2)
+            job = Job("000000-0", "manual", [sys.executable, "-m", "server.runner", "manual", "-q", "t"], "t",
+                     email="acc@e.org")
+            jm._run(job)
+        finally:
+            subprocess.Popen = orig_popen
+        self.assertIsNotNone(captured.get("env"))
+        self.assertEqual(captured["env"].get("LITAGENT_EMAIL"), "acc@e.org")
+
+    def test_job_without_email_does_not_override_env(self):
+        import io
+        captured = {}
+
+        def fake_popen(argv, **kw):
+            captured["env"] = kw.get("env")
+            p = mock.MagicMock(returncode=0)
+            p.stdout = io.BytesIO(b"")
+            p.wait.return_value = 0
+            return p
+
+        orig_popen, subprocess.Popen = subprocess.Popen, fake_popen
+        try:
+            os.environ["LITAGENT_EMAIL"] = "env@e.org"
+            jm = JobManager(self.cwd, max_jobs=2)
+            job = Job("000000-0", "manual", [sys.executable, "-m", "server.runner", "manual", "-q", "t"], "t")
+            jm._run(job)
+        finally:
+            subprocess.Popen = orig_popen
+            os.environ.pop("LITAGENT_EMAIL", None)
+        self.assertEqual(captured["env"].get("LITAGENT_EMAIL"), "env@e.org")

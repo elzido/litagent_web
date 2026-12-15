@@ -25,12 +25,14 @@ class ApiError(Exception):
 
 class Job:
     def __init__(self, jid: str, kind: str, argv: list[str], title: str, params: dict | None = None,
-                 cwd: Path | None = None, user_id: str | None = None, quota_bytes: int | None = None):
+                 cwd: Path | None = None, user_id: str | None = None, quota_bytes: int | None = None,
+                 email: str | None = None):
         self.id, self.kind, self.argv, self.title = jid, kind, argv, title
         self.params = params or {}                       # форма запуска: пишется в run.json при старте CLI
         self.cwd = Path(cwd) if cwd else Path.cwd()
         self.user_id = user_id
         self.quota_bytes = quota_bytes                   # None — без лимита
+        self.email = email                               # почта аккаунта для runner'а (режим аккаунтов)
         self.started = datetime.datetime.now().isoformat(timespec="seconds")
         self.started_ms = int(datetime.datetime.now().timestamp() * 1000)
         self.finished: str | None = None
@@ -64,7 +66,8 @@ class JobManager:
         return [j for j in self.history if j.state == "running"]
 
     def start(self, kind: str, argv: list[str], title: str, params: dict | None = None,
-              user_id: str | None = None, cwd: Path | None = None, quota_bytes: int | None = None) -> Job:
+              user_id: str | None = None, cwd: Path | None = None, quota_bytes: int | None = None,
+              email: str | None = None) -> Job:
         with self.lock:
             running = self._running()
             if user_id is not None and any(j.user_id == user_id for j in running):
@@ -74,7 +77,7 @@ class JobManager:
                     raise ApiError(409, f"Уже идёт задача «{running[0].title}» — дождитесь окончания или отмените её.")
                 raise ApiError(409, f"Сервер занят ({len(running)} задач одновременно) — попробуйте чуть позже.")
             job = Job(datetime.datetime.now().strftime("%H%M%S-") + str(len(self.history)), kind, argv, title,
-                      params, cwd=cwd or self.cwd, user_id=user_id, quota_bytes=quota_bytes)
+                      params, cwd=cwd or self.cwd, user_id=user_id, quota_bytes=quota_bytes, email=email)
             self.current = job
             self.history.append(job)
             self.history = self.history[-60:]
@@ -86,6 +89,8 @@ class JobManager:
         # runner запускается из каталога данных — добавляем корень приложения в PYTHONPATH
         root = str(Path(__file__).resolve().parent.parent)
         env["PYTHONPATH"] = root + os.pathsep + env.get("PYTHONPATH", "")
+        if job.email:
+            env["LITAGENT_EMAIL"] = job.email              # в режиме аккаунтов почта берётся из аккаунта
         if job.params:                                 # форма поиска -> run.json процесса (даже при отмене)
             env["LITAGENT_WEB_PARAMS"] = json.dumps(job.params, ensure_ascii=False)
         if job.quota_bytes is not None:
