@@ -4223,4 +4223,78 @@ z показывает, на сколько SD значение отклоняе
 и размер ↔ and size
 размер ↔ size
 вид ↔ format
+
+Вход ↔ Sign in
+Регистрация ↔ Sign up
+Имя (необязательно) ↔ Name (optional)
+E-mail ↔ E-mail
+Пароль ↔ Password
+не короче 8 символов ↔ at least 8 characters
+Войти ↔ Sign in
+Создать аккаунт ↔ Create account
+Каталог модулей без входа → ↔ Module catalog without signing in →
+Войти / Регистрация ↔ Sign in / Sign up
+Аккаунт ↔ Account
+Админ ↔ Admin
+Выйти ↔ Sign out
+Ваш профиль, квота хранилища и смена пароля. ↔ Your profile, storage quota and password change.
+Профиль ↔ Profile
+E-mail (логин) ↔ E-mail (login)
+Роль ↔ Role
+Хранилище ↔ Storage
+Смена пароля ↔ Change password
+Текущий пароль ↔ Current password
+Новый пароль ↔ New password
+Повторите новый ↔ Repeat new password
+Сменить пароль ↔ Change password
+Администратор ↔ Administrator
+Пользователь ↔ User
+Новые пароли не совпадают. ↔ New passwords do not match.
+Пароль изменён. ↔ Password changed.
+Хранилище без лимита · занято ↔ Unlimited storage · used
+Занято ↔ Used
+Хранилище: ↔ Storage:
+без лимита ↔ unlimited
+ГБ ↔ GB
+КБ ↔ KB
+Администрирование ↔ Administration
+Пользователи, квоты хранилища, блокировка и сброс паролей. Глобальный конфиг (ключи/LLM) — в разделе «Конфиг». ↔ Users, storage quotas, blocking and password resets. Global config (keys/LLM) is under Config.
+Пользователи ↔ Users
+квота, МБ ↔ quota, MB
+Сохранить ↔ Save
+Блокировать ↔ Block
+Разблокировать ↔ Unblock
+Сбросить пароль ↔ Reset password
+Удалить ↔ Delete
+админ ↔ admin
+заблокирован ↔ blocked
+занято ↔ used
+квота ↔ quota
+Пользователей нет. ↔ No users.
+Квота обновлена. ↔ Quota updated.
+Пользователь заблокирован. ↔ User blocked.
+Пользователь разблокирован. ↔ User unblocked.
+Сбросить пароль? ↔ Reset password?
+Будет сгенерирован временный пароль — передайте его пользователю. ↔ A temporary password will be generated — give it to the user.
+Временный пароль ↔ Temporary password
+Удалить аккаунт? ↔ Delete account?
+Аккаунт и все его статьи будут удалены безвозвратно. ↔ The account and all its articles will be permanently deleted.
+Аккаунт удалён. ↔ Account deleted.
+Только для администратора. ↔ Administrators only.
+Требуется вход. ↔ Sign-in required.
+Неверный e-mail или пароль. ↔ Wrong e-mail or password.
+Аккаунт с таким e-mail уже существует. ↔ An account with this e-mail already exists.
+Некорректный e-mail. ↔ Invalid e-mail.
+Пароль должен быть не короче 8 символов. ↔ Password must be at least 8 characters.
+Слишком много регистраций с этого адреса — попробуйте позже. ↔ Too many registrations from this address — try later.
+Слишком много попыток входа — подождите 15 минут. ↔ Too many sign-in attempts — wait 15 minutes.
+Квота хранилища исчерпана — удалите статьи или обратитесь к администратору. ↔ Storage quota exhausted — delete articles or contact the administrator.
+У вас уже идёт задача — дождитесь окончания или отмените её. ↔ You already have a running job — wait for it to finish or cancel it.
+Текущий пароль неверен. ↔ Current password is incorrect.
+Новый пароль должен быть не короче 8 символов. ↔ New password must be at least 8 characters.
+Нельзя заблокировать администратора. ↔ Cannot block an administrator.
+Нельзя удалить администратора. ↔ Cannot delete an administrator.
+Хранилище без лимита ↔ Unlimited storage
+Сервер занят ↔ Server busy
+попробуйте чуть позже ↔ try again shortly
 `;

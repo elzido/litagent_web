@@ -158,15 +158,25 @@ def web_search_params(p: dict, argv: list[str]) -> dict:
 
 # ---------------------------------------------------------------- приложение (логика API)
 class WebApp:
-    def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None):
+    def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None,
+                 base_config_path: str | Path | None = None):
         self.cwd = Path(cwd).resolve() if cwd else Path.cwd()
         self.config_path = Path(config_path) if config_path else self.cwd / "litagent.toml"
         if not self.config_path.is_absolute():
             self.config_path = self.cwd / self.config_path
+        # base_config_path: глобальный конфиг (ключи/LLM/web), поверх которого ложится личный конфиг пользователя
+        self.base_config_path = Path(base_config_path) if base_config_path else None
         self.jobs = JobManager(self.cwd)
+        self.account_user: dict | None = None        # заполняется AccountManager'ом в режиме аккаунтов
+        self.account_manager = None
 
     # --- помощники
     def cfg(self) -> dict:
+        if self.base_config_path is not None:
+            cfg = _user_cfg(self.base_config_path, self.config_path)
+            if self.account_user and not os.environ.get("LITAGENT_EMAIL"):
+                cfg["email"] = self.account_user["email"]      # личный e-mail для вежливого User-Agent
+            return cfg
         return load_config(str(self.config_path)) if self.config_path.exists() else _env_defaults()
 
     def known_sources(self) -> list[str]:
@@ -183,7 +193,42 @@ class WebApp:
         return SiteRegistry.load(self.cwd / (self.cfg().get("custom_sites") or SITES_DEFAULT))
 
     def job_running(self) -> bool:
+        if self.account_user is not None:
+            uid = self.account_user["id"]
+            return any(j.state == "running" and j.user_id == uid for j in self.jobs.list_jobs(uid))
         return bool(self.jobs.current and self.jobs.current.state == "running")
+
+    # --- помощники запуска задач (владелец + квота в режиме аккаунтов)
+    def _uid(self) -> str | None:
+        return self.account_user["id"] if self.account_user else None
+
+    def _quota_total(self) -> int | None:
+        if self.account_manager and self.account_user:
+            return self.account_manager.quota_bytes(self.account_user)
+        return None
+
+    def _start(self, kind: str, argv: list[str], title: str, params: dict | None = None):
+        return self.jobs.start(kind, argv, title, params, user_id=self._uid(),
+                               cwd=self.cwd, quota_bytes=self._quota_total())
+
+    # --- аккаунты / квота (режим LITAGENT_ACCOUNTS=on)
+    @property
+    def is_account_user(self) -> bool:
+        return bool(self.account_user) and self.account_user.get("role") != "admin"
+
+    def quota_remaining(self) -> int | None:
+        """Сколько байт ещё можно скачать (None — без лимита)."""
+        if not self.account_manager or not self.account_user:
+            return None
+        qb = self.account_manager.quota_bytes(self.account_user)
+        if qb is None:
+            return None
+        return max(0, qb - self.account_manager.usage_bytes(self.account_user))
+
+    def _check_quota(self) -> None:
+        rem = self.quota_remaining()
+        if rem is not None and rem <= 0:
+            raise ApiError(409, "Квота хранилища исчерпана — удалите статьи или обратитесь к администратору.")
 
     # --- состояние и конфиг
     def get_state(self) -> dict:
@@ -205,8 +250,15 @@ class WebApp:
             "presets": [{"name": n, "description": (e.get("description", "") if isinstance(e, dict) else "")}
                         for n, e in sorted(allp.items())],
             "library": lib.stats(), "web": cfg.get("web", {}),
-            "job": self.jobs.current.summary() if self.jobs.current else None,
+            "job": self._user_job_summary(),
+            "account": self.account_manager.public_user(self.account_user) if self.account_manager and self.account_user else None,
         }
+
+    def _user_job_summary(self):
+        if self.account_user is not None:
+            run = [j for j in self.jobs.list_jobs(self._uid()) if j.state == "running"]
+            return run[0].summary() if run else None
+        return self.jobs.current.summary() if self.jobs.current else None
 
     def get_config(self) -> dict:
         env = []
@@ -215,15 +267,24 @@ class WebApp:
         for k, name in ENV_KEYS.items():
             if os.environ.get(name):
                 env.append({"field": f"keys.{k}", "env": name})
+        if self.base_config_path is not None:
+            cfg = self.cfg()
+            cfg = copy.deepcopy(cfg)
+            cfg["keys"] = {k: "" for k in cfg.get("keys", {})}   # значения ключей не показываем в личном конфиге
+            return {"path": str(self.config_path), "exists": self.config_path.exists(),
+                    "cfg": cfg, "env_overrides": env, "global_sections": list(GLOBAL_SECTIONS)}
         return {"path": str(self.config_path), "exists": self.config_path.exists(),
-                "cfg": _merge_file(self.config_path), "env_overrides": env}
+                "cfg": _merge_file(self.config_path), "env_overrides": env, "global_sections": []}
 
     def post_config(self, data: dict) -> dict:
         if not isinstance(data, dict):
             raise ApiError(400, "Ожидается объект с полями конфига.")
-        cfg, errors = validate_config(data, self.known_sources(), base=_merge_file(self.config_path))
+        base = self.cfg() if self.base_config_path is not None else _merge_file(self.config_path)
+        cfg, errors = validate_config(data, self.known_sources(), base=base)
         if errors:
             raise ApiError(400, json.dumps(errors, ensure_ascii=False))
+        if self.base_config_path is not None:
+            cfg = {k: v for k, v in cfg.items() if k not in GLOBAL_SECTIONS}   # ключи/LLM/web — только в глобальном конфиге
         text = dump_toml(cfg)
         try:
             tomllib.loads(text)                      # страховка: файл обязан читаться тем же tomllib
@@ -239,23 +300,22 @@ class WebApp:
         cfg = self.cfg()
         pol = Policy()
         argv, kind, title = build_search_argv(p, cfg, self.known_sources(), pol.forbidden_sources, self.config_path)
-        job = self.jobs.start(kind, [sys.executable, "-m", "server.runner", *argv], title, web_search_params(p, argv))
+        job = self._start(kind, [sys.executable, "-m", "server.runner", *argv], title, web_search_params(p, argv))
         return {"job": job.summary()}
 
     def post_check(self) -> dict:
         argv = ["check"] + (["--config", str(self.config_path)] if self.config_path.exists() else [])
-        job = self.jobs.start("check", [sys.executable, "-m", "server.runner", *argv], "Проверка источников и LLM")
+        job = self._start("check", [sys.executable, "-m", "server.runner", *argv], "Проверка источников и LLM")
         return {"job": job.summary()}
 
     def get_jobs(self) -> dict:
-        with self.jobs.lock:
-            return {"jobs": [j.summary() for j in reversed(self.jobs.history)]}
+        return {"jobs": [j.summary() for j in self.jobs.list_jobs(self._uid())]}
 
     def get_job(self, jid: str, since: int = 0) -> dict:
-        return self.jobs.snapshot(self.jobs.get(jid), max(0, since))
+        return self.jobs.snapshot(self.jobs.get(jid, self._uid()), max(0, since))
 
     def post_cancel(self, jid: str) -> dict:
-        return {"job": self.jobs.cancel(jid).summary()}
+        return {"job": self.jobs.cancel(jid, self._uid()).summary()}
 
     # --- библиотека
     def get_library(self, sort: str = "year") -> dict:
@@ -358,6 +418,7 @@ class WebApp:
         pk = data.get("pk")
         if not isinstance(pk, str):
             raise ApiError(400, "Ожидается {pk: строка}.")
+        self._check_quota()
         lib, rec = self._library_record(pk)
         if not rec.file:
             raise ApiError(409, "У статьи ещё нет скачанного файла — доп. материалы искать негде.")
@@ -369,7 +430,7 @@ class WebApp:
                               download_retries=int(cfg.get("download_retries", 2)))
         ctx = Ctx(client, cfg.get("email", ""), cfg.get("keys", {}), "litagent", lambda m: None,
                   pmc=bool(cfg.get("pubmed_pmc", True)))
-        dl = Downloader(ctx, lib, pol)
+        dl = Downloader(ctx, lib, pol, quota_bytes=self._quota_total())
         try:
             added = dl.fetch_supplements(rec)
         except Exception as e:  # noqa: BLE001 — сетевая ошибка должна вернуться текстом, а не 500
@@ -399,7 +460,7 @@ class WebApp:
                               download_timeout=int(cfg.get("download_timeout", 25)),
                               download_retries=int(cfg.get("download_retries", 2)))
         return Downloader(Ctx(client, cfg.get("email", ""), cfg.get("keys", {}), "litagent", lambda m: None,
-                              pmc=bool(cfg.get("pubmed_pmc", True))), lib, pol)
+                              pmc=bool(cfg.get("pubmed_pmc", True))), lib, pol, quota_bytes=self._quota_total())
 
     def post_supp_scan(self, data: dict) -> dict:
         """Автопроверка «есть ли доп. материалы» у статей, где статус неизвестен (Europe PMC lite, кэш).
@@ -479,6 +540,7 @@ class WebApp:
         pk, url = data.get("pk"), (data.get("url") or "").strip()
         if not isinstance(pk, str) or not url:
             raise ApiError(400, "Ожидается {pk: строка, url: строка}.")
+        self._check_quota()
         lib, rec = self._library_record(pk)
         cfg = self.cfg()
         pol = Policy()
@@ -488,7 +550,7 @@ class WebApp:
                               download_retries=int(cfg.get("download_retries", 2)))
         ctx = Ctx(client, cfg.get("email", ""), cfg.get("keys", {}), "litagent", lambda m: None)
         try:
-            entry = Downloader(ctx, lib, pol).fetch_supp_url(rec, url)
+            entry = Downloader(ctx, lib, pol, quota_bytes=self._quota_total()).fetch_supp_url(rec, url)
         except HttpError as e:
             raise ApiError(502, str(e)[:300]) from None
         except Blocked as e:
@@ -575,8 +637,9 @@ class WebApp:
                 raise ApiError(400, "«workers» должно быть положительным.")
             argv += ["--workers", str(n)]
         title = f"Скачивание из запуска {run_id}: " + ("все статьи" if data.get("all") else f"{len(set(nums))} выбрано")
-        job = self.jobs.start("download", [sys.executable, "-m", "server.runner", *argv], title,
-                              {"mode": "download", "run": run_id, "select": "all" if data.get("all") else sorted(set(nums))})
+        self._check_quota()
+        job = self._start("download", [sys.executable, "-m", "server.runner", *argv], title,
+                          {"mode": "download", "run": run_id, "select": "all" if data.get("all") else sorted(set(nums))})
         return {"job": job.summary()}
 
     # --- модули (каталог инструментов)
@@ -755,6 +818,29 @@ def _env_defaults() -> dict:
     for k, env in ENV_KEYS.items():
         if os.environ.get(env):
             cfg["keys"][k] = os.environ[env]
+    return cfg
+
+
+# секции, которые в режиме аккаунтов правит только админ (глобальный конфиг)
+GLOBAL_SECTIONS = ("keys", "llm", "web")
+
+
+def _user_cfg(base_path: Path, user_path: Path) -> dict:
+    """Эффективный конфиг пользователя: глобальный (ключи/LLM/web) + личный файл поверх.
+    Личный файл не может переопределить keys/llm/web — они берутся из глобального."""
+    cfg = load_config(str(base_path)) if base_path.exists() else _env_defaults()
+    if user_path.exists():
+        try:
+            data = tomllib.loads(user_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            data = {}
+        for k, v in data.items():
+            if k in GLOBAL_SECTIONS:
+                continue
+            if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                cfg[k].update(v)
+            else:
+                cfg[k] = v
     return cfg
 
 

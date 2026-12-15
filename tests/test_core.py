@@ -1638,11 +1638,14 @@ class LatencyServer:
                         self.send_header("Content-Type", "text/html")
                         self.send_header("Content-Length", str(total))
                         self.end_headers()
-                        chunk = b"<html>" + b"x" * 65530
+                        self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                        chunk = b"<html>" + b"x" * 1018
                         try:
                             while outer.html_sent < total:
                                 self.wfile.write(chunk)
+                                self.wfile.flush()
                                 outer.html_sent += len(chunk)
+                                time.sleep(0.002)               # пейсинг: клиент успевает прочитать и оборвать
                         except OSError:
                             pass
                         return

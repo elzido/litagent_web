@@ -678,7 +678,7 @@ class TestRunCandidates(Tmp):
         from server.jobs import Job
         seen = {}
 
-        def start(kind, argv, title, params=None):
+        def start(kind, argv, title, params=None, **kw):
             seen.update(kind=kind, argv=argv, title=title, params=params)
             return Job("test-job", kind, argv, title, params)
         return seen, start
@@ -739,7 +739,9 @@ class TestRunCandidates(Tmp):
 
     def test_download_busy_409(self):
         self.write_candidates()
-        self.app.jobs.current = type("J", (), {"state": "running", "title": "поиск"})()
+        from server.jobs import Job
+        busy = Job("busy", "manual", ["manual"], "поиск")     # state=running по умолчанию
+        self.app.jobs.history.append(busy)
         with self.assertRaises(ApiError) as cm:
             self.app.post_run_download("20261122-120000", {"all": True})
         self.assertEqual(cm.exception.code, 409)
@@ -828,6 +830,15 @@ class TestHttp(Tmp):
         if not self.server.started:
             raise RuntimeError("uvicorn не запустился")
         self.port = self.server.servers[0].sockets[0].getsockname()[1]
+        # дожидаемся реальной готовности отвечать (started != готовность роутов)
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 10:
+            try:
+                with urllib.request.urlopen(self.url("/health"), timeout=2) as r:
+                    if r.status == 200:
+                        break
+            except Exception:
+                time.sleep(0.05)
 
     def tearDown(self):
         self.server.should_exit = True

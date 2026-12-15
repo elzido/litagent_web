@@ -93,6 +93,12 @@ def apply_overrides(cfg: dict, a) -> dict:
         cfg["max_downloads"] = a.count
     if getattr(a, "deepen_rounds", None) is not None:
         cfg["deepen_rounds"] = max(0, a.deepen_rounds)
+    qb = os.environ.get("LITAGENT_QUOTA_BYTES")
+    if qb:
+        try:
+            cfg["quota_bytes"] = int(qb)               # потолок хранилища пользователя (режим аккаунтов)
+        except ValueError:
+            pass
     return cfg
 
 

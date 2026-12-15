@@ -406,11 +406,60 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* ---------- экран входа / регистрации ---------- */
+#auth-gate{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(226,176,74,.06),transparent 60%),var(--bg0);padding:20px}
+.auth-card{width:100%;max-width:400px;background:var(--bg1);border:1px solid var(--line);border-radius:16px;
+  padding:26px 26px 22px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.auth-tabs{display:flex;gap:6px;background:var(--bg0);border:1px solid var(--line);border-radius:10px;padding:4px;margin:14px 0 18px}
+.auth-tabs button{flex:1;border:none;background:none;color:var(--muted);padding:8px;border-radius:7px;font:inherit;cursor:pointer}
+.auth-tabs button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#auth-form .field{margin-bottom:12px}
+/* ---------- квота хранилища ---------- */
+.quota-bar{height:10px;border-radius:6px;background:var(--bg0);border:1px solid var(--line2);overflow:hidden;margin:8px 0 6px}
+.quota-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--accent));transition:width .4s var(--ease)}
+.quota-fill.warn{background:linear-gradient(90deg,var(--warn),var(--bad))}
+.quota-num{font-size:13px;color:var(--muted)}
+/* ---------- админ-таблица ---------- */
+.admin-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.admin-row:last-child{border-bottom:none}
+.admin-id{flex:1;min-width:180px}
+.admin-id .ae{font-weight:600}
+.admin-id .am{font-size:12px;color:var(--muted)}
+.admin-row input[type=number]{width:90px}
+.badge-role{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge-blocked{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bad-bg);color:var(--bad)}
 </style>
 <script src="/lang-dict.js"></script>
 <script src="/lang.js"></script>
 </head>
 <body>
+<div id="auth-gate" style="display:none">
+  <div class="auth-card">
+    <div class="brand" style="justify-content:center;margin-bottom:6px">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M5 8.5c4-2.2 8-2.2 12 0v17c-4-2.2-8-2.2-12 0v-17z" stroke="#e2b04a" stroke-width="1.6" fill="rgba(226,176,74,.09)"/>
+        <path d="M29 8.5c-4-2.2-8-2.2-12 0v17c4-2.2 8-2.2 12 0v-17z" stroke="#e2b04a" stroke-width="1.6" fill="rgba(226,176,74,.09)"/>
+        <path d="M17 3.2l1.1 2.6 2.6 1.1-2.6 1.1L17 10.6l-1.1-2.6-2.6-1.1 2.6-1.1L17 3.2z" fill="#e2b04a"/>
+      </svg>
+      <div><span class="bt">litagent</span><span class="bs">поиск научных статей</span></div>
+    </div>
+    <div class="auth-tabs">
+      <button type="button" data-authtab="login" class="active">Вход</button>
+      <button type="button" data-authtab="register">Регистрация</button>
+    </div>
+    <form id="auth-form" autocomplete="off">
+      <label class="field" data-authreg style="display:none"><span class="fname">Имя (необязательно)</span><input type="text" name="name" maxlength="60"></label>
+      <label class="field"><span class="fname">E-mail</span><input type="email" name="email" required placeholder="you@real.org"></label>
+      <label class="field"><span class="fname">Пароль</span><input type="password" name="password" required minlength="8" placeholder="не короче 8 символов"></label>
+      <div class="ferr" id="auth-err" style="display:none;margin-bottom:10px"></div>
+      <button class="btn primary" type="submit" id="auth-submit" style="width:100%">Войти</button>
+    </form>
+    <p class="hint" style="text-align:center;margin-top:14px">
+      <a href="#" id="auth-public-modules">Каталог модулей без входа →</a>
+    </p>
+  </div>
+</div>
 <div id="app">
   <aside id="sidebar">
     <div class="brand">
@@ -422,6 +471,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
       <div><span class="bt">litagent</span><span class="bs">поиск научных статей</span></div>
     </div>
     <nav id="nav">
+      <button type="button" id="btn-show-login" class="btn small primary" style="display:none;width:100%;margin-bottom:8px">Войти / Регистрация</button>
       <button data-page="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="nl">Поиск</span></button>
       <button data-page="library"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span class="nl">Библиотека</span></button>
       <button data-page="runs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="nl">Запуски</span></button>
@@ -429,8 +479,15 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
       <button data-page="presets"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4.5L6 21V3z"/></svg><span class="nl">Пресеты</span></button>
       <button data-page="sites"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg><span class="nl">Сайты</span></button>
       <button data-page="config"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/></svg><span class="nl">Конфиг</span></button>
+      <button data-page="account" data-acct-nav style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span class="nl">Аккаунт</span></button>
+      <button data-page="admin" data-admin-nav style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7.5 3v6c0 4.5-3 8-7.5 10-4.5-2-7.5-5.5-7.5-10V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg><span class="nl">Админ</span></button>
     </nav>
     <div class="side-foot">
+      <div id="user-area" style="display:none">
+        <div class="chip on" id="chip-user" style="cursor:pointer" title="Аккаунт"><span class="dot"></span><span class="ct" id="user-email">…</span></div>
+        <div id="quota-mini" class="hint" style="margin:6px 2px 0"></div>
+        <button class="btn small ghost" id="btn-logout" style="margin-top:8px;width:100%">Выйти</button>
+      </div>
       <div class="chip" id="chip-email"><span class="dot"></span><span class="ct">e-mail…</span></div>
       <div class="chip" id="chip-llm"><span class="dot"></span><span class="ct">LLM…</span></div>
     </div>
@@ -568,6 +625,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
     <section class="page" id="page-library">
       <header><h1>Библиотека</h1><p class="sub" id="lib-root"></p></header>
       <div class="stat-chips" id="lib-stats"></div>
+      <div id="lib-quota" style="margin-top:12px"></div>
       <div class="toolbar" style="margin-bottom:16px">
         <button class="btn small" id="lib-clear-cache">Очистить HTTP-кэш</button>
         <button class="btn small" id="lib-autotags" title="Проставить теги по ключевым словам всем статьям без тегов">⚙ Авто-теги немеченым</button>
@@ -783,7 +841,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           <div class="grid g2">
             <label class="field" data-field="email"><span class="fname">Контактный e-mail</span><input type="email" name="email" placeholder="you@real.org">
               <span class="fhelp">Обязателен для реальных запросов: User-Agent, Crossref mailto, Unpaywall, NCBI.</span><span class="ferr"></span></label>
-            <label class="field" data-field="out"><span class="fname">Папка библиотеки</span><input type="text" name="out">
+            <label class="field" data-field="out" data-acct-hide><span class="fname">Папка библиотеки</span><input type="text" name="out">
               <span class="fhelp">pdf/, xml/, index.json, runs/</span><span class="ferr"></span></label>
           </div>
           <h3>Источники по умолчанию</h3>
@@ -814,12 +872,12 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
               <label class="switch"><input type="checkbox" name="folders_by_source"><span class="track"></span></label></div>
           </div>
           <div class="grid g2" style="margin-top:12px">
-            <label class="field" data-field="custom_sites"><span class="fname">Файл своих сайтов</span><input type="text" name="custom_sites"><span class="ferr"></span></label>
-            <label class="field" data-field="presets_file"><span class="fname">Файл пресетов</span><input type="text" name="presets_file"><span class="ferr"></span></label>
+            <label class="field" data-field="custom_sites" data-acct-hide><span class="fname">Файл своих сайтов</span><input type="text" name="custom_sites"><span class="ferr"></span></label>
+            <label class="field" data-field="presets_file" data-acct-hide><span class="fname">Файл пресетов</span><input type="text" name="presets_file"><span class="ferr"></span></label>
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" data-section="keys">
           <h2>Ключи API</h2>
           <p class="hint" style="margin:0 0 12px">Все бесплатные. OpenAlex и CORE без ключа пропускаются. Переменные окружения перекрывают файл.</p>
           <div class="grid g2">
@@ -833,7 +891,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" data-section="llm">
           <h2>LLM для авто-режима</h2>
           <div class="grid g3">
             <label class="field" data-field="llm.provider"><span class="fname">Провайдер</span>
@@ -865,7 +923,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
             <span class="fhelp">.tex с аналитикой источников или .md/.txt со своими пометками — уходят в промпт модели.</span><span class="ferr"></span></label>
         </div>
 
-        <div class="panel">
+        <div class="panel" data-section="web">
           <h2>Веб-интерфейс</h2>
           <div class="grid g3">
             <label class="field" data-field="web.host"><span class="fname">Адрес</span><input type="text" name="web.host"><span class="fhelp">127.0.0.1 — только этот компьютер</span><span class="ferr"></span></label>
@@ -882,6 +940,40 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
         </div>
       </form>
     </section>
+
+    <!-- ================= АККАУНТ ================= -->
+    <section class="page" id="page-account">
+      <header><h1>Аккаунт</h1><p class="sub">Ваш профиль, квота хранилища и смена пароля.</p></header>
+      <div class="panel">
+        <h2>Профиль</h2>
+        <div class="grid g2">
+          <div class="field"><span class="fname">E-mail (логин)</span><div id="acct-email" class="hint" style="font-size:15px"></div></div>
+          <div class="field"><span class="fname">Роль</span><div id="acct-role" class="hint" style="font-size:15px"></div></div>
+        </div>
+        <h3>Хранилище</h3>
+        <div id="acct-quota"></div>
+      </div>
+      <div class="panel">
+        <h2>Смена пароля</h2>
+        <form id="pw-form" autocomplete="off">
+          <div class="grid g3">
+            <label class="field"><span class="fname">Текущий пароль</span><input type="password" name="old" required></label>
+            <label class="field"><span class="fname">Новый пароль</span><input type="password" name="new" minlength="8" required></label>
+            <label class="field"><span class="fname">Повторите новый</span><input type="password" name="new2" minlength="8" required></label>
+          </div>
+          <div class="cfg-actions"><button class="btn primary" type="submit">Сменить пароль</button><span class="ferr" id="pw-err" style="display:none"></span></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= АДМИН ================= -->
+    <section class="page" id="page-admin">
+      <header><h1>Администрирование</h1><p class="sub">Пользователи, квоты хранилища, блокировка и сброс паролей. Глобальный конфиг (ключи/LLM) — в разделе «Конфиг».</p></header>
+      <div class="panel">
+        <h2>Пользователи <span class="hint" id="admin-count"></span></h2>
+        <div id="admin-users"></div>
+      </div>
+    </section>
   </main>
 </div>
 <div id="toasts"></div>
@@ -896,6 +988,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 const $=(s,root)=>(root||document).querySelector(s), $$=(s,root)=>[...(root||document).querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let S=null, CFG=null, curJob=null, jobSince=0, jobTimer=null, jobStart=null;
+let ME=null, ACCOUNTS=false, PUBLIC_ONLY=false;
 let libData=null, libShown=60, libSel=new Set(), libTagSel=new Set(), tagInputPk=null, libOpen=new Set(), libTagsOpen=false, tagOpen=new Set();
 
 async function api(path,opts={}){
@@ -921,10 +1014,12 @@ const fileHref=f=>"/files/"+String(f).split("/").map(encodeURIComponent).join("/
 const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
 /* ---------- навигация ---------- */
-const loaders={search:loadSearch,library:loadLibrary,runs:loadRuns,modules:loadModules,presets:loadPresets,sites:loadSites,config:loadConfig};
+const loaders={search:loadSearch,library:loadLibrary,runs:loadRuns,modules:loadModules,presets:loadPresets,sites:loadSites,config:loadConfig,account:loadAccount,admin:loadAdmin};
 let routedHash=null;
 function showPage(name,arg,fromPop){
   if(!loaders[name])name="search";
+  if(PUBLIC_ONLY&&name!=="modules"){ showAuthGate(); return; }
+  if(ACCOUNTS&&!ME&&!PUBLIC_ONLY){ showAuthGate(); return; }
   $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   const hash="#"+name+(arg?"/"+arg:"");
@@ -948,7 +1043,7 @@ window.addEventListener("popstate",routeHash);
 window.addEventListener("hashchange",routeHash);
 
 /* ---------- общее состояние ---------- */
-async function refreshState(){S=await api("/api/state");renderSidebar();}
+async function refreshState(){S=await api("/api/state");if(S.account)ME=S.account;renderSidebar();renderUserArea();}
 function renderSidebar(){
   const em=$("#chip-email");em.className="chip "+(S.email?"on":"off");
   em.querySelector(".ct").textContent=S.email||"e-mail не задан";
@@ -1249,6 +1344,7 @@ async function loadLibrary(){
      <div class="stat"><b>${st.indexed}</b>в индексе</div>
      <div class="stat"><b>${st.runs}</b>запусков</div><div class="stat"><b>${mb(st.cache_bytes)}</b>HTTP-кэш</div>`+
      (st.orphans?`<div class="stat" title="Файлы на диске без записей в индексе — библиотек вернёт их при следующем обновлении (или кнопкой ниже)" style="border-color:rgba(224,133,133,.5)"><b>${st.orphans}</b>без индекса</div>`:"");
+  $("#lib-quota").innerHTML=(ACCOUNTS&&ME)?quotaHTML(st.articles_bytes+(st.supp_bytes||0),ME.quota_bytes):"";
   const srcs=[...new Set(libData.records.flatMap(r=>r.sources||[]))].sort();
   const sel=$("#lib-source"),cur=sel.value;
   sel.innerHTML='<option value="">все источники</option>'+srcs.map(s=>`<option>${esc(s)}</option>`).join("");
@@ -1935,6 +2031,9 @@ async function loadConfig(){
   $$("#cfg-form .field").forEach(f=>f.classList.remove("invalid"));
   $("#cfg-sources-err").style.display="none";
   const c=d.cfg;
+  const gs=d.global_sections||[];
+  $$("#cfg-form [data-section]").forEach(p=>p.style.display=gs.includes(p.dataset.section)?"none":"");
+  $$("#cfg-form [data-acct-hide]").forEach(f=>f.style.display=gs.length?"none":"");
   for(const k of ["email","out","custom_sites","presets_file","limit_per_source","max_downloads","download_workers",
     "download_timeout","download_retries","cache_ttl","deepen_rounds","deepen_limit_cap","pdf_only","pubmed_pmc",
     "folders_by_source","supplements","auto_tags","auto_supp_check"])cfgSet(k,c[k]);
@@ -1973,13 +2072,167 @@ $$(".pw-eye").forEach(b=>b.onclick=()=>{
   b.style.color=inp.type==="text"?"var(--accent)":"";
 });
 
+/* ---------- аккаунты: вход, регистрация, квота, админ ---------- */
+function fmtBytes(n){
+  n=Number(n)||0;
+  if(n>=1073741824)return (n/1073741824).toFixed(2)+" ГБ";
+  if(n>=1048576)return (n/1048576).toFixed(1)+" МБ";
+  if(n>=1024)return (n/1024).toFixed(0)+" КБ";
+  return n+" Б";
+}
+function quotaHTML(used,quota){
+  if(quota==null)return '<div class="quota-num">Хранилище без лимита · занято '+fmtBytes(used)+'</div>';
+  const pct=quota>0?Math.min(100,used/quota*100):0;
+  const warn=pct>=90?" warn":"";
+  return '<div class="quota-bar"><div class="quota-fill'+warn+'" style="width:'+pct.toFixed(1)+'%"></div></div>'+
+    '<div class="quota-num">Занято '+fmtBytes(used)+' из '+fmtBytes(quota)+' · '+pct.toFixed(0)+'%</div>';
+}
+function quotaMini(used,quota){
+  if(quota==null)return "Хранилище: "+fmtBytes(used)+" · без лимита";
+  const pct=quota>0?Math.min(100,used/quota*100):0;
+  return "Хранилище: "+fmtBytes(used)+" / "+fmtBytes(quota)+" ("+pct.toFixed(0)+"%)";
+}
+async function loadMe(){
+  const d=await api("/api/auth/me");
+  ACCOUNTS=!!d.accounts; ME=d.user||null;
+  return d;
+}
+function renderUserArea(){
+  const ua=$("#user-area"), pub=$("#btn-show-login");
+  const adminNav=$("[data-admin-nav]"), acctNav=$("[data-acct-nav]");
+  if(PUBLIC_ONLY){
+    ua.style.display="none"; pub.style.display="";
+    adminNav.style.display="none"; acctNav.style.display="none";
+    $$("#nav button[data-page]").forEach(b=>b.style.display=b.dataset.page==="modules"?"":"none");
+    return;
+  }
+  pub.style.display="none";
+  $$("#nav button[data-page]").forEach(b=>b.style.display="");
+  if(!ACCOUNTS||!ME){ ua.style.display="none"; adminNav.style.display="none"; acctNav.style.display="none"; return; }
+  ua.style.display="";
+  $("#user-email").textContent=ME.name?ME.name+" · "+ME.email:ME.email;
+  $("#quota-mini").textContent=quotaMini(ME.used_bytes,ME.quota_bytes);
+  acctNav.style.display="";
+  adminNav.style.display=ME.role==="admin"?"":"none";
+}
+function showAuthGate(){ $("#auth-gate").style.display="flex"; $("#app").style.display="none"; }
+function hideAuthGate(){ $("#auth-gate").style.display="none"; $("#app").style.display=""; }
+let authMode="login";
+function setAuthMode(m){
+  authMode=m;
+  $$(".auth-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.authtab===m));
+  $("[data-authreg]").style.display=m==="register"?"":"none";
+  $("#auth-submit").textContent=m==="register"?"Создать аккаунт":"Войти";
+  $("#auth-err").style.display="none";
+}
+$$(".auth-tabs button").forEach(b=>b.onclick=()=>setAuthMode(b.dataset.authtab));
+$("#auth-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target;
+  const body={email:f.email.value.trim(),password:f.password.value};
+  if(authMode==="register")body.name=f.name.value.trim();
+  $("#auth-submit").disabled=true;
+  try{
+    const r=await api("/api/auth/"+(authMode==="register"?"register":"login"),{method:"POST",body:JSON.stringify(body)});
+    ME=r.user; ACCOUNTS=true; PUBLIC_ONLY=false;
+    hideAuthGate();
+    await bootApp();
+  }catch(err){
+    $("#auth-err").textContent=err.message; $("#auth-err").style.display="block";
+  }finally{ $("#auth-submit").disabled=false; }
+});
+$("#auth-public-modules").onclick=e=>{
+  e.preventDefault();
+  PUBLIC_ONLY=true; ME=null;
+  hideAuthGate(); renderUserArea();
+  showPage("modules");
+};
+$("#btn-show-login").onclick=()=>{ PUBLIC_ONLY=false; renderUserArea(); showAuthGate(); };
+$("#btn-logout").onclick=async()=>{
+  try{ await api("/api/auth/logout",{method:"POST",body:"{}"}); }catch(e){}
+  ME=null; PUBLIC_ONLY=false;
+  if(ACCOUNTS){ showAuthGate(); setAuthMode("login"); }
+};
+$("#chip-user").onclick=()=>showPage("account");
+
+async function loadAccount(){
+  if(!ME){ showAuthGate(); return; }
+  $("#acct-email").textContent=ME.email;
+  $("#acct-role").textContent=ME.role==="admin"?"Администратор":"Пользователь";
+  $("#acct-quota").innerHTML=quotaHTML(ME.used_bytes,ME.quota_bytes);
+}
+$("#pw-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target, err=$("#pw-err");
+  err.style.display="none";
+  if(f.new.value!==f.new2.value){ err.textContent="Новые пароли не совпадают."; err.style.display="block"; return; }
+  try{
+    await api("/api/auth/password",{method:"POST",body:JSON.stringify({old:f.old.value,new:f.new.value})});
+    toast("Пароль изменён.","ok"); f.reset();
+    await loadMe(); renderUserArea();
+  }catch(e2){ err.textContent=e2.message; err.style.display="block"; }
+});
+
+async function loadAdmin(){
+  if(!ME||ME.role!=="admin"){ toast("Только для администратора.","bad"); showPage("search"); return; }
+  const d=await api("/api/admin/users");
+  $("#admin-count").textContent="· "+d.users.length;
+  $("#admin-users").innerHTML=d.users.map(u=>{
+    const quota=u.quota_bytes==null?"без лимита":fmtBytes(u.quota_bytes);
+    return '<div class="admin-row" data-uid="'+esc(u.id)+'">'+
+      '<div class="admin-id"><div class="ae">'+esc(u.email)+(u.name?' <span class="hint">'+esc(u.name)+'</span>':'')+'</div>'+
+      '<div class="am">'+(u.role==="admin"?'<span class="badge-role">админ</span> ':'')+
+      (u.blocked?'<span class="badge-blocked">заблокирован</span> ':'')+
+      'занято '+fmtBytes(u.used_bytes)+' · квота '+quota+'</div></div>'+
+      '<label class="hint" style="display:flex;align-items:center;gap:6px">квота, МБ '+
+      '<input type="number" min="0" step="1" data-quota value="'+(u.quota_mb||0)+'" '+(u.role==="admin"?'disabled':'')+'></label>'+
+      '<button class="btn small" data-save-quota '+(u.role==="admin"?'disabled':'')+'>Сохранить</button>'+
+      '<button class="btn small" data-block>'+(u.blocked?"Разблокировать":"Блокировать")+'</button>'+
+      '<button class="btn small" data-reset>Сбросить пароль</button>'+
+      '<button class="btn small danger" data-del '+(u.role==="admin"?'disabled':'')+'>Удалить</button>'+
+      '</div>';
+  }).join("")||'<div class="empty">Пользователей нет.</div>';
+  $$("#admin-users .admin-row").forEach(row=>{
+    const uid=row.dataset.uid;
+    const q=row.querySelector("[data-quota]");
+    row.querySelector("[data-save-quota]").onclick=async()=>{
+      try{ await api("/api/admin/users/"+uid+"/quota",{method:"POST",body:JSON.stringify({quota_mb:Number(q.value)||0})});
+        toast("Квота обновлена.","ok"); await loadAdmin(); await loadMe(); renderUserArea();
+      }catch(e){ toast(e.message,"bad"); }
+    };
+    row.querySelector("[data-block]").onclick=async()=>{
+      const blocked=row.querySelector("[data-block]").textContent==="Блокировать";
+      try{ await api("/api/admin/users/"+uid+"/block",{method:"POST",body:JSON.stringify({blocked})});
+        toast(blocked?"Пользователь заблокирован.":"Пользователь разблокирован.","ok"); await loadAdmin();
+      }catch(e){ toast(e.message,"bad"); }
+    };
+    row.querySelector("[data-reset]").onclick=async()=>{
+      if(!await confirmBox("Сбросить пароль?","Будет сгенерирован временный пароль — передайте его пользователю."))return;
+      try{ const r=await api("/api/admin/users/"+uid+"/reset_password",{method:"POST",body:"{}"});
+        await confirmBox("Временный пароль",r.password); await loadAdmin();
+      }catch(e){ toast(e.message,"bad"); }
+    };
+    row.querySelector("[data-del]").onclick=async()=>{
+      if(!await confirmBox("Удалить аккаунт?","Аккаунт и все его статьи будут удалены безвозвратно."))return;
+      try{ await api("/api/admin/users/"+uid,{method:"DELETE"}); toast("Аккаунт удалён.","ok"); await loadAdmin(); }
+      catch(e){ toast(e.message,"bad"); }
+    };
+  });
+}
+
 /* ---------- старт ---------- */
+async function bootApp(){
+  await refreshState();
+  const cfg=await api("/api/config");CFG=cfg;
+  renderUserArea();
+  routeHash();
+  if(S.job&&S.job.state==="running")attachJob(S.job.id);
+}
 (async function init(){
   try{
-    await refreshState();
-    const cfg=await api("/api/config");CFG=cfg;
-    routeHash();
-    if(S.job&&S.job.state==="running")attachJob(S.job.id);
+    const me=await loadMe();
+    if(ACCOUNTS&&!ME){ showAuthGate(); setAuthMode("login"); return; }
+    await bootApp();
   }catch(e){
     document.body.insertAdjacentHTML("beforeend",'<div class="warn-banner" style="margin:20px">Сервер не отвечает: '+esc(e.message)+"</div>");
   }

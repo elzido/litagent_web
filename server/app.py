@@ -1,7 +1,9 @@
 """FastAPI-приложение: маршруты и JSON-контракт прежнего веб-интерфейса, один в один.
 
-Вся логика эндпоинтов — в core.WebApp; здесь только HTTP-слой: роуты, разбор тела запроса,
-формат ошибок {"error": ...}, статика (webui.html, страницы модулей, файлы библиотеки).
+Вся логика эндпоинтов — в server.state.WebApp; здесь только HTTP-слой: роуты, разбор
+тела запроса, формат ошибок {"error": ...}, статика. В режиме аккаунтов
+(LITAGENT_ACCOUNTS=on) добавляются авторизация по cookie, личные каталоги пользователей,
+квоты хранилища и админ-панель; без аккаунтов поведение прежнее (один общий каталог).
 Эндпоинты синхронные: FastAPI выполняет их в пуле потоков, событийный цикл не блокируется.
 """
 from __future__ import annotations
@@ -13,6 +15,7 @@ from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse, Response
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .jobs import ApiError
@@ -20,6 +23,8 @@ from .state import MAX_BODY, WebApp
 
 WEBUI_HTML = Path(__file__).resolve().parent.parent / "static" / "index.html"
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+COOKIE = "litagent_session"
+SESSION_TTL = 30 * 24 * 3600
 
 
 class Utf8JsonResponse(JSONResponse):
@@ -52,13 +57,78 @@ async def json_body(request: Request) -> dict:
     return data
 
 
-def create_app(app: WebApp | None = None) -> FastAPI:
-    """Приложение поверх готового WebApp (тесты подставляют свой cwd и конфиг)."""
-    web = app if app is not None else WebApp()
+def _is_public(path: str) -> bool:
+    """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth."""
+    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/api/modules")
+            or path.startswith("/modules/") or path.startswith("/api/auth/"))
+
+
+def _secure(request: Request) -> bool:
+    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "") == "https"
+
+
+def _set_session(request: Request, resp: Response, token: str) -> None:
+    resp.set_cookie(COOKIE, token, max_age=SESSION_TTL, httponly=True, samesite="lax",
+                    secure=_secure(request), path="/")
+
+
+class PrepareMiddleware:
+    """Чистая ASGI-прослойка: резолв пользователя/личного WebApp + заголовок no-store.
+
+    Не BaseHTTPMiddleware (тот в Starlette 1.x подвешивает ответы больше ~64 КБ).
+    Состояние кладём в scope['state'] — его читает request.state в роутах.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        request = Request(scope, receive)
+        am = scope["app"].state.accounts
+        st = scope.setdefault("state", {})
+        st["user"] = None
+        st["web"] = scope["app"].state.web
+        if am is not None:
+            user = am.user_from_token(request.cookies.get(COOKIE))
+            st["user"] = user
+            if not _is_public(request.url.path):
+                if user is None:
+                    return await Utf8JsonResponse({"error": "Требуется вход."}, status_code=401)(scope, receive, send)
+                st["web"] = am.web_for(user)
+
+        async def send_wrapper(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["Cache-Control"] = "no-store"
+                await send(message)
+            elif message["type"] == "http.response.body":
+                body = message.get("body", b"")
+                more = message.get("more_body", False)
+                # дробим крупные записи тела: некоторые среды (песочницы/прокси) не пропускают
+                # одиночные большие TCP-записи; content-length при этом не меняется
+                if len(body) > 4096:
+                    for i in range(0, len(body), 4096):
+                        last = i + 4096 >= len(body)
+                        await send({"type": "http.response.body", "body": body[i:i + 4096],
+                                    "more_body": True if not last else more})
+                else:
+                    await send(message)
+            else:
+                await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
+def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
+    """Приложение поверх готового WebApp (тесты подставляют свой cwd и конфиг).
+    accounts: AccountManager | None — режим аккаунтов."""
+    web = accounts.global_web if accounts is not None else (app if app is not None else WebApp())
     api = FastAPI(title="litagent", version="1.0",
                   description="Агент поиска и легального скачивания научных статей: веб-API.",
                   default_response_class=Utf8JsonResponse)
     api.state.web = web
+    api.state.accounts = accounts
 
     # --- ошибки: тот же формат {"error": ...} и те же коды, что у прежнего сервера
     @api.exception_handler(ApiError)
@@ -80,11 +150,18 @@ def create_app(app: WebApp | None = None) -> FastAPI:
         traceback.print_exc()                  # одна ошибка не должна ронять сервер
         return Utf8JsonResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
 
-    @api.middleware("http")
-    async def no_store(request: Request, call_next):
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
+    # --- единая ASGI-прослойка: авторизация (режим аккаунтов) + Cache-Control: no-store.
+    # Чистый ASGI (не BaseHTTPMiddleware): последний в Starlette 1.x дедлочит большие тела.
+    api.add_middleware(PrepareMiddleware)
+
+    def W(request: Request) -> WebApp:
+        return request.state.web
+
+    def admin(request: Request):
+        am = request.app.state.accounts
+        if am is None:
+            raise ApiError(404, "Нет такого адреса.")
+        return am.require_admin(request.state.user)
 
     # --- статика: главная страница, файлы библиотеки, страницы модулей
     @api.get("/", include_in_schema=False)
@@ -101,15 +178,15 @@ def create_app(app: WebApp | None = None) -> FastAPI:
         return Response((STATIC_DIR / "lang-dict.js").read_bytes(), media_type="application/javascript; charset=utf-8")
 
     @api.get("/files/{rel:path}", include_in_schema=False)
-    def files(rel: str):
-        ctype, data, name = web.get_file(rel)
+    def files(rel: str, request: Request):
+        ctype, data, name = W(request).get_file(rel)
         disp = f'inline; filename="{name}"' if name.isascii() else f"inline; filename*=UTF-8''{quote(name)}"
         return Response(data, media_type=ctype, headers={"Content-Disposition": disp})
 
     @api.get("/modules/{module_id}", include_in_schema=False)
     @api.get("/modules/{module_id}/", include_in_schema=False)
     def module_page(module_id: str, request: Request):
-        page = web.get_module_page(module_id)
+        page = request.app.state.web.get_module_page(module_id)   # каталог модулей публичный
         if request.query_params.get("lang") == "en":       # EN: подключаем переводчик прямо на странице модуля
             page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script></body>', 1)
         return Response(page, media_type="text/html; charset=utf-8")
@@ -120,147 +197,236 @@ def create_app(app: WebApp | None = None) -> FastAPI:
         """Проверка живости для балансировщиков и хостингов."""
         return {"status": "ok"}
 
-    # --- состояние и конфиг
+    # --- аккаунты: регистрация / вход / сессия
+    @api.post("/api/auth/register")
+    def auth_register(request: Request, data: dict = Depends(json_body)):
+        am = request.app.state.accounts
+        if am is None:
+            raise ApiError(404, "Нет такого адреса.")
+        ip = request.client.host if request.client else ""
+        user = am.register(data.get("email", ""), data.get("password", ""), data.get("name", ""), ip)
+        resp = Utf8JsonResponse({"user": am.public_user(user)})
+        _set_session(request, resp, am.make_token(user))
+        return resp
+
+    @api.post("/api/auth/login")
+    def auth_login(request: Request, data: dict = Depends(json_body)):
+        am = request.app.state.accounts
+        if am is None:
+            raise ApiError(404, "Нет такого адреса.")
+        ip = request.client.host if request.client else ""
+        user = am.login(data.get("email", ""), data.get("password", ""), ip)
+        resp = Utf8JsonResponse({"user": am.public_user(user)})
+        _set_session(request, resp, am.make_token(user))
+        return resp
+
+    @api.post("/api/auth/logout")
+    def auth_logout(request: Request):
+        resp = Utf8JsonResponse({"ok": True})
+        resp.delete_cookie(COOKIE, path="/")
+        return resp
+
+    @api.get("/api/auth/me")
+    def auth_me(request: Request):
+        am = request.app.state.accounts
+        if am is None:
+            return {"accounts": False, "user": None}
+        u = request.state.user
+        return {"accounts": True, "user": am.public_user(u) if u else None,
+                "default_quota_mb": am.default_quota_mb, "max_jobs": am.max_jobs}
+
+    @api.post("/api/auth/password")
+    def auth_password(request: Request, data: dict = Depends(json_body)):
+        am = request.app.state.accounts
+        if am is None or request.state.user is None:
+            raise ApiError(401, "Требуется вход.")
+        am.change_password(request.state.user, data.get("old", ""), data.get("new", ""))
+        resp = Utf8JsonResponse({"ok": True})
+        _set_session(request, resp, am.make_token(request.state.user))   # новая версия пароля в токене
+        return resp
+
+    # --- админ-панель
+    @api.get("/api/admin/users")
+    def admin_users(request: Request):
+        am = request.app.state.accounts
+        admin(request)
+        return {"users": am.list_users()}
+
+    @api.post("/api/admin/users/{uid}/quota")
+    def admin_quota(uid: str, request: Request, data: dict = Depends(json_body)):
+        am = request.app.state.accounts
+        admin(request)
+        return {"user": am.set_quota(uid, data.get("quota_mb", 0))}
+
+    @api.post("/api/admin/users/{uid}/block")
+    def admin_block(uid: str, request: Request, data: dict = Depends(json_body)):
+        am = request.app.state.accounts
+        admin(request)
+        return {"user": am.set_blocked(uid, bool(data.get("blocked")))}
+
+    @api.post("/api/admin/users/{uid}/reset_password")
+    def admin_reset(uid: str, request: Request):
+        am = request.app.state.accounts
+        admin(request)
+        return {"password": am.reset_password(uid)}
+
+    @api.delete("/api/admin/users/{uid}")
+    def admin_delete(uid: str, request: Request):
+        am = request.app.state.accounts
+        admin(request)
+        return am.delete_user(uid)
+
+    @api.get("/api/admin/config")
+    def admin_config_get(request: Request):
+        admin(request)
+        return request.app.state.web.get_config()        # глобальный конфиг (ключи/LLM/web)
+
+    @api.post("/api/admin/config")
+    def admin_config_post(request: Request, data: dict = Depends(json_body)):
+        admin(request)
+        return request.app.state.web.post_config(data)
+
+    # --- состояние и конфиг (личный кабинет пользователя)
     @api.get("/api/state")
-    def state():
-        return web.get_state()
+    def state(request: Request):
+        return W(request).get_state()
 
     @api.get("/api/config")
-    def config_get():
-        return web.get_config()
+    def config_get(request: Request):
+        return W(request).get_config()
 
     @api.post("/api/config")
-    def config_post(data: dict = Depends(json_body)):
-        return web.post_config(data)
+    def config_post(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_config(data)
 
-    # --- поиск и проверка (фоновые задачи CLI)
+    # --- поиск и проверка (фоновые задачи)
     @api.post("/api/search")
-    def search(data: dict = Depends(json_body)):
-        return web.post_search(data)
+    def search(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_search(data)
 
     @api.post("/api/check")
-    def check(data: dict = Depends(json_body)):
-        return web.post_check()
+    def check(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_check()
 
     @api.get("/api/jobs")
-    def jobs():
-        return web.get_jobs()
+    def jobs(request: Request):
+        return W(request).get_jobs()
 
     @api.get("/api/jobs/{jid}")
-    def job(jid: str, since: str = "0"):
+    def job(jid: str, request: Request, since: str = "0"):
         try:
             n = int(since)
         except ValueError:
             n = 0
-        return web.get_job(jid, n)
+        return W(request).get_job(jid, n)
 
     @api.post("/api/jobs/{jid}/cancel")
-    def cancel(jid: str, data: dict = Depends(json_body)):
-        return web.post_cancel(jid)
+    def cancel(jid: str, request: Request, data: dict = Depends(json_body)):
+        return W(request).post_cancel(jid)
 
     # --- библиотека
     @api.get("/api/library")
-    def library(sort: str = "year"):
-        return web.get_library(sort)
+    def library(request: Request, sort: str = "year"):
+        return W(request).get_library(sort)
 
     @api.post("/api/library/tags")
-    def tags(data: dict = Depends(json_body)):
-        return web.post_tags(data)
+    def tags(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_tags(data)
 
     @api.post("/api/library/tags/auto")
-    def tags_auto(data: dict = Depends(json_body)):
-        return web.post_tags_auto(data)
+    def tags_auto(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_tags_auto(data)
 
     @api.post("/api/library/delete")
-    def library_delete(data: dict = Depends(json_body)):
-        return web.post_library_delete(data)
+    def library_delete(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_library_delete(data)
 
     @api.post("/api/library/citations")
-    def citations(data: dict = Depends(json_body)):
-        return web.post_citations(data)
+    def citations(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_citations(data)
 
     @api.post("/api/library/supplements/fetch")
-    def supp_fetch(data: dict = Depends(json_body)):
-        return web.post_supp_fetch(data)
+    def supp_fetch(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_supp_fetch(data)
 
     @api.post("/api/library/supplements/check")
-    def supp_check(data: dict = Depends(json_body)):
-        return web.post_supp_check(data)
+    def supp_check(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_supp_check(data)
 
     @api.post("/api/library/supplements/scan")
-    def supp_scan(data: dict = Depends(json_body)):
-        return web.post_supp_scan(data)
+    def supp_scan(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_supp_scan(data)
 
     @api.post("/api/library/supplements/url")
-    def supp_url(data: dict = Depends(json_body)):
-        return web.post_supp_url(data)
+    def supp_url(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_supp_url(data)
 
     @api.post("/api/library/supplements/delete")
-    def supp_delete(data: dict = Depends(json_body)):
-        return web.post_supp_delete(data)
+    def supp_delete(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_supp_delete(data)
 
     @api.post("/api/cache/clear")
-    def cache_clear(data: dict = Depends(json_body)):
-        return web.post_cache_clear()
+    def cache_clear(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_cache_clear()
 
     # --- запуски
     @api.get("/api/runs")
-    def runs():
-        return web.get_runs()
+    def runs(request: Request):
+        return W(request).get_runs()
 
     @api.post("/api/runs/delete")
-    def runs_delete(data: dict = Depends(json_body)):
-        return web.post_runs_delete(data)
+    def runs_delete(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_runs_delete(data)
 
     @api.get("/api/runs/{run_id:path}")
-    def run_detail(run_id: str):
-        return web.get_run(run_id)
+    def run_detail(run_id: str, request: Request):
+        return W(request).get_run(run_id)
 
     @api.post("/api/runs/{run_id}/download")
-    def run_download(run_id: str, data: dict = Depends(json_body)):
-        return web.post_run_download(run_id, data)
+    def run_download(run_id: str, request: Request, data: dict = Depends(json_body)):
+        return W(request).post_run_download(run_id, data)
 
-    # --- модули (каталог инструментов)
+    # --- модули (каталог инструментов, публичный)
     @api.get("/api/modules")
-    def modules_get():
-        return web.get_modules()
+    def modules_get(request: Request):
+        return request.app.state.web.get_modules()
 
     # --- пресеты
     @api.get("/api/presets")
-    def presets_get():
-        return web.get_presets()
+    def presets_get(request: Request):
+        return W(request).get_presets()
 
     @api.post("/api/presets")
-    def preset_post(data: dict = Depends(json_body)):
-        return web.post_preset(data)
+    def preset_post(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_preset(data)
 
     @api.delete("/api/presets/{name}")
-    def preset_delete(name: str):
-        return web.delete_preset(name)
+    def preset_delete(name: str, request: Request):
+        return W(request).delete_preset(name)
 
     # --- свои сайты (probe/test объявлены раньше {name}, иначе роут их перехватит)
     @api.get("/api/sites")
-    def sites_get():
-        return web.get_sites()
+    def sites_get(request: Request):
+        return W(request).get_sites()
 
     @api.post("/api/sites")
-    def site_create(data: dict = Depends(json_body)):
-        return web.post_site_create(data)
+    def site_create(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_site_create(data)
 
     @api.post("/api/sites/probe")
-    def site_probe(data: dict = Depends(json_body)):
-        return web.post_site_probe(data)
+    def site_probe(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_site_probe(data)
 
     @api.post("/api/sites/test")
-    def site_test(data: dict = Depends(json_body)):
-        return web.post_site_test(data)
+    def site_test(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_site_test(data)
 
     @api.post("/api/sites/{name}")
-    def site_post(name: str, data: dict = Depends(json_body)):
-        return web.post_site(name, data)
+    def site_post(name: str, request: Request, data: dict = Depends(json_body)):
+        return W(request).post_site(name, data)
 
     @api.delete("/api/sites/{name}")
-    def site_delete(name: str):
-        return web.delete_site(name)
+    def site_delete(name: str, request: Request):
+        return W(request).delete_site(name)
 
     return api

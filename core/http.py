@@ -4,6 +4,7 @@ from __future__ import annotations
 import email.utils
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -41,7 +42,8 @@ def redact(url: str) -> str:
 class PoliteClient:
     def __init__(self, policy: Policy, user_agent: str, cache_dir: str | Path | None = None,
                  cache_ttl: int = 86400, timeout: int = 60, retries: int = 5, log=None,
-                 download_timeout: int = 25, download_retries: int = 2, dead_after: int = 3):
+                 download_timeout: int = 25, download_retries: int = 2, dead_after: int = 3,
+                 coord_dir: str | Path | None = None):
         self.policy = policy
         self.user_agent = user_agent
         self.cache_dir = Path(cache_dir) if cache_dir else None
@@ -51,6 +53,11 @@ class PoliteClient:
         self.log = log or (lambda m: None)
         # скачивание файлов: быстрый отказ вместо долгих ожиданий (до 5 попыток × минуты на каждую статью)
         self.download_timeout, self.download_retries, self.dead_after = download_timeout, download_retries, dead_after
+        # межпроцессная координация пауз по хостам (несколько runner'ов делят общие API/ключи)
+        cd = coord_dir or os.environ.get("LITAGENT_COORD_DIR")
+        self.coord_dir = Path(cd) if cd else None
+        if self.coord_dir:
+            self.coord_dir.mkdir(parents=True, exist_ok=True)
         self.blocked: dict[str, str] = {}
         self._last: dict[str, float] = {}
         self._fails: dict[str, int] = {}                 # подряд идущие сбои скачивания по хосту
@@ -104,13 +111,47 @@ class PoliteClient:
 
     def _throttle(self, host: str) -> None:
         """Резервирует ближайший свободный слот хоста: запросы к одному хосту идут не чаще policy.interval, даже из
-        нескольких потоков; запросы к разным хостам друг друга не ждут."""
-        with self._lock:
-            now = time.monotonic()
-            slot = max(now, self._last.get(host, 0.0) + self.policy.interval(host))
-            self._last[host] = slot
-        if slot > now:
-            self._sleep(slot - now)
+        нескольких потоков; запросы к разным хостам друг друга не ждут. При coord_dir слот резервируется в общем
+        файле под flock — паузы соблюдаются и между разными процессами-runner'ами (общие API/ключи)."""
+        interval = self.policy.interval(host)
+        if self.coord_dir is not None:
+            slot = self._coord_slot(host, interval)
+            delay = slot - time.time()
+        else:
+            with self._lock:
+                now = time.monotonic()
+                slot = max(now, self._last.get(host, 0.0) + interval)
+                self._last[host] = slot
+            delay = slot - now
+        if delay > 0:
+            self._sleep(delay)
+
+    def _coord_slot(self, host: str, interval: float) -> float:
+        try:
+            import fcntl
+        except ImportError:                       # не-POSIX: координация недоступна, работаем в процессе
+            with self._lock:
+                now = time.monotonic()
+                slot = max(now, self._last.get(host, 0.0) + interval)
+                self._last[host] = slot
+            return time.time() + max(0.0, slot - now)
+        name = re.sub(r"[^a-z0-9_.-]", "_", host.lower()) + ".slot"
+        path = self.coord_dir / name
+        with open(path, "a+", encoding="utf-8") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                f.seek(0)
+                txt = f.read().strip()
+                last = float(txt) if txt else 0.0
+                now = time.time()
+                slot = max(now, last + interval)
+                f.seek(0)
+                f.truncate()
+                f.write(repr(slot))
+                f.flush()
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+        return slot
 
     def _host_lock(self, host: str) -> threading.Lock:
         with self._lock:

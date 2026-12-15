@@ -41,7 +41,7 @@ class Agent:
         self.sources = make_sources(self.ctx)
         self.registry = SiteRegistry.load(cfg.get("custom_sites") or DEFAULT_FILE, log)
         self._attach_custom_sites()
-        self.downloader = Downloader(self.ctx, self.lib, self.policy)
+        self.downloader = Downloader(self.ctx, self.lib, self.policy, quota_bytes=cfg.get("quota_bytes"))
         self.started = datetime.datetime.now()
         self.run_id = self.started.strftime("%Y%m%d-%H%M%S")
         self.runlog: list[dict] = []
@@ -210,7 +210,7 @@ class Agent:
         (или 'failed…'), XML не берётся. Сначала проверяются записи, у которых PDF вероятен (ссылка из источника, PMCID, is_oa).
         max_downloads <= 0: без потолка — качаем всех кандидатов.
         supplements: вместе со статьёй доставать доп. материалы (PMC/Europe PMC)."""
-        counts = {"pdf": 0, "xml": 0, "exists": 0, "no_oa": 0, "no_pdf": 0, "failed": 0, "skipped": 0, "supp": 0}
+        counts = {"pdf": 0, "xml": 0, "exists": 0, "no_oa": 0, "no_pdf": 0, "failed": 0, "skipped": 0, "supp": 0, "quota": 0}
         unlimited = max_downloads <= 0
         oa_only = oa_only or pdf_only
         if pdf_only:                                      # стабильно: внутри групп порядок по релевантности сохраняется
@@ -219,6 +219,7 @@ class Agent:
         cap = len(records) if unlimited else max_downloads * (10 if pdf_only else 4)  # без PDF отсеивается много — попыток нужно больше
         queue = iter(records)
         got = attempts = done_n = 0
+        quota_hit = False                                 # квота исчерпана — больше не качаем
         pending: dict = {}
 
         def next_record():
@@ -233,7 +234,7 @@ class Agent:
         # Скользящее окно: в работе не больше self.workers записей, и «успешные + в работе» не превышают max_downloads —
         # поэтому лишнего не скачивается. Паузы по хостам и одно соединение на хост обеспечивает PoliteClient.
         def collect(fut):
-            nonlocal got, done_n
+            nonlocal got, done_n, quota_hit
             r = pending.pop(fut)
             try:
                 st = fut.result()
@@ -241,6 +242,9 @@ class Agent:
                 st = f"failed: {type(e).__name__}: {str(e)[:60]}"
             r.status = st
             counts[st if st in counts else "failed"] += 1
+            if st == "quota":
+                quota_hit = True
+                self.log("  Квота хранилища исчерпана — скачивание остановлено.")
             if self.run_started:
                 self.note_progress(counts)            # отчёт доживёт до Ctrl+C: счётчики на диске после каждой записи
             if st in ("pdf", "xml", "exists"):
@@ -271,7 +275,7 @@ class Agent:
             with ThreadPoolExecutor(max_workers=self.workers, thread_name_prefix="dl") as ex:
                 def fill():
                     nonlocal attempts
-                    while len(pending) < self.workers and attempts < cap and (unlimited or got + len(pending) < max_downloads):
+                    while len(pending) < self.workers and attempts < cap and not quota_hit and (unlimited or got + len(pending) < max_downloads):
                         r = next_record()
                         if r is None:
                             return
@@ -297,7 +301,7 @@ class Agent:
         (новые записи фильтруются от уже проверенных). Останавливается, когда цель достигнута, more вернул пусто/None
         или исчерпаны max_rounds дополнительных раундов.
         Возвращает (суммарные счётчики, все предложенные записи: проверенные и нет)."""
-        total = {"pdf": 0, "xml": 0, "exists": 0, "no_oa": 0, "no_pdf": 0, "failed": 0, "skipped": 0, "supp": 0}
+        total = {"pdf": 0, "xml": 0, "exists": 0, "no_oa": 0, "no_pdf": 0, "failed": 0, "skipped": 0, "supp": 0, "quota": 0}
         offered = list(records)
         seen = {k for r in offered for k in r.keys()}
         batch, rnd = list(records), 0
@@ -310,6 +314,8 @@ class Agent:
                 c = self.download(batch, 0 if unlimited else target - have, oa_only, pdf_only, supplements)
                 for k, v in c.items():
                     total[k] += v
+                if total.get("quota"):
+                    break                               # квота исчерпана — углублять поиск бессмысленно
                 have = total["pdf"] + total["exists"] + (0 if pdf_only else total["xml"])
                 if not unlimited and have >= target:
                     break

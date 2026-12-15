@@ -162,11 +162,20 @@ def extract_supp_from_zip(zp: Path, dest_dir: Path,
 
 
 class Downloader:
-    def __init__(self, ctx: Ctx, lib: Library, policy: Policy):
+    def __init__(self, ctx: Ctx, lib: Library, policy: Policy, quota_bytes: int | None = None):
         self.ctx, self.lib, self.policy = ctx, lib, policy
         self.client: PoliteClient = ctx.client
+        self.quota_bytes = quota_bytes                 # None — без лимита; иначе потолок статей+доп.материалов
         self._pmc_cache: dict[str, list[tuple[str, str]]] = {}   # PMCID -> [('pdf'|'tgz', url)]: один пакетный oa.fcgi на всех
         self._pmc_lock = threading.Lock()
+
+    def _remaining(self) -> int | None:
+        """Сколько байт ещё можно положить в библиотеку (None — без лимита)."""
+        if self.quota_bytes is None:
+            return None
+        st = self.lib.stats()
+        used = int(st.get("articles_bytes", 0)) + int(st.get("supp_bytes", 0))
+        return max(0, self.quota_bytes - used)
 
     def _pmc_oa_parse(self, ids: list[str]) -> dict[str, list[tuple[str, str]]]:
         """PMC OA Web Service принимает список id через запятую — получаем ссылки для всех разом."""
@@ -313,6 +322,9 @@ class Downloader:
                 except Exception:  # noqa: BLE001 — доп. материалы не должны ронять скачивание
                     pass
             return "exists"
+        rem = self._remaining()
+        if rem is not None and rem <= 0:
+            return "quota"
         tried, errs = 0, []
         for kind, url, origin in self.candidates(rec):
             if pdf_only and kind == "xml":
@@ -327,8 +339,11 @@ class Downloader:
             dest.parent.mkdir(parents=True, exist_ok=True)
             tmp = dest.with_name(dest.name + (".tgz.part" if is_tgz else ".part"))
             tried += 1
+            cap = PMC_TGZ_MAX if is_tgz else 120 * 1024 * 1024
+            if rem is not None:
+                cap = min(cap, rem)                 # не качаем больше остатка квоты
             try:
-                resp = self.client.download(url, tmp, max_bytes=PMC_TGZ_MAX if is_tgz else 120 * 1024 * 1024, headers={
+                resp = self.client.download(url, tmp, max_bytes=cap, headers={
                     "Accept": "application/pdf,*/*;q=0.5" if kind == "pdf" else
                               "application/gzip,*/*;q=0.5" if is_tgz else "application/xml,*/*;q=0.5"})
             except Blocked as e:
@@ -336,8 +351,10 @@ class Downloader:
                 tmp.unlink(missing_ok=True)
                 continue
             except HttpError as e:
-                errs.append(str(e)[:80])
                 tmp.unlink(missing_ok=True)
+                if rem is not None and "файл больше" in str(e):
+                    return "quota"                  # файл не влез в остаток квоты
+                errs.append(str(e)[:80])
                 continue
             if resp.status != 200:
                 errs.append(f"HTTP {resp.status} ({origin})")
@@ -437,6 +454,9 @@ class Downloader:
         пакет PMC (если есть PMCID) и zip Europe PMC. Возвращает число новых файлов."""
         if not rec.file:
             return 0
+        rem = self._remaining()
+        if rem is not None and rem <= 0:
+            return 0
         dest_dir = self.lib.supp_dir_for(rec.file)
         have = {(self.lib.root / s["file"]).resolve() for s in rec.supp}
         added = 0
@@ -450,7 +470,7 @@ class Downloader:
             name = self.lib.supp_name(Path(urlparse(url).path).name or "supplement")
             tmp = dest_dir / (name + ".part")
             try:
-                resp = self.client.download(url, tmp, max_bytes=SUPP_MAX_TOTAL,
+                resp = self.client.download(url, tmp, max_bytes=min(SUPP_MAX_TOTAL, rem) if rem is not None else SUPP_MAX_TOTAL,
                                            headers={"Accept": "application/zip,application/gzip,*/*;q=0.5"})
             except (Blocked, HttpError):
                 tmp.unlink(missing_ok=True)

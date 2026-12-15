@@ -1,6 +1,9 @@
 """Фоновые задачи: поиск/проверка/скачивание выполняются внутренним runner'ом в подпроцессе.
 
-Одна активная задача за раз; лог стримится в UI; отмена — SIGINT (скачанное сохраняется).
+Режим без аккаунтов: одна активная задача на сервер (max_jobs=1).
+Режим с аккаунтами: общий JobManager на сервер, по одной задаче на пользователя и
+глобальный потолок max_jobs (LITAGENT_MAX_JOBS); у каждой задачи свой cwd (каталог
+пользователя) и квота. Лог стримится в UI; отмена — SIGINT (скачанное сохраняется).
 """
 from __future__ import annotations
 
@@ -21,9 +24,13 @@ class ApiError(Exception):
 
 
 class Job:
-    def __init__(self, jid: str, kind: str, argv: list[str], title: str, params: dict | None = None):
+    def __init__(self, jid: str, kind: str, argv: list[str], title: str, params: dict | None = None,
+                 cwd: Path | None = None, user_id: str | None = None, quota_bytes: int | None = None):
         self.id, self.kind, self.argv, self.title = jid, kind, argv, title
         self.params = params or {}                       # форма запуска: пишется в run.json при старте CLI
+        self.cwd = Path(cwd) if cwd else Path.cwd()
+        self.user_id = user_id
+        self.quota_bytes = quota_bytes                   # None — без лимита
         self.started = datetime.datetime.now().isoformat(timespec="seconds")
         self.finished: str | None = None
         self.state = "running"                     # running | done | error | cancelled
@@ -36,26 +43,38 @@ class Job:
     def summary(self) -> dict:
         return {"id": self.id, "kind": self.kind, "title": self.title, "state": self.state,
                 "started": self.started, "finished": self.finished, "exit_code": self.exit_code,
-                "run_id": Path(self.run_dir).name if self.run_dir else None}
+                "run_id": Path(self.run_dir).name if self.run_dir else None,
+                "user_id": self.user_id}
 
 
 class JobManager:
-    """Одна активная задача за раз: библиотека и index.json не рассчитаны на параллельные запуски."""
+    """Общий менеджер задач. Одна задача на пользователя; глобально не больше max_jobs."""
 
-    def __init__(self, cwd: Path):
-        self.cwd = cwd
+    def __init__(self, cwd: Path | None = None, max_jobs: int = 1):
+        self.cwd = Path(cwd) if cwd else Path.cwd()
+        self.max_jobs = max(1, int(max_jobs))
         self.lock = threading.Lock()
-        self.current: Job | None = None
+        self.current: Job | None = None              # последняя запущенная (для legacy /api/state.job)
         self.history: list[Job] = []
 
-    def start(self, kind: str, argv: list[str], title: str, params: dict | None = None) -> Job:
+    def _running(self) -> list[Job]:
+        return [j for j in self.history if j.state == "running"]
+
+    def start(self, kind: str, argv: list[str], title: str, params: dict | None = None,
+              user_id: str | None = None, cwd: Path | None = None, quota_bytes: int | None = None) -> Job:
         with self.lock:
-            if self.current and self.current.state == "running":
-                raise ApiError(409, f"Уже идёт задача «{self.current.title}» — дождитесь окончания или отмените её.")
-            job = Job(datetime.datetime.now().strftime("%H%M%S-") + str(len(self.history)), kind, argv, title, params)
+            running = self._running()
+            if user_id is not None and any(j.user_id == user_id for j in running):
+                raise ApiError(409, "У вас уже идёт задача — дождитесь окончания или отмените её.")
+            if len(running) >= self.max_jobs:
+                if self.max_jobs == 1 and running:
+                    raise ApiError(409, f"Уже идёт задача «{running[0].title}» — дождитесь окончания или отмените её.")
+                raise ApiError(409, f"Сервер занят ({len(running)} задач одновременно) — попробуйте чуть позже.")
+            job = Job(datetime.datetime.now().strftime("%H%M%S-") + str(len(self.history)), kind, argv, title,
+                      params, cwd=cwd or self.cwd, user_id=user_id, quota_bytes=quota_bytes)
             self.current = job
             self.history.append(job)
-            self.history = self.history[-30:]
+            self.history = self.history[-60:]
         threading.Thread(target=self._run, args=(job,), daemon=True, name=f"job-{job.id}").start()
         return job
 
@@ -66,8 +85,10 @@ class JobManager:
         env["PYTHONPATH"] = root + os.pathsep + env.get("PYTHONPATH", "")
         if job.params:                                 # форма поиска -> run.json процесса (даже при отмене)
             env["LITAGENT_WEB_PARAMS"] = json.dumps(job.params, ensure_ascii=False)
+        if job.quota_bytes is not None:
+            env["LITAGENT_QUOTA_BYTES"] = str(job.quota_bytes)
         try:
-            proc = subprocess.Popen(job.argv, cwd=self.cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            proc = subprocess.Popen(job.argv, cwd=str(job.cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace", env=env)
         except OSError as e:
             with self.lock:
@@ -92,15 +113,22 @@ class JobManager:
             job.state = "cancelled" if job.cancel_requested else ("done" if proc.returncode == 0 else "error")
             job.finished = datetime.datetime.now().isoformat(timespec="seconds")
 
-    def get(self, jid: str) -> Job:
+    def get(self, jid: str, user_id: str | None = None) -> Job:
         with self.lock:
             for j in reversed(self.history):
                 if j.id == jid:
+                    if user_id is not None and j.user_id != user_id:
+                        raise ApiError(404, f"Нет задачи {jid}")
                     return j
         raise ApiError(404, f"Нет задачи {jid}")
 
-    def cancel(self, jid: str) -> Job:
-        job = self.get(jid)
+    def list_jobs(self, user_id: str | None = None) -> list[Job]:
+        with self.lock:
+            js = [j for j in reversed(self.history) if user_id is None or j.user_id == user_id]
+            return js
+
+    def cancel(self, jid: str, user_id: str | None = None) -> Job:
+        job = self.get(jid, user_id)
         with self.lock:
             if job.state != "running":
                 raise ApiError(409, "Задача уже завершилась.")
