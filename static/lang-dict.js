@@ -4324,4 +4324,7 @@ LLM не настроен — включите провайдера (openai/giga
 Мало статей для предложений (нужно хотя бы 2). ↔ Too few articles to suggest (need at least 2).
 Обе статьи должны быть в библиотеке. ↔ Both articles must be in the library.
 Показаны первые 220 ↔ showing first 220
+Карточки ↔ Cards
+Соты ↔ Honeycomb
+перетаскивайте · колесо/щипок — зум · тап — открыть ↔ drag · wheel/pinch — zoom · tap — open
 `;

@@ -32,7 +32,9 @@ class Job:
         self.user_id = user_id
         self.quota_bytes = quota_bytes                   # None — без лимита
         self.started = datetime.datetime.now().isoformat(timespec="seconds")
+        self.started_ms = int(datetime.datetime.now().timestamp() * 1000)
         self.finished: str | None = None
+        self.finished_ms: int | None = None
         self.state = "running"                     # running | done | error | cancelled
         self.exit_code: int | None = None
         self.lines: list[str] = []
@@ -43,6 +45,7 @@ class Job:
     def summary(self) -> dict:
         return {"id": self.id, "kind": self.kind, "title": self.title, "state": self.state,
                 "started": self.started, "finished": self.finished, "exit_code": self.exit_code,
+                "started_ms": self.started_ms, "finished_ms": self.finished_ms,
                 "run_id": Path(self.run_dir).name if self.run_dir else None,
                 "user_id": self.user_id}
 
@@ -95,6 +98,7 @@ class JobManager:
                 job.lines.append(f"Не удалось запустить: {e}")
                 job.state, job.exit_code = "error", -1
                 job.finished = datetime.datetime.now().isoformat(timespec="seconds")
+                job.finished_ms = int(datetime.datetime.now().timestamp() * 1000)
             return
         job.proc = proc
         if job.cancel_requested:                     # отмена пришла раньше, чем процесс успел стартовать
@@ -112,6 +116,7 @@ class JobManager:
             job.exit_code = proc.returncode
             job.state = "cancelled" if job.cancel_requested else ("done" if proc.returncode == 0 else "error")
             job.finished = datetime.datetime.now().isoformat(timespec="seconds")
+            job.finished_ms = int(datetime.datetime.now().timestamp() * 1000)
 
     def get(self, jid: str, user_id: str | None = None) -> Job:
         with self.lock:
