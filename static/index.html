@@ -2086,6 +2086,7 @@ function honeyFocus(c){
 }
 function honeySnap(){
   const wrap=$("#mod-honey"); if(!H.cells.length)return;
+  if(!honeyShouldSnap()){honeySetFocus(null);return;}   // в обзоре (сильное отдаление) не центрируем
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
   let best=null,bd=1e9;
   H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
@@ -2105,13 +2106,15 @@ function honeyInertia(){
     H.vx*=0.90; H.vy*=0.90;
     H.tx+=H.vx; H.ty+=H.vy; honeyApply();
     if(Math.abs(H.vx)>0.6||Math.abs(H.vy)>0.6){H.inertiaRaf=requestAnimationFrame(step);}
-    else honeySnap();
+    else if(honeyShouldSnap())honeySnap();else honeySetFocus(null);
   };
   H.inertiaRaf=requestAnimationFrame(step);
 }
+function honeyShouldSnap(){const kMin=honeyKMin();return H.k>kMin+0.2*(3-kMin);}
 function honeyZoomSettle(){
   clearTimeout(H.zoomTimer);
-  H.zoomTimer=setTimeout(()=>honeySnap(),100);   // после зума гарантированно центрируем и выделяем соту
+  if(honeyShouldSnap())H.zoomTimer=setTimeout(()=>honeySnap(),100);   // после зума центрируем соту (только в режиме фокуса)
+  else honeySetFocus(null);
 }
 function honeyBind(){
   if(H.bound)return; H.bound=true;
@@ -2138,7 +2141,8 @@ function honeyBind(){
       const id=H.downCell.dataset.honey; const c=H.cells.find(x=>x.id===id);
       const W=wrap.clientWidth,Hh=wrap.clientHeight;
       const d=c?Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2):1e9;
-      if(c&&d<30){ showPage("modules",id); }        // тап по центральной (резкой) — открыть
+      if(!honeyShouldSnap()){ showPage("modules",id); }   // в обзоре тап сразу открывает
+      else if(c&&d<30){ showPage("modules",id); }        // тап по центральной (резкой) — открыть
       else if(c){ honeyFocus(c); }                  // тап по размытой — выбрать и довести в центр
     }
     else if(wasPan){ honeyInertia(); }
