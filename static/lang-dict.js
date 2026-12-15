@@ -4331,4 +4331,5 @@ LLM не настроен — включите провайдера (openai/giga
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open
+Теги статьи ↔ Article tags
 `;

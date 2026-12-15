@@ -416,13 +416,14 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 #g-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #g-canvas.dragging{cursor:grabbing}
 #g-panel{position:absolute;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
-  border-left:1px solid var(--line);padding:16px 18px;overflow:hidden;box-shadow:-8px 0 24px rgba(0,0,0,.3);
+  border-left:1px solid var(--line);padding:16px 18px 0;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.3);
   display:flex;flex-direction:column}
 #g-panel h3{margin:0 0 6px;font-size:15px;line-height:1.4;padding-right:26px}
 #g-panel .gp-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
 #g-panel h3,#g-panel .gp-meta,#g-panel .supps{flex:none}
-#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;margin:10px 0 12px}
-#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:14px;flex:none}
+#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;flex:none;max-height:none;overflow:visible;margin:10px 0 12px}
+#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;flex:none;position:sticky;bottom:0;margin-top:auto;
+  padding:12px 0 16px;background:var(--bg1);box-shadow:0 -10px 16px rgba(14,16,19,.55)}
 #g-panel .gp-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px}
 .g-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)}
 .g-legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
@@ -1644,6 +1645,7 @@ function renderLibrary(){
       ${!open&&r.abstract?`<div class="ca">${esc(r.abstract)}</div>`:""}
       </div>
       <div class="actions">${r.has_file&&r.file?`<a class="btn small primary" href="${fileHref(r.file)}" target="_blank" rel="noopener">${r.file.endsWith(".xml")?"XML":"PDF"}</a>`:'<span class="st mute">файл не скачан</span>'}
+      <button type="button" class="btn small" data-tag-toggle data-pk="${esc(r.pk)}" title="Теги статьи">🏷</button>
       ${links.join(" ")}${r.cited_by!=null?`<span class="st mute cited" title="Цитирований: ${esc(r.cited_by)}">⮕ ${esc(r.cited_by)}</span>`:""}</div>
       <div class="fold${open?"":" collapsed"}">
         ${r.abstract?`<div class="ca">${esc(r.abstract)}</div>`:""}
@@ -2509,7 +2511,7 @@ function gDraw(){
     if(G.k<=0.9&&n.pk!==G.sel&&n.pk!==G.hover)return;
     const text=(n.r.title||"").slice(0,32); if(!text)return;
     const w=ctx.measureText(text).width, h=12/G.k;
-    const x=n.x+rad(n)+9/G.k, y=n.y-h/2;
+    const x=n.x+rad(n)+14/G.k, y=n.y-h/2;
     const hit=placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y)
       || (n.pk!==G.sel&&n.pk!==G.hover&&G.nodes.some(m=>{if(m===n)return false;const mr=rad(m)+3;const cx=Math.max(x,Math.min(m.x,x+w));const cy=Math.max(y,Math.min(m.y,y+h));return (m.x-cx)**2+(m.y-cy)**2<mr*mr;}));
     if(hit)return;
