@@ -321,7 +321,7 @@ details.adv summary:hover{color:var(--text)}
 .card.open .ct{-webkit-line-clamp:unset;font-size:14.5px}
 .card.open .ca{max-height:18.6em}
 /* ---------- доп. материалы ---------- */
-.supps{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+.supps{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .supps .sh{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
 .supps .sh b{color:var(--teal);font-size:12px}
 .supp-item{display:flex;align-items:center;gap:8px;font-size:12.5px;background:var(--bg0);border:1px solid var(--line);
@@ -391,7 +391,11 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 /* ---------- каталог модулей: «соты» (как Apple Watch) ---------- */
 #mod-honey{position:relative;overflow:hidden;height:calc(100vh - 300px);min-height:440px;
   border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:grab;
-  background:radial-gradient(700px 340px at 50% 0%,rgba(226,176,74,.05),transparent 60%),var(--bg0)}
+  user-select:none;-webkit-user-select:none;
+  background-image:radial-gradient(620px 340px at 50% 42%,var(--honey-tint,transparent),transparent 70%),
+    radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:auto,22px 22px;background-color:var(--bg0)}
+#mod-honey *{user-select:none;-webkit-user-select:none}
 #mod-honey.dragging{cursor:grabbing}
 #honey-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .honey-cell{position:absolute;width:100px;display:flex;flex-direction:column;align-items:center;gap:6px;
@@ -406,15 +410,16 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 .honey-hint{position:absolute;bottom:8px;left:12px;margin:0;pointer-events:none;opacity:.7}
 /* ---------- граф статей ---------- */
 .graph-wrap{position:relative;height:calc(100vh - 330px);min-height:420px;border:1px solid var(--line);
-  border-radius:12px;overflow:hidden;background:var(--bg0)}
+  border-radius:12px;overflow:hidden;background-color:var(--bg0);
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px}
 #g-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #g-canvas.dragging{cursor:grabbing}
 #g-panel{position:absolute;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
-  border-left:1px solid var(--line);padding:14px 16px;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.3)}
+  border-left:1px solid var(--line);padding:16px 18px;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.3)}
 #g-panel h3{margin:0 0 6px;font-size:15px;line-height:1.4;padding-right:26px}
 #g-panel .gp-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
-#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;max-height:12em;overflow-y:auto;margin:8px 0}
-#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;max-height:12em;overflow-y:auto;margin:10px 0 12px}
+#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 #g-panel .gp-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px}
 .g-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)}
 .g-legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
@@ -800,12 +805,12 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
       <div id="modules-catalog">
         <header><h1>Модули</h1><p class="sub">Инструменты исследователя: PRISMA-диаграммы, критерии PICOS, поисковые запросы, чеклисты.
           Работают прямо в браузере, ничего не отправляют на сервер — данные остаются на вашем компьютере.</p></header>
-        <div class="chips" id="mod-cats" style="margin-bottom:14px"></div>
+        <div class="chips" id="mod-cats" style="margin:10px 0 16px"></div>
         <div class="toolbar">
           <input type="text" id="mod-q" placeholder="Найти модуль: prisma, picos, запрос…">
           <span class="hint" id="mod-count" style="margin:0"></span>
         </div>
-        <div class="seg" id="mod-view-seg" style="width:230px;margin:0 0 16px">
+        <div class="seg" id="mod-view-seg" style="width:230px;margin:6px 0 16px">
           <div class="pill"></div>
           <button type="button" data-modview="cards" class="active">Карточки</button>
           <button type="button" data-modview="honey">Соты</button>
@@ -1988,7 +1993,7 @@ function renderModules(){
 }
 /* ---------- «соты» модулей (как Apple Watch: фокус в центре, пан/зум, доводка) ---------- */
 let modView="cards";
-const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,downCell:null,ww:800,wh:600,focus:null};
+const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,inertiaRaf:0,zoomTimer:0,downCell:null,ww:800,wh:600,focus:null,vx:0,vy:0,lastT:0,lastP:null};
 const CAT_PALETTE=["#e2b04a","#7fd4c1","#8fb8e8","#e08585","#b48fe0","#8fd18f","#e0a4c8","#a8b8e8","#d5a03f","#7fc9c9","#c9a86a","#8f9fd5","#d58f9f","#9fd5a8"];
 function catColor(cat){
   const cats=((modData&&modData.categories)||[]).map(c=>c.id);
@@ -2018,6 +2023,7 @@ function renderHoney(list){
   const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
   H.k=honeyKMin()+0.6*(3-honeyKMin());
   H.tx=wrap.clientWidth/2-mid.cx*H.k; H.ty=wrap.clientHeight/2-mid.cy*H.k;
+  honeySetFocus(mid);
   if(legend){
     const by={}; list.forEach(m=>{(by[m.category]=by[m.category]||{n:0,t:m.category_title}).n++;});
     legend.innerHTML=Object.entries(by).map(([cat,v])=>`<span><span class="dot" style="background:${catColor(cat)}"></span>${esc(v.t)} · ${v.n}</span>`).join("");
@@ -2073,8 +2079,7 @@ function honeyCenterOn(c){
   H.snapRaf=requestAnimationFrame(step);
 }
 function honeyFocus(c){
-  H.focus=c.id;
-  H.cells.forEach(x=>x.el.classList.toggle("focused",x.id===c.id));
+  honeySetFocus(c);
   honeyCenterOn(c);
 }
 function honeySnap(){
@@ -2082,21 +2087,48 @@ function honeySnap(){
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
   let best=null,bd=1e9;
   H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
-  if(best)honeyCenterOn(best);
+  if(best){honeySetFocus(best);honeyCenterOn(best);}
+}
+function honeyAmbient(color){
+  $("#mod-honey").style.setProperty("--honey-tint", hexA(color||"#e2b04a",0.12));
+}
+function honeySetFocus(c){
+  H.focus=c?c.id:null;
+  H.cells.forEach(x=>x.el.classList.toggle("focused",!!c&&x.id===c.id));
+  if(c){const m=((modData&&modData.modules)||[]).find(m=>m.id===c.id); honeyAmbient(m?modColor(m):null);}
+}
+function honeyInertia(){
+  cancelAnimationFrame(H.inertiaRaf);
+  const step=()=>{
+    H.vx*=0.93; H.vy*=0.93;
+    H.tx+=H.vx; H.ty+=H.vy; honeyApply();
+    if(Math.abs(H.vx)>0.4||Math.abs(H.vy)>0.4){H.inertiaRaf=requestAnimationFrame(step);}
+    else honeySnap();
+  };
+  H.inertiaRaf=requestAnimationFrame(step);
+}
+function honeyZoomSettle(){
+  clearTimeout(H.zoomTimer);
+  H.zoomTimer=setTimeout(()=>honeySnap(),160);   // после зума гарантированно центрируем и выделяем соту
 }
 function honeyBind(){
   if(H.bound)return; H.bound=true;
   const wrap=$("#mod-honey");
   const pos=e=>{const b=wrap.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
-  wrap.addEventListener("pointerdown",e=>{cancelAnimationFrame(H.snapRaf);wrap.setPointerCapture(e.pointerId);const p=pos(e);
+  wrap.addEventListener("pointerdown",e=>{cancelAnimationFrame(H.snapRaf);cancelAnimationFrame(H.inertiaRaf);clearTimeout(H.zoomTimer);
+    wrap.setPointerCapture(e.pointerId);const p=pos(e);
     H.pointers.set(e.pointerId,p); H.moved=0; H.downCell=e.target.closest("[data-honey]");
+    H.vx=0;H.vy=0;H.lastT=performance.now();H.lastP=p;
     if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];H.pinch=Math.hypot(a.x-b.x,a.y-b.y);H.pan=null;return;}
     H.pan={x:p.x,y:p.y,tx:H.tx,ty:H.ty}; wrap.classList.add("dragging");});
   wrap.addEventListener("pointermove",e=>{const p=pos(e);
     if(H.pointers.has(e.pointerId))H.pointers.set(e.pointerId,p);
     if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(H.pinch)honeyZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/H.pinch);H.pinch=d;H.moved=99;return;}
+      if(H.pinch)honeyZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/H.pinch);H.pinch=d;H.moved=99;honeyZoomSettle();return;}
     if(H.pan){const dx=p.x-H.pan.x,dy=p.y-H.pan.y;H.moved=Math.max(H.moved,Math.abs(dx)+Math.abs(dy));
+      const now=performance.now(), dt=Math.max(1,now-H.lastT);
+      H.vx=0.6*H.vx+0.4*((p.x-H.lastP.x)/dt*16); H.vy=0.6*H.vy+0.4*((p.y-H.lastP.y)/dt*16);
+      H.lastT=now;H.lastP=p;
       H.tx=H.pan.tx+dx;H.ty=H.pan.ty+dy;honeyApply();}});
   const up=e=>{H.pointers.delete(e.pointerId);H.pinch=0;wrap.classList.remove("dragging");
     const wasPan=H.pan; H.pan=null;
@@ -2107,10 +2139,10 @@ function honeyBind(){
       if(c&&d<30){ showPage("modules",id); }        // тап по центральной (резкой) — открыть
       else if(c){ honeyFocus(c); }                  // тап по размытой — выбрать и довести в центр
     }
-    else if(wasPan){ honeySnap(); }
+    else if(wasPan){ honeyInertia(); }
     H.downCell=null; H.moved=0;};
   wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
-  wrap.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);honeyZoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0012));},{passive:false});
+  wrap.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);honeyZoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0012));honeyZoomSettle();},{passive:false});
 }
 function setModView(v){
   modView=v;
