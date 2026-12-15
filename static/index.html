@@ -507,6 +507,10 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   #lib-list .card .actions{margin-top:10px;padding-top:0;flex:none}
   #lib-list .card:not(.open) .tagrow{flex-wrap:wrap;overflow:visible}
   #lib-list .card:not(.open) .tagline{white-space:normal;flex-wrap:wrap;overflow:visible}
+  /* описания карточек никогда не создают свою прокрутку (свайп всегда листает список) */
+  #lib-list .card .cbody{overflow:visible;overscroll-behavior:auto}
+  #lib-list .card .ca{max-height:none;overflow:visible}
+  #lib-list .card .fold:not(.collapsed){overflow:visible}
   #lib-list .card .mchips{max-height:none;overflow:visible}
   #lib-list .card .metarow{flex-wrap:wrap}
   #lib-list .card .ca{max-height:none;overflow:visible}
