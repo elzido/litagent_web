@@ -92,6 +92,19 @@ class Record:
             if not self.pmcid.startswith("PMC"):
                 self.pmcid = "PMC" + self.pmcid
 
+    def cheapness(self) -> tuple:
+        """Чем статья «дешевле» к скачиванию, тем меньше число — качаем такие первыми (быстрый отклик).
+        1) уже разрешённая прямая ссылка PDF (решатель не нужен вовсе) — самый быстрый путь;
+        2) хост-источник: arxiv / europepmc / pmc / doaj отдают PDF напрямую и дёшево;
+        3) is_oa / pmcid (есть куда пойти за PDF без лендинга);
+        4) хоть какая-то pdf-ссылка или доп. материал;
+        5) ничего готового — нужен решатель (лендig, проверка %PDF…). Внутри групп порядок стабилен (релевантность)."""
+        direct = bool(self.pdf_urls)
+        fast = any(s in ("arxiv", "europepmc", "pmc", "doaj") for s in self.sources)
+        known = self.is_oa is not False or bool(self.pmcid)
+        has_any = bool(self.pdf_urls or self.supp_urls)
+        return (0 if direct else 2, 0 if fast else 1, 0 if known else 1, 0 if has_any else 1)
+
     def keys(self) -> list[str]:
         ks = []
         if self.doi:

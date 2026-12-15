@@ -213,9 +213,10 @@ class Agent:
         counts = {"pdf": 0, "xml": 0, "exists": 0, "no_oa": 0, "no_pdf": 0, "failed": 0, "skipped": 0, "supp": 0, "quota": 0}
         unlimited = max_downloads <= 0
         oa_only = oa_only or pdf_only
-        if pdf_only:                                      # стабильно: внутри групп порядок по релевантности сохраняется
-            likely = lambda r: 0 if (r.pdf_urls or r.pmcid or r.is_oa) else 1          # noqa: E731
-            records = sorted(records, key=likely)
+        # сначала «дешёвые» статьи: прямая PDF-ссылка, быстрые хосты (arxiv/europepmc/pmc/doaj), oa/pmcid —
+        # решатель и лендинги с проверкой %PDF идут последними; внутри групп порядок стабилен (релевантность)
+        likely = lambda r: (r.cheapness(), 0 if (r.pdf_urls or r.pmcid or r.is_oa) else 1)   # noqa: E731
+        records = sorted(records, key=likely)
         cap = len(records) if unlimited else max_downloads * (10 if pdf_only else 4)  # без PDF отсеивается много — попыток нужно больше
         queue = iter(records)
         got = attempts = done_n = 0

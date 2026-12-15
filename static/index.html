@@ -1603,7 +1603,7 @@ function renderLibrary(){
   $("#lib-sel-all").checked=rows.length>0&&rows.every(r=>libSel.has(r.pk));
   $("#lib-selbar").style.display=libSel.size?"":"none";
   $("#lib-selcount").textContent=`Выбрано: ${libSel.size}`;
-  if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.<br><br><code>python -m litagent manual -q "graph neural networks" -n 10</code></div>';return;}
+  if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.</div>';return;}
   $("#lib-list").innerHTML=rows.slice(0,libShown).map(r=>{
     const sel=libSel.has(r.pk);
     const open=libOpen.has(r.pk);

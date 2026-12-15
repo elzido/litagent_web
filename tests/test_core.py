@@ -108,6 +108,18 @@ class TestModels(unittest.TestCase):
         self.assertFalse(s.local_ok(Record(title="Cancer", year=2010)))
         self.assertTrue(s.local_ok(Record(title="Cancer therapy", year=2022)))
 
+    def test_cheapness_orders_easy_downloads_first(self):
+        # прямая PDF-ссылка и быстрый хост — первыми; без ничего — последними (порядок внутри группы стабилен)
+        direct = Record(title="Direct pdf", doi="10.1/d", pdf_urls=["https://x/1.pdf"], sources=["europepmc"], is_oa=True)
+        fast = Record(title="Fast host", doi="10.1/f", sources=["arxiv"])
+        oa = Record(title="OA only", doi="10.1/o", is_oa=True)
+        pmc = Record(title="PMCID only", doi="10.1/p", pmcid="PMC123")
+        nothing = Record(title="No hints", doi="10.1/n")
+        ordered = sorted([nothing, fast, oa, direct, pmc], key=Record.cheapness)
+        self.assertEqual([r.title for r in ordered], ["Direct pdf", "Fast host", "OA only", "PMCID only", "No hints"])
+        # дефис/PMCID не штрафуют порядок относительно наличия pdf_urls
+        self.assertLessEqual(Record.cheapness(direct), Record.cheapness(fast))
+
 
 class TestQueries(unittest.TestCase):
     spec = parse_topic("CRISPR; sickle cell disease | SCD; -review", year_from=2020, year_to=2026, open_access=True)
