@@ -2542,7 +2542,7 @@ function gShowPanel(n){
       <button class="btn small" id="gp-list">В списке</button>
       <button class="btn small" id="gp-connect">🔗 Связать</button>
     </div>`;
-  p.style.display="block";
+  p.style.display="flex";
   $("#gp-close").onclick=()=>gShowPanel(null);
   $("#gp-list").onclick=()=>{setLibView("list");};
   $("#gp-connect").onclick=()=>{G.connectMode=true;G.connectFrom=n.pk;$("#g-connect").classList.add("primary");
