@@ -51,6 +51,9 @@ def _read_manifest(d: Path) -> dict | None:
         "features": [str(f)[:80] for f in (m.get("features") or []) if isinstance(f, str)][:8],
         "icon": str(m.get("icon") or "tool")[:20],
         "version": str(m.get("version") or "1.0")[:12],
+        # расширяемость: модуль может задать свой цвет-индикатор и тэги для группировки в «сотах»
+        "color": str(m.get("color") or "")[:24],
+        "tags": [str(t)[:40] for t in (m.get("tags") or []) if isinstance(t, str)][:8],
         "free": True,
     }
 

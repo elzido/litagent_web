@@ -348,7 +348,7 @@ details.adv summary:hover{color:var(--text)}
 .mod-cards .card{height:292px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .mod-cards .actions{flex:none}
 .mod-cards .card .ct{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.mod-cards .card .cm{-webkit-line-clamp:unset;white-space:normal;margin-bottom:12px;line-height:1.55;overflow-wrap:anywhere;
+.mod-cards .card .cm{-webkit-line-clamp:unset;white-space:normal;margin-bottom:16px;line-height:1.55;overflow-wrap:anywhere;
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .mod-head{display:flex;align-items:center;gap:11px;margin-bottom:12px;flex:none}
 .mod-head>div{min-width:0;flex:1}
@@ -814,6 +814,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           <div id="honey-world"></div>
           <span class="hint honey-hint">свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть</span>
         </div>
+        <div class="g-legend" id="honey-legend"></div>
         <details class="adv" style="margin-top:18px"><summary>Как добавить свой модуль</summary>
           <p class="hint" style="margin-top:10px">Модуль — это папка внутри <code style="font-family:var(--mono)">litagent/modules/</code>
             с двумя файлами: <code style="font-family:var(--mono)">manifest.json</code> (id, title, description, category, features)
@@ -1502,7 +1503,17 @@ async function loadLibrary(){
   sel.innerHTML='<option value="">все источники</option>'+srcs.map(s=>`<option>${esc(s)}</option>`).join("");
   sel.value=cur;
   renderTagFilter();
+  const graph=libView==="graph";
+  $("#lib-list").style.display=graph?"none":"";
+  $("#lib-graph").style.display=graph?"":"none";
+  $("#lib-selbar").style.display="none";
+  if(graph){
+    try{const r=await api("/api/library/graph");G.saved=r.links||[];}catch(e){G.saved=[];}
+    $("#g-suggest").style.display=(S&&S.llm&&S.llm.provider!=="none")?"":"none";
+    gBindOnce();
+  } else if(G.raf){cancelAnimationFrame(G.raf);G.raf=0;}
   renderLibrary();
+  if(graph)$("#lib-more").style.display="none";
   autoScanSupps();
 }
 let suppScanBusy=false;
@@ -1966,8 +1977,8 @@ function modFiltered(){
 function renderModules(){
   const list=modFiltered();
   $("#mod-count").textContent=`модулей: ${list.length}`;
-  if(modView==="honey"){ $("#mod-list").style.display="none"; $("#mod-honey").style.display=""; renderHoney(list); return; }
-  $("#mod-list").style.display=""; $("#mod-honey").style.display="none";
+  if(modView==="honey"){ $("#mod-list").style.display="none"; $("#mod-honey").style.display=""; $("#honey-legend").style.display=""; renderHoney(list); return; }
+  $("#mod-list").style.display=""; $("#mod-honey").style.display="none"; $("#honey-legend").style.display="none";
   if(!list.length){$("#mod-list").innerHTML='<div class="empty" style="grid-column:1/-1">Ничего не нашлось — измените запрос или категорию.</div>';return;}
   $("#mod-list").innerHTML=list.map(m=>`<div class="card">
     <div class="mod-head"><span class="mod-ico">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
@@ -1982,29 +1993,53 @@ function renderModules(){
 }
 /* ---------- «соты» модулей (как Apple Watch: фокус в центре, пан/зум, доводка) ---------- */
 let modView="cards";
-const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,downCell:null};
+const H={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,downCell:null,ww:800,wh:600};
+const CAT_PALETTE=["#e2b04a","#7fd4c1","#8fb8e8","#e08585","#b48fe0","#8fd18f","#e0a4c8","#a8b8e8","#d5a03f","#7fc9c9","#c9a86a","#8f9fd5","#d58f9f","#9fd5a8"];
+function catColor(cat){
+  const cats=((modData&&modData.categories)||[]).map(c=>c.id);
+  let i=cats.indexOf(cat);
+  if(i<0){let h=0;for(const ch of String(cat))h=(h*31+ch.charCodeAt(0))>>>0;i=h%CAT_PALETTE.length;}
+  return CAT_PALETTE[i%CAT_PALETTE.length];
+}
+function modColor(m){return m.color||catColor(m.category);}   // манифест может задать свой color
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
 function renderHoney(list){
   const wrap=$("#mod-honey"), world=$("#honey-world");
   H.cells=[];
-  if(!list.length){world.innerHTML='<div class="empty" style="position:absolute;left:0;top:40%;width:100%">Ничего не нашлось.</div>';return;}
+  const legend=$("#honey-legend");
+  if(!list.length){world.innerHTML='<div class="empty" style="position:absolute;left:0;top:40%;width:100%">Ничего не нашлось.</div>';if(legend)legend.innerHTML="";return;}
   const sx=104, sy=92, cols=6;
   let html="";
   list.forEach((m,i)=>{const row=Math.floor(i/cols), col=i%cols;
-    const x=col*sx+(row%2?sx/2:0), y=row*sy;
+    const x=col*sx+(row%2?sx/2:0), y=row*sy; const c=modColor(m);
     html+=`<button class="honey-cell" data-honey="${esc(m.id)}" style="left:${x}px;top:${y}px">
-      <span class="honey-ico">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
+      <span class="honey-ico" style="background:${hexA(c,0.16)};border-color:${hexA(c,0.55)};color:${c}">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
       <span class="honey-label">${esc(m.title)}</span></button>`;});
   world.innerHTML=html;
   H.cells=[...world.querySelectorAll("[data-honey]")].map(el=>({id:el.dataset.honey,x:parseFloat(el.style.left),y:parseFloat(el.style.top),el}));
+  const rows=Math.ceil(list.length/cols);
+  H.ww=cols*sx+sx/2+100; H.wh=rows*sy+120;
   const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
   H.k=1.3; H.tx=wrap.clientWidth/2-mid.x*H.k; H.ty=wrap.clientHeight/2-mid.y*H.k;
+  if(legend){
+    const by={}; list.forEach(m=>{(by[m.category]=by[m.category]||{n:0,t:m.category_title}).n++;});
+    legend.innerHTML=Object.entries(by).map(([cat,v])=>`<span><span class="dot" style="background:${catColor(cat)}"></span>${esc(v.t)} · ${v.n}</span>`).join("");
+  }
   honeyApply(); honeyBind();
 }
+function honeyBounds(){
+  const wrap=$("#mod-honey"); const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const kMin=Math.max(W/H.ww, Hh/H.wh, 0.4);           // отдалить только до заполнения — без пустого пространства
+  H.k=Math.min(3,Math.max(kMin,H.k));
+  H.tx=Math.min(0,Math.max(W-H.ww*H.k,H.tx));
+  H.ty=Math.min(0,Math.max(Hh-H.wh*H.k,H.ty));
+}
 function honeyApply(){
+  honeyBounds();
   const wrap=$("#mod-honey");
   $("#honey-world").style.transform=`translate(${H.tx}px,${H.ty}px) scale(${H.k})`;
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
-  const fs=Math.min(1,Math.max(0,(H.k-0.55)/0.9));      // сила «фокуса»: при отдалении → 0 (видно все)
+  const fs=Math.min(1,Math.max(0,(H.k-0.55)/0.9));
   const R=Math.min(W,Hh)*0.42;
   H.cells.forEach(c=>{
     const sx=H.tx+c.x*H.k, sy=H.ty+c.y*H.k;
@@ -2018,8 +2053,11 @@ function honeyApply(){
     c.el.style.zIndex=String(Math.round(f*100));
   });
 }
-function honeyZoom(sx,sy,f){ const nk=Math.min(3,Math.max(0.4,H.k*f));
-  H.tx=sx-(sx-H.tx)*(nk/H.k); H.ty=sy-(sy-H.ty)*(nk/H.k); H.k=nk; honeyApply(); }
+function honeyZoom(f){                                  // зум от центра экрана — фокус не сбивается
+  const wrap=$("#mod-honey"); const cx=wrap.clientWidth/2, cy=wrap.clientHeight/2;
+  const nk=Math.min(3,Math.max(0.4,H.k*f));
+  H.tx=cx-(cx-H.tx)*(nk/H.k); H.ty=cy-(cy-H.ty)*(nk/H.k); H.k=nk; honeyApply();
+}
 function honeySnap(){
   const wrap=$("#mod-honey"); if(!H.cells.length)return;
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
@@ -2044,7 +2082,7 @@ function honeyBind(){
   wrap.addEventListener("pointermove",e=>{const p=pos(e);
     if(H.pointers.has(e.pointerId))H.pointers.set(e.pointerId,p);
     if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(H.pinch){const c={x:(a.x+b.x)/2,y:(a.y+b.y)/2};honeyZoom(c.x,c.y,d/H.pinch);}H.pinch=d;H.moved=99;return;}
+      if(H.pinch)honeyZoom(d/H.pinch);H.pinch=d;H.moved=99;return;}
     if(H.pan){const dx=p.x-H.pan.x,dy=p.y-H.pan.y;H.moved=Math.max(H.moved,Math.abs(dx)+Math.abs(dy));
       H.tx=H.pan.tx+dx;H.ty=H.pan.ty+dy;honeyApply();}});
   const up=e=>{H.pointers.delete(e.pointerId);H.pinch=0;wrap.classList.remove("dragging");
@@ -2053,7 +2091,7 @@ function honeyBind(){
     else if(wasPan){ honeySnap(); }
     H.downCell=null; H.moved=0;};
   wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
-  wrap.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);honeyZoom(p.x,p.y,Math.exp(-e.deltaY*0.0012));},{passive:false});
+  wrap.addEventListener("wheel",e=>{e.preventDefault();honeyZoom(Math.exp(-e.deltaY*0.0012));},{passive:false});
 }
 function setModView(v){
   modView=v;
@@ -2062,6 +2100,16 @@ function setModView(v){
   renderModules();
 }
 $$("#mod-view-seg button").forEach(b=>b.onclick=()=>setModView(b.dataset.modview));
+/* вид по умолчанию: телефон → соты/граф, десктоп → карточки/список */
+const IS_MOBILE=window.matchMedia("(max-width:820px)").matches;
+function applyDefaultViews(){
+  modView=IS_MOBILE?"honey":"cards";
+  libView=IS_MOBILE?"graph":"list";
+  $("#mod-view-seg").classList.toggle("right",modView==="honey");
+  $$("#mod-view-seg button").forEach(b=>b.classList.toggle("active",b.dataset.modview===modView));
+  $("#lib-view-seg").classList.toggle("right",libView==="graph");
+  $$("#lib-view-seg button").forEach(b=>b.classList.toggle("active",b.dataset.libview===libView));
+}
 function openModule(id){
   const m=modData&&modData.modules.find(x=>x.id===id);
   $("#modules-catalog").style.display="none";$("#module-view").style.display="";
@@ -2424,7 +2472,6 @@ function gShowPanel(n){
   p.innerHTML=`<button class="gp-close" id="gp-close">✕</button>
     <h3>${esc(r.title||"")}</h3>
     <div class="gp-meta">${esc((r.authors||[]).slice(0,3).join(", "))}${r.year?" · "+r.year:""} · ${(r.sources||[]).map(s=>`<span class="src-tag">${esc(s)}</span>`).join("")}</div>
-    <div class="tagrow">${(r.tags||[]).map(t=>`<span class="tagchip">${esc(t)}</span>`).join("")}</div>
     <div class="gp-abs">${esc(r.abstract||"")}</div>
     ${suppHtml}
     <div class="gp-actions">
@@ -2500,21 +2547,12 @@ function gRenderSuggest(){
   $("#sg-clusters").onclick=()=>{G.clusterOverride=G.pendingClusters;buildGraph();toast("Группы применены.","ok");};
   $("#sg-hide").onclick=()=>{G.pending=[];box.style.display="none";buildGraph();};
 }
-async function setLibView(v){
+function setLibView(v){
   libView=v;
   $("#lib-view-seg").classList.toggle("right",v==="graph");
   $$("#lib-view-seg button").forEach(b=>b.classList.toggle("active",b.dataset.libview===v));
-  const graph=v==="graph";
-  $("#lib-list").style.display=graph?"none":"";
-  $("#lib-more").style.display=graph?"none":($("#lib-more").style.display||"none");
-  $("#lib-selbar").style.display="none";
-  $("#lib-graph").style.display=graph?"":"none";
-  if(graph){
-    try{const r=await api("/api/library/graph");G.saved=r.links||[];}catch(e){G.saved=[];}
-    $("#g-suggest").style.display=(S&&S.llm&&S.llm.provider!=="none")?"":"none";
-    G.clusterOverride=null;G.pending=[];G.sel=null;G.tx=0;G.ty=0;G.k=1;
-    buildGraph(); gBindOnce();
-  } else { if(G.raf){cancelAnimationFrame(G.raf);G.raf=0;} renderLibrary(); }
+  if(v==="graph"){G.clusterOverride=null;G.pending=[];G.sel=null;}
+  loadLibrary();
 }
 let gBound=false;
 function gBindOnce(){ if(!gBound){gBind();gBound=true;} }
@@ -2673,6 +2711,7 @@ async function bootApp(){
   await refreshState();
   const cfg=await api("/api/config");CFG=cfg;
   renderUserArea();
+  applyDefaultViews();
   routeHash();
   if(S.job&&S.job.state==="running")attachJob(S.job.id);
 }
