@@ -815,12 +815,6 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           <span class="hint honey-hint">свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть</span>
         </div>
         <div class="g-legend" id="honey-legend"></div>
-        <details class="adv" style="margin-top:18px"><summary>Как добавить свой модуль</summary>
-          <p class="hint" style="margin-top:10px">Модуль — это папка внутри <code style="font-family:var(--mono)">litagent/modules/</code>
-            с двумя файлами: <code style="font-family:var(--mono)">manifest.json</code> (id, title, description, category, features)
-            и <code style="font-family:var(--mono)">index.html</code> (сам инструмент: HTML+CSS+JS без внешних зависимостей).
-            Положите папку рядом с существующими — каталог подхватит её сам, перезапуск сервера не нужен.</p>
-        </details>
       </div>
       <div id="module-view" style="display:none">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
@@ -1977,8 +1971,8 @@ function modFiltered(){
 function renderModules(){
   const list=modFiltered();
   $("#mod-count").textContent=`модулей: ${list.length}`;
-  if(modView==="honey"){ $("#mod-list").style.display="none"; $("#mod-honey").style.display=""; $("#honey-legend").style.display=""; renderHoney(list); return; }
-  $("#mod-list").style.display=""; $("#mod-honey").style.display="none"; $("#honey-legend").style.display="none";
+  if(modView==="honey"){ $("#mod-list").style.display="none"; $("#mod-honey").style.display=""; $("#honey-legend").style.display=""; $("#mod-cats").style.display="none"; renderHoney(list); return; }
+  $("#mod-list").style.display=""; $("#mod-honey").style.display="none"; $("#honey-legend").style.display="none"; $("#mod-cats").style.display="";
   if(!list.length){$("#mod-list").innerHTML='<div class="empty" style="grid-column:1/-1">Ничего не нашлось — измените запрос или категорию.</div>';return;}
   $("#mod-list").innerHTML=list.map(m=>`<div class="card">
     <div class="mod-head"><span class="mod-ico">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
@@ -2016,12 +2010,13 @@ function renderHoney(list){
       <span class="honey-ico" style="background:${hexA(c,0.16)};border-color:${hexA(c,0.55)};color:${c}">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
       <span class="honey-label">${esc(m.title)}</span></button>`;});
   world.innerHTML=html;
-  H.cells=[...world.querySelectorAll("[data-honey]")].map(el=>({id:el.dataset.honey,x:parseFloat(el.style.left),y:parseFloat(el.style.top),el}));
+  H.cells=[...world.querySelectorAll("[data-honey]")].map(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+    return {id:el.dataset.honey,x,y,cx:x+50,cy:y+48,el};});
   const rows=Math.ceil(list.length/cols);
   H.ww=cols*sx+sx/2+100; H.wh=rows*sy+120;
   const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
   H.k=honeyKMin()+0.6*(3-honeyKMin());
-  H.tx=wrap.clientWidth/2-mid.x*H.k; H.ty=wrap.clientHeight/2-mid.y*H.k;
+  H.tx=wrap.clientWidth/2-mid.cx*H.k; H.ty=wrap.clientHeight/2-mid.cy*H.k;
   if(legend){
     const by={}; list.forEach(m=>{(by[m.category]=by[m.category]||{n:0,t:m.category_title}).n++;});
     legend.innerHTML=Object.entries(by).map(([cat,v])=>`<span><span class="dot" style="background:${catColor(cat)}"></span>${esc(v.t)} · ${v.n}</span>`).join("");
@@ -2048,7 +2043,7 @@ function honeyApply(){
   const fs=Math.min(1,Math.max(0,(H.k-kMin)/Math.max(0.001,3-kMin))*1.4);
   const R=Math.min(W,Hh)*0.42;
   H.cells.forEach(c=>{
-    const sx=H.tx+c.x*H.k, sy=H.ty+c.y*H.k;
+    const sx=H.tx+c.cx*H.k, sy=H.ty+c.cy*H.k;
     const d=Math.hypot(sx-W/2, sy-Hh/2);
     const f=Math.min(1,Math.max(0,1-d/R));
     const s=1+fs*(0.55*f-0.25);
@@ -2068,9 +2063,9 @@ function honeySnap(){
   const wrap=$("#mod-honey"); if(!H.cells.length)return;
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
   let best=null,bd=1e9;
-  H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.x*H.k-W/2, H.ty+c.y*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
+  H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
   if(!best)return;
-  const tx0=H.tx,ty0=H.ty, tx1=W/2-best.x*H.k, ty1=Hh/2-best.y*H.k, t0=performance.now();
+  const tx0=H.tx,ty0=H.ty, tx1=W/2-best.cx*H.k, ty1=Hh/2-best.cy*H.k, t0=performance.now();
   cancelAnimationFrame(H.snapRaf);
   const step=t=>{const p=Math.min(1,(t-t0)/220), e=1-Math.pow(1-p,3);
     H.tx=tx0+(tx1-tx0)*e; H.ty=ty0+(ty1-ty0)*e; honeyApply();
