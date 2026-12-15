@@ -498,7 +498,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   #g-panel{width:100%;max-width:none;top:0;bottom:0;height:auto;border-left:none;border-top:1px solid var(--line)}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
 }
-/* карточки статей списка на узких экранах: flex-колонка с минимальной высотой — кнопки всегда внизу */
+/* карточки статей списка на узких экранах: flex-колонка с минимальной высотой — кнопки всегда внизу карточки */
 @media(max-width:820px){
   #lib-list .card:not(.open):not(.tagexp){display:flex;flex-direction:column;min-height:216px;height:auto;overflow:visible}
   #lib-list .card:not(.open):not(.tagexp) .cbody{display:block;overflow:visible;flex:none;min-height:0}
@@ -602,8 +602,8 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
         <div id="quota-mini" class="hint" style="margin:6px 2px 0"></div>
         <button class="btn small ghost" id="btn-logout" style="margin-top:8px;width:100%">Выйти</button>
       </div>
-      <div class="chip" id="chip-email"><span class="dot"></span><span class="ct">e-mail…</span></div>
-      <div class="chip" id="chip-llm"><span class="dot"></span><span class="ct">LLM…</span></div>
+      <div class="chip" id="chip-email" style="display:none"><span class="dot"></span><span class="ct">e-mail…</span></div>
+      <div class="chip" id="chip-llm" style="display:none"><span class="dot"></span><span class="ct">LLM…</span></div>
     </div>
   </aside>
 
@@ -1043,6 +1043,23 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
             <label class="field" data-field="llm.ca_bundle"><span class="fname">Сертификат Минцифры (PEM)</span><input type="text" name="llm.ca_bundle" placeholder="certs/russian_trusted_root_ca_pem.crt"><span class="ferr"></span></label>
             <label class="field" data-field="llm.oauth_url"><span class="fname">GigaChat OAuth URL</span><input type="text" name="llm.oauth_url" placeholder="пусто = по умолчанию"><span class="ferr"></span></label>
           </div>
+          <h3>Свои нейросети</h3>
+          <div class="toolbar" style="margin-bottom:10px">
+            <select id="llm-active" title="Активная нейросеть для авто-режима"></select>
+            <button type="button" class="btn small" id="llm-add-profile">＋ Добавить нейросеть</button>
+            <span class="hint" style="margin:0">профиль перекрывает поля выше; пусто — встроенные настройки</span>
+          </div>
+          <div id="llm-profiles"></div>
+          <div id="llm-profile-form" style="display:none" class="probe-out">
+            <div class="grid g2">
+              <label class="field"><span class="fname">Имя</span><input type="text" id="lp-name" maxlength="40"></label>
+              <label class="field"><span class="fname">Провайдер</span><select id="lp-provider"><option value="openai">openai-совместимый</option><option value="ollama">ollama</option><option value="gigachat">gigachat</option></select></label>
+              <label class="field"><span class="fname">Адрес API</span><input type="text" id="lp-base" placeholder="http://host:port/v1"></label>
+              <label class="field"><span class="fname">Модель</span><input type="text" id="lp-model"></label>
+              <label class="field"><span class="fname">API-ключ</span><input type="password" id="lp-key"></label>
+            </div>
+            <div class="launch"><button type="button" class="btn small primary" id="lp-save">Сохранить профиль</button><button type="button" class="btn small ghost" id="lp-cancel">Отмена</button></div>
+          </div>
         </div>
 
         <div class="panel">
@@ -1201,10 +1218,13 @@ window.addEventListener("hashchange",routeHash);
 /* ---------- общее состояние ---------- */
 async function refreshState(){S=await api("/api/state");if(S.account)ME=S.account;renderSidebar();renderUserArea();}
 function renderSidebar(){
-  const em=$("#chip-email");em.className="chip "+(S.email?"on":"off");
-  em.querySelector(".ct").textContent=S.email||"e-mail не задан";
-  const ll=$("#chip-llm");ll.className="chip on";
-  ll.querySelector(".ct").textContent=S.llm.provider==="none"?"LLM: эвристика":`LLM: ${S.llm.provider} · ${S.llm.model}`;
+  const em=$("#chip-email");
+  if(ACCOUNTS&&ME){em.style.display="none";}   // в режиме аккаунтов почта — только чипом аккаунта, второй чип не нужен
+  else{em.style.display="";em.className="chip "+(S.email?"on":"off");em.querySelector(".ct").textContent=S.email||"e-mail не задан";}
+  const ll=$("#chip-llm");
+  if(ACCOUNTS&&ME&&ME.role!=="admin")ll.style.display="none";   // обычным пользователям нейросеть не показываем
+  else{ll.style.display="";ll.className="chip on";
+    ll.querySelector(".ct").textContent=S.llm.active?`LLM: ${S.llm.active}`:(S.llm.provider==="none"?"LLM: эвристика":`LLM: ${S.llm.provider} · ${S.llm.model}`);}
 }
 function sourceChips(container,selected){
   const c=$(container);c.innerHTML="";
@@ -1583,7 +1603,7 @@ function renderLibrary(){
   $("#lib-sel-all").checked=rows.length>0&&rows.every(r=>libSel.has(r.pk));
   $("#lib-selbar").style.display=libSel.size?"":"none";
   $("#lib-selcount").textContent=`Выбрано: ${libSel.size}`;
-  if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.<br><br><code>python -m litagent manual -q "graph neural networks" -n 10</code></div>';return;}
+  if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.</div>';return;}
   $("#lib-list").innerHTML=rows.slice(0,libShown).map(r=>{
     const sel=libSel.has(r.pk);
     const open=libOpen.has(r.pk);
@@ -1596,9 +1616,8 @@ function renderLibrary(){
     const badge=nSupp?`<span class="st teal" title="Доп. материалы скачаны: ${nSupp}">📎 доп. ${nSupp}</span>`
       :known?`<span class="st teal" title="У статьи есть доп. материалы (не скачаны)">📎 доп.</span>`
       :unknown?`<span class="st mute" title="Наличие доп. материалов не проверялось">📎 ?</span>`:"";
-    const canFold=(r.has_file&&(nSupp||known||unknown))||r.abstract;
-    const more=canFold||open?
-      `<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ свернуть":`▼ ${nSupp||known?`доп. материалы${nSupp?` (${nSupp})`:""}`:"подробнее"}`}</button>`:"";
+    // любая карточка разворачивается: «доп. материалы» у статей с доп. материалами, остальным «подробнее»
+    const more=`<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ свернуть":`▼ ${nSupp||known?`доп. материалы${nSupp?` (${nSupp})`:""}`:"подробнее"}`}</button>`;
     const rTags=r.tags||[];
     const selTags=rTags.filter(t=>libTagSel.has(t));
     const chip=(t,rem)=>`<span class="tagchip${libTagSel.has(t)?" sel":""}">${esc(t)}${rem?`<button type="button" data-tag-remove data-pk="${esc(r.pk)}" data-tag="${esc(t)}" title="убрать тег">×</button>`:""}</span>`;
@@ -1607,7 +1626,7 @@ function renderLibrary(){
       :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ тег</button>`;
     const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="Проставить теги по ключевым словам статьи">⚙ авто</button>`;
     let tagrow;
-    // карточка раскрыта («доп. материалы»/«подробнее») или включён ввод тега: теги видны полностью
+    // карточка раскрыта («доп. материалы»/«подробнее») или включён ввод тега: теги видны полностью, можно править
     if(open||tagOpen.has(r.pk)||tagInputPk===r.pk){
       tagrow=`<div class="tagrow">${rTags.map(t=>chip(t,true)).join("")}${autoTag}${tagAdd}`+
              `${rTags.length?`<button type="button" class="tag-toggle" data-tag-toggle data-pk="${esc(r.pk)}">▲ свернуть</button>`:""}</div>`;
@@ -2381,8 +2400,41 @@ function cfgCollect(){
     o[parts[parts.length-1]]=v;
   });
   out.sources=chipSelection("#cfg-sources");
+  out.llm=out.llm||{};
+  out.llm.profiles=llmProfiles();
+  out.llm.active=$("#llm-active")?$("#llm-active").value:"";
   return out;
 }
+/* ---------- свои нейросети (профили LLM) ---------- */
+let lpEdit=-1;
+function llmProfiles(){return (CFG&&CFG.cfg&&CFG.cfg.llm&&CFG.cfg.llm.profiles)||[];}
+function renderLLMProfiles(){
+  const ps=llmProfiles(); const act=(CFG&&CFG.cfg&&CFG.cfg.llm&&CFG.cfg.llm.active)||"";
+  const sel=$("#llm-active"); if(!sel)return;
+  sel.innerHTML='<option value="">встроенные настройки</option>'+ps.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+  sel.value=act;
+  $("#llm-profiles").innerHTML=ps.map((p,i)=>`<div class="admin-row"><div class="admin-id"><div class="ae">${esc(p.name)}</div><div class="am">${esc(p.provider)} · ${esc(p.model||"модель по умолчанию")} · ${esc(p.base_url||"адрес по умолчанию")}</div></div><button class="btn small" data-lp-edit="${i}">Изменить</button><button class="btn small danger" data-lp-del="${i}">Удалить</button></div>`).join("")||'<div class="hint">Своих нейросетей пока нет — добавьте OpenAI-совместимый сервер, ollama или gigachat.</div>';
+  $$("#llm-profiles [data-lp-edit]").forEach(b=>b.onclick=()=>lpOpen(+b.dataset.lpEdit));
+  $$("#llm-profiles [data-lp-del]").forEach(b=>b.onclick=()=>{CFG.cfg.llm.profiles.splice(+b.dataset.lpDel,1);
+    if(CFG.cfg.llm.active&&!llmProfiles().some(p=>p.name===CFG.cfg.llm.active))CFG.cfg.llm.active="";
+    renderLLMProfiles();});
+}
+function lpOpen(i){
+  lpEdit=i; const p=i>=0?llmProfiles()[i]:null;
+  $("#lp-name").value=p?p.name:""; $("#lp-provider").value=p?p.provider:"openai";
+  $("#lp-base").value=p?p.base_url:""; $("#lp-model").value=p?p.model:""; $("#lp-key").value=p?p.api_key:"";
+  $("#llm-profile-form").style.display="";
+}
+$("#llm-add-profile").onclick=()=>lpOpen(-1);
+$("#lp-cancel").onclick=()=>{$("#llm-profile-form").style.display="none";};
+$("#lp-save").onclick=()=>{
+  const name=$("#lp-name").value.trim(); if(!name){toast("Укажите имя профиля.","bad");return;}
+  const p={name,provider:$("#lp-provider").value,base_url:$("#lp-base").value.trim(),model:$("#lp-model").value.trim(),api_key:$("#lp-key").value};
+  const ps=llmProfiles();
+  if(lpEdit>=0)ps[lpEdit]=p; else { if(ps.some(x=>x.name===name)){toast("Имя уже занято.","bad");return;} ps.push(p); }
+  CFG.cfg.llm.profiles=ps; $("#llm-profile-form").style.display="none"; renderLLMProfiles();
+};
+$("#llm-active").onchange=e=>{CFG.cfg.llm.active=e.target.value;};
 async function loadConfig(){
   const d=await api("/api/config");CFG=d;
   $$("#cfg-form .field").forEach(f=>f.classList.remove("invalid"));
@@ -2401,7 +2453,9 @@ async function loadConfig(){
     const f=$(`#cfg-form [data-field="${o.field}"] .fname`);
     if(f)f.insertAdjacentHTML("beforeend",`<span class="env-badge" title="Сейчас действует значение из переменной окружения">перекрывается $${esc(o.env)}</span>`);
   }
+  if(gs.length){const e=$('#cfg-form [name="email"]');if(e){e.readOnly=true;e.title="В режиме аккаунтов контактная почта берётся из аккаунта и совпадает с ним.";}}
   $("#cfg-path").textContent="";
+  renderLLMProfiles();
 }
 $("#cfg-form").addEventListener("submit",async e=>{
   e.preventDefault();
