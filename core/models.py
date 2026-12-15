@@ -177,8 +177,11 @@ def dedupe(records: list[Record]) -> list[Record]:
 
 # ---------------------------------------------------------------- SearchSpec
 def _term_re(term: str):
+    """Без учёта регистра; хвост \w* ловит суффиксы (osteopath → osteopathy/osteopathic),
+    пробел в многословном термине — ещё и дефисную запись (machine learning → machine-learning)."""
     core = term.strip().rstrip("*")
-    return re.compile(r"(?<!\w)" + re.escape(core.casefold()) + r"\w*", re.U)
+    core_re = re.sub(r"\s+", r"[\\s\\-]+", re.escape(core.casefold()))
+    return re.compile(r"(?<!\w)" + core_re + r"\w*", re.U)
 
 
 def _has(text: str, term: str) -> bool:
@@ -209,7 +212,7 @@ class SearchSpec:
         return g + yr + (" OA" if self.open_access else "")
 
     def local_ok(self, rec: Record, strict: bool = False) -> bool:
-        text = f"{rec.title} {rec.abstract}".casefold()
+        text = f"{rec.title} {rec.abstract} {' '.join(rec.keywords or [])}".casefold()
         if any(_has(text, t) for t in self.exclude):
             return False
         if rec.year:

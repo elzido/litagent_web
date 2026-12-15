@@ -120,18 +120,20 @@ class TestQueries(unittest.TestCase):
         self.assertIn('"sickle cell disease"[tiab]', q)
         self.assertIn("2020:2026[dp]", q)
         self.assertIn("free full text[sb]", q)
-        self.assertIn("NOT review[tiab]", q)
+        # исключения уходят без тега поля — PubMed ATM разворачивает osteopath → osteopathy/osteopathic
+        self.assertIn('(CRISPR[tiab] AND ("sickle cell disease"[tiab] OR SCD[tiab])) NOT review', q)
 
     def test_europepmc(self):
         q = self._src(EuropePMC).build_query(self.spec)
         self.assertIn('TITLE:"sickle cell disease"', q)
         self.assertIn("PUB_YEAR:[2020 TO 2026]", q)
         self.assertIn("OPEN_ACCESS:y", q)
+        self.assertIn("NOT review", q)
 
     def test_arxiv(self):
         q = self._src(Arxiv).build_query(self.spec)
         self.assertIn('all:"sickle cell disease"', q)
-        self.assertIn("ANDNOT all:review", q)
+        self.assertIn("ANDNOT review", q)
         self.assertIn("submittedDate:[202001010000 TO 202612312359]", q)
 
     def test_openalex_crossref_doaj(self):

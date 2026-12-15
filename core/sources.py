@@ -35,14 +35,15 @@ def _q(t: str) -> str:
     return core + ("*" if star else "")
 
 
-def bool_expr(spec: SearchSpec, fmt, op_and=" AND ", op_or=" OR ", op_not=" NOT ") -> str:
+def bool_expr(spec: SearchSpec, fmt, op_and=" AND ", op_or=" OR ", op_not=" NOT ", fmt_exclude=None) -> str:
     parts = []
     for g in spec.groups:
         items = [fmt(t) for t in g]
         parts.append(items[0] if len(items) == 1 else "(" + op_or.join(items) + ")")
     s = op_and.join(parts)
     if spec.exclude:
-        ex = [fmt(t) for t in spec.exclude]
+        ex_fmt = fmt_exclude or fmt
+        ex = [ex_fmt(t) for t in spec.exclude]
         s = f"({s}){op_not}" + (ex[0] if len(ex) == 1 else "(" + op_or.join(ex) + ")")
     return s
 
@@ -98,7 +99,7 @@ class PubMed(Source):
 
     def build_query(self, spec):
         tag = "ti" if spec.title_only else "tiab"
-        expr = bool_expr(spec, lambda t: f"{_q(t)}[{tag}]")
+        expr = bool_expr(spec, lambda t: f"{_q(t)}[{tag}]", fmt_exclude=_q)
         extra = []
         if spec.year_from or spec.year_to:
             extra.append(f"{spec.year_from or 1800}:{spec.year_to or 3000}[dp]")
@@ -124,7 +125,7 @@ class PubMed(Source):
                 return f"{q}[Title]" if spec.title_only else f"({q}[Title] OR {q}[Abstract])"
         else:
             fmt = _q
-        expr = bool_expr(spec, fmt)
+        expr = bool_expr(spec, fmt, fmt_exclude=_q)
         if tagged and (spec.year_from or spec.year_to):
             expr = f"({expr}) AND {spec.year_from or 1800}:{spec.year_to or 3000}[pdat]"
         return expr
@@ -255,7 +256,7 @@ class EuropePMC(Source):
             if spec.title_only:
                 return f"TITLE:{q}"
             return f"(TITLE:{q} OR ABSTRACT:{q})"
-        expr = bool_expr(spec, fmt)
+        expr = bool_expr(spec, fmt, fmt_exclude=_q)
         if spec.year_from or spec.year_to:
             expr = f"({expr}) AND PUB_YEAR:[{spec.year_from or 1800} TO {spec.year_to or current_year() + 1}]"
         if spec.open_access:
@@ -322,7 +323,7 @@ class Arxiv(Source):
         def fmt(t):
             t = t.replace('"', "").strip().rstrip("*")
             return f'{field}:"{t}"' if re.search(r"\W", t) else f"{field}:{t}"
-        expr = bool_expr(spec, fmt, op_not=" ANDNOT ")
+        expr = bool_expr(spec, fmt, fmt_exclude=_q, op_not=" ANDNOT ")
         if spec.arxiv_cats:
             expr += " AND (" + " OR ".join(f"cat:{c}" for c in spec.arxiv_cats) + ")"
         if spec.year_from or spec.year_to:
@@ -525,7 +526,7 @@ class Core(Source):
     URL = "https://api.core.ac.uk/v3/search/works/"
 
     def build_query(self, spec):
-        expr = bool_expr(spec, _q)
+        expr = bool_expr(spec, _q, fmt_exclude=_q)
         if spec.year_from:
             expr = f"({expr}) AND yearPublished>={spec.year_from}"
         if spec.year_to:
@@ -565,7 +566,7 @@ class DOAJ(Source):
             if spec.title_only:
                 return f"bibjson.title:{q}"
             return f"(bibjson.title:{q} OR bibjson.abstract:{q})"
-        expr = bool_expr(spec, fmt, op_not=" AND NOT ")
+        expr = bool_expr(spec, fmt, op_not=" AND NOT ", fmt_exclude=_q)
         if spec.year_from or spec.year_to:
             expr = f"({expr}) AND bibjson.year:[{spec.year_from or 1800} TO {spec.year_to or current_year() + 1}]"
         return expr
