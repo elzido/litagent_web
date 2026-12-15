@@ -313,6 +313,13 @@ class WebApp:
         cfg, errors = validate_config(data, self.known_sources(), base=base)
         if errors:
             raise ApiError(400, json.dumps(errors, ensure_ascii=False))
+        if isinstance(cfg.get("llm"), dict) and cfg["llm"].get("ca_bundle"):
+            # путь к сертификату Минцифры храним абсолютным (runner живёт в другом cwd)
+            cb = Path(cfg["llm"]["ca_bundle"])
+            if not cb.is_absolute() and self.config_path.exists():
+                cand = self.config_path.parent / cb
+                if cand.exists():
+                    cfg["llm"]["ca_bundle"] = str(cand)
         if self.base_config_path is not None:
             cfg = {k: v for k, v in cfg.items() if k not in GLOBAL_SECTIONS}   # ключи/LLM/web — только в глобальном конфиге
         text = dump_toml(cfg)

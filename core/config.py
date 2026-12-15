@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import os
+import sys
 import tomllib
 from pathlib import Path
 
@@ -29,6 +30,19 @@ ENV_KEYS = {"ncbi": "NCBI_API_KEY", "openalex": "OPENALEX_API_KEY", "s2": "S2_AP
             "gigachat_client_id": "GIGACHAT_CLIENT_ID", "gigachat_client_secret": "GIGACHAT_CLIENT_SECRET"}
 
 
+def _resolve_ca_bundle(cb: str, config_path: Path | None) -> str:
+    """Абсолютный путь к сертификату Минцифры: ищем рядом с конфигом, в cwd и в sys.path
+    (runner запускается с другим cwd; certs/ обычно лежит в корне приложения на PYTHONPATH)."""
+    base = config_path.parent if config_path and config_path.exists() else Path.cwd()
+    name = Path(cb).name
+    dirs = [base, Path.cwd()] + [Path(p) for p in sys.path if p]
+    for d in dirs:
+        for cand in (d / cb, d / "certs" / name):
+            if cand.is_file():
+                return str(cand)
+    return cb
+
+
 def load_config(path: str | None) -> dict:
     cfg = copy.deepcopy(DEFAULT_CFG)
     p = Path(path) if path else Path("litagent.toml")
@@ -47,4 +61,9 @@ def load_config(path: str | None) -> dict:
     for k, env in ENV_KEYS.items():
         if os.environ.get(env):
             cfg["keys"][k] = os.environ[env]
+    # ca_bundle: относительный путь резолвим от каталога конфига (runner запускается с другим cwd)
+    cb = cfg.get("llm", {}).get("ca_bundle") if isinstance(cfg.get("llm"), dict) else None
+    if cb:
+        resolved = _resolve_ca_bundle(cb, p if p.exists() else None)
+        cfg["llm"]["ca_bundle"] = resolved
     return cfg

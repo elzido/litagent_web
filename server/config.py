@@ -90,7 +90,7 @@ COMMENTS = {
     "llm.num_ctx": "окно контекста Ollama; без него Ollama режет длинный промпт (заметки из .tex)",
     "llm.api_key": "ключ для openai-совместимого сервера; для gigachat лучше пара client_id + client_secret",
     "llm.scope": "версия ключа GigaChat: GIGACHAT_API_PERS (физлица) | GIGACHAT_API_CORP | GIGACHAT_API_B2B (юрлица)",
-    "llm.ca_bundle": "PEM сертификата Минцифры для GigaChat, если он не установлен в системе",
+    "llm.ca_bundle": "PEM сертификата Минцифры для GigaChat, если он не установлен в системе (абсолютный путь, или certs/<файл> относительно корня приложения)",
     "llm.oauth_url": "пусто = https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
     "auto.rounds": "1 = без уточнения плана",
     "auto.llm_filter": "оценка релевантности каждой найденной статьи моделью",

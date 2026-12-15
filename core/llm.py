@@ -12,6 +12,8 @@ import urllib.parse
 import urllib.request
 import uuid
 
+from .config import _resolve_ca_bundle
+
 GIGACHAT_URL = "https://api.giga.chat/v1"
 GIGACHAT_OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
 GIGACHAT_SCOPES = ("GIGACHAT_API_PERS", "GIGACHAT_API_CORP", "GIGACHAT_API_B2B")
@@ -84,9 +86,10 @@ class LLM:
         self._gc_lock = threading.Lock()     # параллельные запросы (фильтр) не обновляют токен все разом
 
     def _ssl_ctx(self):
-        """GigaChat ходит по TLS с сертификатом Минцифры: либо ca_bundle из настроек, либо системное хранилище."""
+        """GigaChat ходит по TLS с сертификатом Минцифры: ca_bundle из настроек (относительный путь
+        резолвится от cwd/sys.path/каталога конфига), либо системное хранилище."""
         if self.provider == "gigachat" and self.ca_bundle:
-            return ssl.create_default_context(cafile=self.ca_bundle)
+            return ssl.create_default_context(cafile=_resolve_ca_bundle(self.ca_bundle, None))
         return None
 
     def _net_error_text(self, e: Exception, where: str) -> str:
