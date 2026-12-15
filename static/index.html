@@ -2020,17 +2020,21 @@ function renderHoney(list){
   const rows=Math.ceil(list.length/cols);
   H.ww=cols*sx+sx/2+100; H.wh=rows*sy+120;
   const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
-  H.k=1.3; H.tx=wrap.clientWidth/2-mid.x*H.k; H.ty=wrap.clientHeight/2-mid.y*H.k;
+  H.k=honeyKMin()+0.6*(3-honeyKMin());
+  H.tx=wrap.clientWidth/2-mid.x*H.k; H.ty=wrap.clientHeight/2-mid.y*H.k;
   if(legend){
     const by={}; list.forEach(m=>{(by[m.category]=by[m.category]||{n:0,t:m.category_title}).n++;});
     legend.innerHTML=Object.entries(by).map(([cat,v])=>`<span><span class="dot" style="background:${catColor(cat)}"></span>${esc(v.t)} · ${v.n}</span>`).join("");
   }
   honeyApply(); honeyBind();
 }
+function honeyKMin(){
+  const wrap=$("#mod-honey");
+  return Math.max(wrap.clientWidth/H.ww, wrap.clientHeight/H.wh, 0.4);
+}
 function honeyBounds(){
   const wrap=$("#mod-honey"); const W=wrap.clientWidth, Hh=wrap.clientHeight;
-  const kMin=Math.max(W/H.ww, Hh/H.wh, 0.4);           // отдалить только до заполнения — без пустого пространства
-  H.k=Math.min(3,Math.max(kMin,H.k));
+  H.k=Math.min(3,Math.max(honeyKMin(),H.k));
   H.tx=Math.min(0,Math.max(W-H.ww*H.k,H.tx));
   H.ty=Math.min(0,Math.max(Hh-H.wh*H.k,H.ty));
 }
@@ -2039,7 +2043,9 @@ function honeyApply(){
   const wrap=$("#mod-honey");
   $("#honey-world").style.transform=`translate(${H.tx}px,${H.ty}px) scale(${H.k})`;
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
-  const fs=Math.min(1,Math.max(0,(H.k-0.55)/0.9));
+  // сила фокуса от положения в диапазоне зума: на максимальном отдалении (kMin) = 0 → блюра нет, все равномерны
+  const kMin=honeyKMin();
+  const fs=Math.min(1,Math.max(0,(H.k-kMin)/Math.max(0.001,3-kMin))*1.4);
   const R=Math.min(W,Hh)*0.42;
   H.cells.forEach(c=>{
     const sx=H.tx+c.x*H.k, sy=H.ty+c.y*H.k;
@@ -2053,9 +2059,9 @@ function honeyApply(){
     c.el.style.zIndex=String(Math.round(f*100));
   });
 }
-function honeyZoom(f){                                  // зум от центра экрана — фокус не сбивается
+function honeyZoom(f){                                  // зум от центра окна контейнера на сайте — фокус не сбивается
   const wrap=$("#mod-honey"); const cx=wrap.clientWidth/2, cy=wrap.clientHeight/2;
-  const nk=Math.min(3,Math.max(0.4,H.k*f));
+  const nk=Math.min(3,Math.max(honeyKMin(),H.k*f));
   H.tx=cx-(cx-H.tx)*(nk/H.k); H.ty=cy-(cy-H.ty)*(nk/H.k); H.k=nk; honeyApply();
 }
 function honeySnap(){
