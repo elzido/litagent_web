@@ -497,6 +497,21 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .graph-wrap{height:calc(100vh - 300px);min-height:340px}
   #g-panel{width:100%;max-width:none;top:0;bottom:0;height:auto;border-left:none;border-top:1px solid var(--line)}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
+  /* модуль на телефоне: название сверху, функциональные кнопки под iframe */
+  #module-view{display:flex;flex-direction:column;gap:10px}
+  #module-view .mod-head{display:contents!important}
+  #mod-view-title{order:1;margin:0!important;font-size:16px;font-weight:600;color:var(--text);white-space:normal;line-height:1.35}
+  #mod-frame{order:2}
+  #mod-back{order:3;flex:1 1 auto;justify-content:center}
+  #mod-newtab{order:4;flex:1 1 auto;justify-content:center;margin-left:0!important;text-align:center}
+  /* запуски / найденные статьи на телефоне: таблица скроллится горизонтально, колонки читаемы */
+  .pick-tools{flex-wrap:wrap}
+  .pick-tools .pick-q{width:100%!important}
+  .tbl-wrap table{font-size:12.5px}
+  .tbl-wrap table.pick{min-width:620px}
+  .tbl-wrap table.pick th,.tbl-wrap table.pick td{padding:7px 8px}
+  .tbl-wrap table.pick .rt{overflow-wrap:anywhere}
+  .tbl-wrap table.pick .ra{overflow-wrap:anywhere}
 }
 /* карточки статей списка на узких экранах: flex-колонка с минимальной высотой — кнопки всегда внизу карточки */
 @media(max-width:820px){
@@ -509,6 +524,10 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   #lib-list .card .mchips{max-height:none;overflow:visible}
   #lib-list .card .metarow{flex-wrap:wrap}
   #lib-list .card.open .ca{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
+  /* раскрытая карточка: ряд тегов не наезжает на кнопки PDF — разделитель и отступ (у свёрнутых кнопки остаются внизу) */
+  #lib-list .card .tagrow{margin:8px 0;gap:6px}
+  #lib-list .card .tagrow .tag-add-btn,#lib-list .card .tagrow .tag-toggle,#lib-list .card .tagrow .tag-input{margin:0}
+  #lib-list .card.open .actions{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -827,7 +846,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
         <div class="g-legend" id="honey-legend"></div>
       </div>
       <div id="module-view" style="display:none">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <div class="mod-head" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
           <button class="btn small ghost" id="mod-back">← Каталог модулей</button>
           <span class="hint" id="mod-view-title" style="margin:0"></span>
           <a class="btn small ghost" id="mod-newtab" href="#" target="_blank" rel="noopener" style="margin-left:auto">Открыть в новой вкладке ↗</a>
@@ -2223,7 +2242,7 @@ async function loadPresets(){
   const d=await api("/api/presets");
   $("#presets-file").textContent="Сохранённые поисковые запросы";
   if(!d.presets.length){
-    $("#presets-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пресетов нет. Сохраните запрос из формы поиска (поле «Сохранить как пресет») или из консоли:<br><br><code>python -m litagent manual -q "тема" --save-preset имя --dry-run</code></div>';
+    $("#presets-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пресетов нет. Сохраните запрос из формы поиска — поле «Сохранить как пресет».</div>';
     return;
   }
   $("#presets-list").innerHTML=d.presets.map(p=>`<div class="card">
