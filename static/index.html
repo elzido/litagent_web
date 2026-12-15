@@ -1627,13 +1627,13 @@ function renderLibrary(){
       :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ тег</button>`;
     const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="Проставить теги по ключевым словам статьи">⚙ авто</button>`;
     let tagrow;
-    if(tagOpen.has(r.pk)||tagInputPk===r.pk){
+    if(open||tagOpen.has(r.pk)||tagInputPk===r.pk){
+      // карточка раскрыта («доп. материалы»/«подробнее») или включён ввод тега: теги видны полностью, можно править
       tagrow=`<div class="tagrow">${rTags.map(t=>chip(t,true)).join("")}${autoTag}${tagAdd}`+
              `${rTags.length?`<button type="button" class="tag-toggle" data-tag-toggle data-pk="${esc(r.pk)}">▲ свернуть</button>`:""}</div>`;
     }else{
-      tagrow=(selTags.length||rTags.length)?`<div class="tagrow">`+
-             `${selTags.length?`<span class="tagline">${selTags.map(t=>chip(t,false)).join("")}</span>`:""}`+
-             `${rTags.length?`<button type="button" class="tag-toggle" data-tag-toggle data-pk="${esc(r.pk)}" title="Показать все теги статьи">🏷 ${rTags.length}</button>`:""}</div>`:"";
+      // свёрнутая карточка: только теги, выбранные сверху (для подсветки); кнопок тегов нет
+      tagrow=selTags.length?`<div class="tagrow"><span class="tagline">${selTags.map(t=>chip(t,false)).join("")}</span></div>`:"";
     }
     const supps=(r.supp||[]).map(s=>
       `<div class="supp-item"><span class="sn" title="${esc(s.name)}">${esc(s.name)}</span>
@@ -1665,7 +1665,6 @@ function renderLibrary(){
       ${!open&&r.abstract?`<div class="ca">${esc(r.abstract)}</div>`:""}
       </div>
       <div class="actions">${r.has_file&&r.file?`<a class="btn small primary" href="${fileHref(r.file)}" target="_blank" rel="noopener">${r.file.endsWith(".xml")?"XML":"PDF"}</a>`:'<span class="st mute">файл не скачан</span>'}
-      <button type="button" class="btn small" data-tag-toggle data-pk="${esc(r.pk)}" title="Теги статьи">🏷</button>
       ${links.join(" ")}${r.cited_by!=null?`<span class="st mute cited" title="Цитирований: ${esc(r.cited_by)}">⮕ ${esc(r.cited_by)}</span>`:""}</div>
       <div class="fold${open?"":" collapsed"}">
         ${r.abstract?`<div class="ca">${esc(r.abstract)}</div>`:""}
