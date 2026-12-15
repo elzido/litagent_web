@@ -320,6 +320,10 @@ details.adv summary:hover{color:var(--text)}
 .card.open{grid-column:1/-1}
 .card.open .ct{-webkit-line-clamp:unset;font-size:14.5px}
 .card.open .ca{max-height:none;overflow:visible}
+/* описания карточек не создают свою прокрутку ни на одном экране (свайп листает список) */
+#lib-list .card .cbody{overflow:visible;overscroll-behavior:auto}
+#lib-list .card .ca{max-height:none;overflow:visible}
+#lib-list .card .fold:not(.collapsed){overflow:visible}
 /* ---------- доп. материалы ---------- */
 .supps{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .supps .sh{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
