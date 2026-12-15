@@ -411,7 +411,8 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 /* ---------- граф статей ---------- */
 .graph-wrap{position:relative;height:calc(100vh - 330px);min-height:420px;border:1px solid var(--line);
   border-radius:12px;overflow:hidden;background-color:var(--bg0);
-  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px}
+  background-image:radial-gradient(620px 340px at 50% 42%,var(--graph-tint,transparent),transparent 70%),
+    radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,22px 22px}
 #g-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #g-canvas.dragging{cursor:grabbing}
 #g-panel{position:absolute;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
@@ -2073,7 +2074,7 @@ function honeyCenterOn(c){
   const wrap=$("#mod-honey"); const W=wrap.clientWidth, Hh=wrap.clientHeight;
   const tx0=H.tx,ty0=H.ty, tx1=W/2-c.cx*H.k, ty1=Hh/2-c.cy*H.k, t0=performance.now();
   cancelAnimationFrame(H.snapRaf);
-  const step=t=>{const p=Math.min(1,(t-t0)/220), e=1-Math.pow(1-p,3);
+  const step=t=>{const p=Math.min(1,(t-t0)/140), e=1-Math.pow(1-p,3);
     H.tx=tx0+(tx1-tx0)*e; H.ty=ty0+(ty1-ty0)*e; honeyApply();
     if(p<1)H.snapRaf=requestAnimationFrame(step);};
   H.snapRaf=requestAnimationFrame(step);
@@ -2100,16 +2101,16 @@ function honeySetFocus(c){
 function honeyInertia(){
   cancelAnimationFrame(H.inertiaRaf);
   const step=()=>{
-    H.vx*=0.93; H.vy*=0.93;
+    H.vx*=0.90; H.vy*=0.90;
     H.tx+=H.vx; H.ty+=H.vy; honeyApply();
-    if(Math.abs(H.vx)>0.4||Math.abs(H.vy)>0.4){H.inertiaRaf=requestAnimationFrame(step);}
+    if(Math.abs(H.vx)>0.6||Math.abs(H.vy)>0.6){H.inertiaRaf=requestAnimationFrame(step);}
     else honeySnap();
   };
   H.inertiaRaf=requestAnimationFrame(step);
 }
 function honeyZoomSettle(){
   clearTimeout(H.zoomTimer);
-  H.zoomTimer=setTimeout(()=>honeySnap(),160);   // после зума гарантированно центрируем и выделяем соту
+  H.zoomTimer=setTimeout(()=>honeySnap(),100);   // после зума гарантированно центрируем и выделяем соту
 }
 function honeyBind(){
   if(H.bound)return; H.bound=true;
@@ -2455,6 +2456,7 @@ function buildGraph(){
     else n.cl=-1;});
   G.edges.forEach(e=>{G.nodes[e.a].deg++;G.nodes[e.b].deg++;});
   G.alpha=1; gLoop();
+  const sn=G.nodes.find(n=>n.pk===G.sel); gAmbient(sn?gColor(sn.cl):null);
   $("#g-hint").textContent=`узлов: ${G.nodes.length} · связей: ${G.edges.length}`+(recs.length>220?" (показаны первые 220)":"")+" · кольцо = доп. материалы";
   gDraw();
 }
@@ -2471,6 +2473,7 @@ function gTick(){
 }
 function gLoop(){ if(G.raf)return; const step=()=>{const active=gTick(); gDraw(); G.raf=active?requestAnimationFrame(step):0;}; G.raf=requestAnimationFrame(step); }
 function gColor(cl){return cl<0?"#6b7280":G_PALETTE[((cl%G_PALETTE.length)+G_PALETTE.length)%G_PALETTE.length];}
+function gAmbient(color){const w=$(".graph-wrap");if(w)w.style.setProperty("--graph-tint",hexA(color||"#e2b04a",0.10));}
 function gDraw(){
   const cv=$("#g-canvas"); if(!cv||libView!=="graph")return;
   const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
@@ -2513,6 +2516,7 @@ function gHit(sx,sy){const p=gScreenToWorld(sx,sy);let best=null,bd=1e9;
   return best;}
 function gShowPanel(n){
   G.sel=n?n.pk:null; const p=$("#g-panel");
+  gAmbient(n?gColor(n.cl):null);
   if(!n){p.style.display="none";gDraw();return;}
   const r=n.r;
   const supp=r.supp||[];
