@@ -1616,9 +1616,8 @@ function renderLibrary(){
     const badge=nSupp?`<span class="st teal" title="Доп. материалы скачаны: ${nSupp}">📎 доп. ${nSupp}</span>`
       :known?`<span class="st teal" title="У статьи есть доп. материалы (не скачаны)">📎 доп.</span>`
       :unknown?`<span class="st mute" title="Наличие доп. материалов не проверялось">📎 ?</span>`:"";
-    const canFold=(r.has_file&&(nSupp||known||unknown))||r.abstract;
-    const more=canFold||open?
-      `<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ свернуть":`▼ ${nSupp||known?`доп. материалы${nSupp?` (${nSupp})`:""}`:"подробнее"}`}</button>`:"";
+    // любая карточка разворачивается: «доп. материалы» у статей с доп. материалами, остальным «подробнее»
+    const more=`<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ свернуть":`▼ ${nSupp||known?`доп. материалы${nSupp?` (${nSupp})`:""}`:"подробнее"}`}</button>`;
     const rTags=r.tags||[];
     const selTags=rTags.filter(t=>libTagSel.has(t));
     const chip=(t,rem)=>`<span class="tagchip${libTagSel.has(t)?" sel":""}">${esc(t)}${rem?`<button type="button" data-tag-remove data-pk="${esc(r.pk)}" data-tag="${esc(t)}" title="убрать тег">×</button>`:""}</span>`;
