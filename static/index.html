@@ -415,13 +415,14 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
     radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,22px 22px}
 #g-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #g-canvas.dragging{cursor:grabbing}
-#g-panel{position:absolute;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
+#g-panel{position:fixed;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
   border-left:1px solid var(--line);padding:16px 18px 0;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.3);
   display:flex;flex-direction:column}
 #g-panel h3{margin:0 0 6px;font-size:15px;line-height:1.4;padding-right:26px}
 #g-panel .gp-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
 #g-panel h3,#g-panel .gp-meta,#g-panel .supps{flex:none}
 #g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;flex:none;max-height:none;overflow:visible;margin:10px 0 12px}
+#g-panel .gp-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px}
 #g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;flex:none;position:sticky;bottom:0;margin-top:auto;
   padding:12px 0 16px;background:var(--bg1);box-shadow:0 -10px 16px rgba(14,16,19,.55)}
 #g-panel .gp-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px}
@@ -495,7 +496,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .meta-grid{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
   .admin-id{flex:1 1 100%}
   .graph-wrap{height:calc(100vh - 300px);min-height:340px}
-  #g-panel{width:100%;max-width:none;top:0;bottom:0;height:auto;border-left:none;border-top:1px solid var(--line)}
+  #g-panel{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;border-left:none;border-top:none;border-radius:0}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
 }
 /* карточки статей списка на узких экранах: flex-колонка с минимальной высотой — кнопки всегда внизу */
@@ -2534,10 +2535,12 @@ function gShowPanel(n){
     :(r.has_supp?`<div class="supps"><div class="sh">📎 Доп. материалы есть (не скачаны)</div>
       <div class="supp-tools"><button class="btn small" id="gp-supp-fetch">Докачать</button></div></div>`:"");
   p.innerHTML=`<button class="gp-close" id="gp-close">✕</button>
+    <div class="gp-body">
     <h3>${esc(r.title||"")}</h3>
     <div class="gp-meta">${esc((r.authors||[]).slice(0,3).join(", "))}${r.year?" · "+r.year:""} · ${(r.sources||[]).map(s=>`<span class="src-tag">${esc(s)}</span>`).join("")}</div>
     <div class="gp-abs">${esc(r.abstract||"")}</div>
     ${suppHtml}
+    </div>
     <div class="gp-actions">
       ${r.file?`<a class="btn small primary" href="${fileHref(r.file)}" target="_blank" rel="noopener">PDF</a>`:""}
       <button class="btn small" id="gp-list">В списке</button>
