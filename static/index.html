@@ -602,8 +602,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
         <div id="quota-mini" class="hint" style="margin:6px 2px 0"></div>
         <button class="btn small ghost" id="btn-logout" style="margin-top:8px;width:100%">Выйти</button>
       </div>
-      <div class="chip" id="chip-email"><span class="dot"></span><span class="ct">e-mail…</span></div>
-      <div class="chip" id="chip-llm"><span class="dot"></span><span class="ct">LLM…</span></div>
+      <div class="chip" id="chip-llm" style="display:none"><span class="dot"></span><span class="ct">LLM…</span></div>
     </div>
   </aside>
 
@@ -1218,10 +1217,10 @@ window.addEventListener("hashchange",routeHash);
 /* ---------- общее состояние ---------- */
 async function refreshState(){S=await api("/api/state");if(S.account)ME=S.account;renderSidebar();renderUserArea();}
 function renderSidebar(){
-  const em=$("#chip-email");em.className="chip "+(S.email?"on":"off");
-  em.querySelector(".ct").textContent=S.email||"e-mail не задан";
-  const ll=$("#chip-llm");ll.className="chip on";
-  ll.querySelector(".ct").textContent=S.llm.active?`LLM: ${S.llm.active}`:(S.llm.provider==="none"?"LLM: эвристика":`LLM: ${S.llm.provider} · ${S.llm.model}`);
+  const ll=$("#chip-llm");
+  if(ACCOUNTS&&ME&&ME.role!=="admin")ll.style.display="none";
+  else{ll.style.display="";ll.className="chip on";
+    ll.querySelector(".ct").textContent=S.llm.active?`LLM: ${S.llm.active}`:(S.llm.provider==="none"?"LLM: эвристика":`LLM: ${S.llm.provider} · ${S.llm.model}`);}
 }
 function sourceChips(container,selected){
   const c=$(container);c.innerHTML="";
