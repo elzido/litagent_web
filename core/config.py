@@ -19,7 +19,8 @@ DEFAULT_CFG = {
     "keys": {"ncbi": "", "openalex": "", "s2": "", "core": "", "gigachat": "",
              "gigachat_client_id": "", "gigachat_client_secret": ""},
     "llm": {"provider": "none", "base_url": "", "model": "", "temperature": 0.2, "timeout": 300, "api_key": "", "num_ctx": 8192,
-            "scope": "GIGACHAT_API_PERS", "ca_bundle": "", "oauth_url": ""},
+            "scope": "GIGACHAT_API_PERS", "ca_bundle": "", "oauth_url": "",
+            "profiles": [], "active": ""},
     "auto": {"rounds": 2, "min_results": 10, "llm_filter": False, "min_score": 6.0, "notes": []},
     "web": {"host": "127.0.0.1", "port": 8765, "open_browser": True},
 }

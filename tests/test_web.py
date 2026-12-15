@@ -1060,3 +1060,58 @@ class TestGraph(Tmp):
         with self.assertRaises(ApiError) as cm:
             self.app.post_graph_suggest()
         self.assertEqual(cm.exception.code, 409)
+
+
+class TestLLMProfiles(Tmp):
+    """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
+
+    def test_validate_and_roundtrip(self):
+        from server.config import validate_config, dump_toml
+        data = {"llm": {"provider": "none", "profiles": [
+            {"name": "my-net", "provider": "openai", "base_url": "http://gpu:8000/v1", "model": "my-model", "api_key": "k"}],
+            "active": "my-net"}}
+        cfg, errors = validate_config(data, cli.DEFAULT_CFG["sources"])
+        self.assertEqual(errors, {})
+        self.assertEqual(cfg["llm"]["profiles"][0]["name"], "my-net")
+        self.assertEqual(cfg["llm"]["active"], "my-net")
+        back = tomllib.loads(dump_toml(cfg))
+        self.assertEqual(back["llm"]["profiles"][0]["base_url"], "http://gpu:8000/v1")
+        self.assertEqual(back["llm"]["active"], "my-net")
+
+    def test_validate_bad_profile(self):
+        from server.config import validate_config
+        cfg, errors = validate_config({"llm": {"profiles": [{"name": "x", "provider": "nope"}]}}, cli.DEFAULT_CFG["sources"])
+        self.assertTrue(any("profiles" in k for k in errors))
+        cfg, errors = validate_config({"llm": {"profiles": [{"name": "ok", "provider": "openai"}], "active": "ghost"}}, cli.DEFAULT_CFG["sources"])
+        self.assertEqual(cfg["llm"]["active"], "")          # несуществующий активный сбрасывается
+
+    def test_make_llm_uses_active_profile(self):
+        from server.runner import make_llm
+        from core.llm import LLM
+        import argparse
+        cfg = {"llm": {"provider": "none", "base_url": "", "model": "", "temperature": 0.2, "timeout": 5,
+                       "num_ctx": 8192, "scope": "GIGACHAT_API_PERS", "ca_bundle": "", "oauth_url": "",
+                       "profiles": [{"name": "my-net", "provider": "openai", "base_url": "http://gpu:8000/v1",
+                                     "model": "my-model", "api_key": "k"}], "active": "my-net"},
+               "keys": {}}
+        a = argparse.Namespace(no_llm=False, llm_provider=None, llm_url=None, model=None,
+                               gigachat_scope=None, gigachat_ca_bundle=None)
+        with mock.patch.object(LLM, "ping", return_value=True):
+            llm = make_llm(cfg, a)
+        self.assertIsNotNone(llm)
+        self.assertEqual(llm.base_url, "http://gpu:8000/v1")
+        self.assertEqual(llm.model, "my-model")
+
+    def test_admin_sees_full_global_config(self):
+        from server.accounts import AccountManager
+        am = AccountManager(self.cwd, self.cwd / "litagent.toml", admin_email="a@e.org", admin_password="adminpass123")
+        admin = am.find_by_email("a@e.org")
+        w = am.web_for(admin)
+        got = w.get_config()
+        self.assertEqual(got["global_sections"], [])          # админу видны все секции, в т.ч. llm
+        self.assertIn("llm", got["cfg"])
+        r = w.post_config({"llm": {"provider": "openai", "base_url": "http://x/v1", "model": "m",
+                                   "profiles": [{"name": "n", "provider": "openai", "base_url": "http://y/v1", "model": "mm"}],
+                                   "active": "n"}})
+        self.assertEqual(r["cfg"]["llm"]["active"], "n")
+        self.assertTrue((self.cwd / "litagent.toml").exists())

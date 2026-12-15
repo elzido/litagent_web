@@ -300,11 +300,18 @@ def make_llm(cfg: dict, a) -> LLM | None:
     if a.no_llm:
         return None
     c = cfg["llm"]
-    provider = a.llm_provider or c["provider"]
+    # активный профиль «своей нейросети» перекрывает встроенные поля
+    prof = None
+    if not a.llm_provider:
+        act = c.get("active") or ""
+        prof = next((p for p in c.get("profiles", []) if p.get("name") == act), None)
+    provider = a.llm_provider or (prof["provider"] if prof else c["provider"])
     if provider == "none":                      # эвристика по умолчанию: локальную модель сервер не тянет
         return None
-    api_key = gigachat_auth(cfg) if provider == "gigachat" else c.get("api_key") or None
-    llm = LLM(provider, a.llm_url or c["base_url"] or None, a.model or c["model"],
+    base_url = a.llm_url or (prof.get("base_url") if prof else c["base_url"]) or None
+    model = a.model or (prof.get("model") if prof else c["model"])
+    api_key = (prof.get("api_key") if prof else None) or (gigachat_auth(cfg) if provider == "gigachat" else c.get("api_key") or None)
+    llm = LLM(provider, base_url, model,
               float(c["temperature"]), int(c["timeout"]), api_key, int(c.get("num_ctx") or 8192),
               scope=getattr(a, "gigachat_scope", None) or c.get("scope") or "GIGACHAT_API_PERS",
               ca_bundle=getattr(a, "gigachat_ca_bundle", None) or c.get("ca_bundle") or None,

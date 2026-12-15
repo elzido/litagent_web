@@ -4332,4 +4332,15 @@ LLM не настроен — включите провайдера (openai/giga
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open
 Теги статьи ↔ Article tags
+Свои нейросети ↔ Custom neural networks
+＋ Добавить нейросеть ↔ ＋ Add network
+профиль перекрывает поля выше; пусто — встроенные настройки ↔ a profile overrides the fields above; empty — built-in settings
+встроенные настройки ↔ built-in settings
+Сохранить профиль ↔ Save profile
+Своих нейросетей пока нет — добавьте OpenAI-совместимый сервер, ollama или gigachat. ↔ No custom networks yet — add an OpenAI-compatible server, ollama or gigachat.
+Укажите имя профиля. ↔ Enter a profile name.
+Имя уже занято. ↔ Name already taken.
+модель по умолчанию ↔ default model
+адрес по умолчанию ↔ default address
+Изменить ↔ Edit
 `;

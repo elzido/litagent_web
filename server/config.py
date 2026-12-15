@@ -51,6 +51,8 @@ def _toml_val(v) -> str:
         return "true" if v else "false"
     if isinstance(v, (int, float)):
         return str(v)
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{k} = {_toml_val(x)}" for k, x in v.items()) + " }"
     if isinstance(v, list):
         return "[" + ", ".join(_toml_val(x) for x in v) + "]"
     return _toml_str(v)
@@ -170,9 +172,35 @@ def validate_config(data: dict, known_sources: list[str], base: dict | None = No
     for k, kind in DEFAULT_CFG.items():
         if isinstance(kind, dict):
             for sk, skind in kind.items():
+                if k == "llm" and sk in ("profiles", "active"):
+                    continue                       # профили своих нейросетей — отдельная валидация ниже
                 cfg[k][sk] = take(f"{k}.{sk}", k, sk, skind)
         else:
             cfg[k] = take(k, None, k, kind)
+
+    # профили своих нейросетей (OpenAI-совместимые/ollama/gigachat) + выбранный активный
+    raw_profiles = (data.get("llm") or {}).get("profiles") if isinstance(data.get("llm"), dict) else None
+    profiles = []
+    if isinstance(raw_profiles, list):
+        for i, pr in enumerate(raw_profiles[:12]):
+            if not isinstance(pr, dict):
+                errors[f"llm.profiles[{i}]"] = "ожидается объект"
+                continue
+            prov = str(pr.get("provider") or "openai")
+            if prov not in ("ollama", "openai", "gigachat"):
+                errors[f"llm.profiles[{i}].provider"] = "ollama, openai или gigachat"
+                continue
+            name = str(pr.get("name") or "").strip()[:40]
+            if not name:
+                errors[f"llm.profiles[{i}].name"] = "нужно имя"
+                continue
+            profiles.append({"name": name, "provider": prov,
+                             "base_url": str(pr.get("base_url") or "")[:200],
+                             "model": str(pr.get("model") or "")[:80],
+                             "api_key": str(pr.get("api_key") or "")[:200]})
+    cfg["llm"]["profiles"] = profiles
+    active = str((data.get("llm") or {}).get("active") or "") if isinstance(data.get("llm"), dict) else ""
+    cfg["llm"]["active"] = active if any(p["name"] == active for p in profiles) else ""
 
     if not isinstance(cfg["email"], str):
         errors["email"], cfg["email"] = "ожидается строка", ""

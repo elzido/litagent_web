@@ -243,7 +243,7 @@ class WebApp:
         return {
             "config_path": str(self.config_path), "config_exists": self.config_path.exists(),
             "email": cfg.get("email") or "", "out": str(self.library_root()),
-            "llm": {k: cfg["llm"].get(k) for k in ("provider", "model", "base_url")},
+            "llm": self._llm_info(cfg),
             "sources": {"builtin": DEFAULT_SOURCES,
                         "custom": [{"name": s.name, "title": s.title, "enabled": s.enabled, "host": s.host} for s in reg.sites],
                         "forbidden": pol.forbidden_sources, "selected": cfg.get("sources") or []},
@@ -254,6 +254,16 @@ class WebApp:
             "account": self.account_manager.public_user(self.account_user) if self.account_manager and self.account_user else None,
         }
 
+    def _llm_info(self, cfg: dict) -> dict:
+        c = cfg.get("llm", {})
+        info = {k: c.get(k) for k in ("provider", "model", "base_url")}
+        act = c.get("active") or ""
+        prof = next((p for p in c.get("profiles", []) if p.get("name") == act), None)
+        if prof:
+            info = {"provider": prof.get("provider"), "model": prof.get("model"), "base_url": prof.get("base_url")}
+        info["active"] = act if prof else ""
+        return info
+
     def _user_job_summary(self):
         if self.account_user is not None:
             run = [j for j in self.jobs.list_jobs(self._uid()) if j.state == "running"]
@@ -261,6 +271,9 @@ class WebApp:
         return self.jobs.current.summary() if self.jobs.current else None
 
     def get_config(self) -> dict:
+        # админ в режиме аккаунтов правит глобальный конфиг (ключи/LLM/веб) — полный доступ
+        if self.base_config_path is not None and self.account_user and self.account_user.get("role") == "admin":
+            return self.account_manager.global_web.get_config()
         env = []
         if os.environ.get("LITAGENT_EMAIL"):
             env.append({"field": "email", "env": "LITAGENT_EMAIL"})
@@ -277,6 +290,8 @@ class WebApp:
                 "cfg": _merge_file(self.config_path), "env_overrides": env, "global_sections": []}
 
     def post_config(self, data: dict) -> dict:
+        if self.base_config_path is not None and self.account_user and self.account_user.get("role") == "admin":
+            return self.account_manager.global_web.post_config(data)
         if not isinstance(data, dict):
             raise ApiError(400, "Ожидается объект с полями конфига.")
         base = self.cfg() if self.base_config_path is not None else _merge_file(self.config_path)
