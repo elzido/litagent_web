@@ -2316,7 +2316,7 @@ function buildGraph(){
     else n.cl=-1;});
   G.edges.forEach(e=>{G.nodes[e.a].deg++;G.nodes[e.b].deg++;});
   G.alpha=1; gLoop();
-  $("#g-hint").textContent=`узлов: ${G.nodes.length} · связей: ${G.edges.length}`+(recs.length>220?" (показаны первые 220)":"");
+  $("#g-hint").textContent=`узлов: ${G.nodes.length} · связей: ${G.edges.length}`+(recs.length>220?" (показаны первые 220)":"")+" · кольцо = доп. материалы";
   gDraw();
 }
 function gTick(){
@@ -2343,13 +2343,29 @@ function gDraw(){
     if(e.kind==="pending"){ctx.setLineDash([4,4]);ctx.strokeStyle="rgba(127,212,193,.7)";}
     else{ctx.setLineDash([]);ctx.strokeStyle=e.kind==="auto"?"rgba(154,160,171,.28)":e.kind==="llm"?"rgba(127,212,193,.6)":"rgba(226,176,74,.6)";}
     ctx.lineWidth=(e.kind==="auto"?0.7:1.4)/G.k*Math.min(e.w,3);ctx.stroke();ctx.setLineDash([]);});
-  G.nodes.forEach(n=>{const r=(4+Math.min(n.deg,8))*1;
+  const rad=n=>4+Math.min(n.deg,8);
+  const hasSupp=n=>(n.r.supp||[]).length>0||n.r.has_supp===true;
+  G.nodes.forEach(n=>{const r=rad(n);
     ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fillStyle=gColor(n.cl);
     ctx.globalAlpha=(G.sel&&G.sel!==n.pk&&G.hover!==n.pk)?0.55:1;ctx.fill();ctx.globalAlpha=1;
-    if(n.pk===G.sel||n.pk===G.hover){ctx.lineWidth=2/G.k;ctx.strokeStyle="#e7e4dd";ctx.stroke();}
-    if(G.connectFrom===n.pk){ctx.lineWidth=2/G.k;ctx.strokeStyle="#7fd4c1";ctx.stroke();}
-    if(G.k>1.1||n.pk===G.sel||n.pk===G.hover){ctx.fillStyle="#e7e4dd";ctx.font=`${11/G.k}px system-ui`;
-      ctx.fillText((n.r.title||"").slice(0,40),n.x+r+3/G.k,n.y+3/G.k);}});
+    if(hasSupp(n)){ctx.beginPath();ctx.arc(n.x,n.y,r+2.5,0,7);ctx.lineWidth=1.6/G.k;ctx.strokeStyle="#7fd4c1";ctx.stroke();}
+    if(n.pk===G.sel||n.pk===G.hover){ctx.beginPath();ctx.arc(n.x,n.y,r+(hasSupp(n)?4.5:1.5),0,7);ctx.lineWidth=2/G.k;ctx.strokeStyle="#e7e4dd";ctx.stroke();}
+    if(G.connectFrom===n.pk){ctx.beginPath();ctx.arc(n.x,n.y,r+6,0,7);ctx.lineWidth=2/G.k;ctx.strokeStyle="#7fd4c1";ctx.stroke();}});
+  // подписи с проверкой коллизий: выбранные/наведённые/важные — первыми, остальные только если не налезают
+  const order=G.nodes.slice().sort((a,b)=>{
+    const pa=a.pk===G.sel?0:a.pk===G.hover?1:2, pb=b.pk===G.sel?0:b.pk===G.hover?1:2;
+    return pa-pb||b.deg-a.deg;});
+  ctx.font=`${11/G.k}px system-ui`; ctx.fillStyle="#e7e4dd";
+  const placed=[]; const pad=2/G.k;
+  order.forEach(n=>{
+    if(G.k<=0.9&&n.pk!==G.sel&&n.pk!==G.hover)return;
+    const text=(n.r.title||"").slice(0,32); if(!text)return;
+    const w=ctx.measureText(text).width, h=12/G.k;
+    const x=n.x+rad(n)+5/G.k, y=n.y-h/2;
+    const hit=placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y);
+    if(hit)return;
+    placed.push({x,y,w,h});
+    ctx.fillText(text,x,n.y+4/G.k);});
 }
 function gScreenToWorld(sx,sy){const cv=$("#g-canvas");const W=cv.clientWidth,H=cv.clientHeight;
   return {x:(sx-G.tx-W/2)/G.k, y:(sy-G.ty-H/2)/G.k};}
@@ -2360,11 +2376,17 @@ function gShowPanel(n){
   G.sel=n?n.pk:null; const p=$("#g-panel");
   if(!n){p.style.display="none";gDraw();return;}
   const r=n.r;
+  const supp=r.supp||[];
+  const suppHtml=supp.length?`<div class="supps"><div class="sh">📎 Доп. материалы <b>${supp.length}</b></div>
+      ${supp.map(s=>`<div class="supp-item"><span class="sn">${esc(s.name||s.file)}</span><span class="sz">${mb(s.size||0)}</span><a href="${fileHref(s.file)}" target="_blank" rel="noopener">открыть</a></div>`).join("")}</div>`
+    :(r.has_supp?`<div class="supps"><div class="sh">📎 Доп. материалы есть (не скачаны)</div>
+      <div class="supp-tools"><button class="btn small" id="gp-supp-fetch">Докачать</button></div></div>`:"");
   p.innerHTML=`<button class="gp-close" id="gp-close">✕</button>
     <h3>${esc(r.title||"")}</h3>
     <div class="gp-meta">${esc((r.authors||[]).slice(0,3).join(", "))}${r.year?" · "+r.year:""} · ${(r.sources||[]).map(s=>`<span class="src-tag">${esc(s)}</span>`).join("")}</div>
     <div class="tagrow">${(r.tags||[]).map(t=>`<span class="tagchip">${esc(t)}</span>`).join("")}</div>
     <div class="gp-abs">${esc(r.abstract||"")}</div>
+    ${suppHtml}
     <div class="gp-actions">
       ${r.file?`<a class="btn small primary" href="${fileHref(r.file)}" target="_blank" rel="noopener">PDF</a>`:""}
       <button class="btn small" id="gp-list">В списке</button>
@@ -2375,6 +2397,11 @@ function gShowPanel(n){
   $("#gp-list").onclick=()=>{setLibView("list");};
   $("#gp-connect").onclick=()=>{G.connectMode=true;G.connectFrom=n.pk;$("#g-connect").classList.add("primary");
     $("#g-hint").textContent="Кликните вторую статью, чтобы связать";gDraw();};
+  const sf=$("#gp-supp-fetch");
+  if(sf)sf.onclick=async()=>{sf.disabled=true;
+    try{const resp=await api("/api/library/supplements/fetch",{method:"POST",body:JSON.stringify({pk:r.pk})});
+      r.supp=resp.supp||[]; r.has_supp=resp.has_supp; toast(`Доп. материалы: +${resp.added}`,"ok");
+      buildGraph(); gShowPanel(n);}catch(e){toast(e.message,"bad");}finally{sf.disabled=false;}};
   gDraw();
 }
 function gBind(){

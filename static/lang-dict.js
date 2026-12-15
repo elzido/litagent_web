@@ -4327,4 +4327,7 @@ LLM не настроен — включите провайдера (openai/giga
 Карточки ↔ Cards
 Соты ↔ Honeycomb
 перетаскивайте · колесо/щипок — зум · тап — открыть ↔ drag · wheel/pinch — zoom · tap — open
+кольцо = доп. материалы ↔ ring = supplementary materials
+Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
+Докачать ↔ Download supp.
 `;
