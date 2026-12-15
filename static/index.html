@@ -234,7 +234,7 @@ details.adv summary:hover{color:var(--text)}
 /* ---------- конфиг ---------- */
 .cfg-actions{position:sticky;bottom:0;background:var(--bg0);border-top:1px solid var(--line);
   box-shadow:0 -10px 18px rgba(14,16,19,.85);padding:10px 0 8px;display:flex;align-items:center;gap:14px;z-index:5;flex-wrap:wrap}
-#cfg-path{font-family:var(--mono);font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 140px}
+#cfg-path{display:none}
 /* ---------- тосты и модалка ---------- */
 #toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:9px;z-index:60;max-width:380px}
 .toast{background:var(--bg2);border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:10px;
@@ -360,6 +360,11 @@ details.adv summary:hover{color:var(--text)}
 .mod-cat{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod-feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;max-height:52px;overflow:hidden;flex:none}
 .mod-feats .st{font-size:11px}
+/* модалка полного описания модуля */
+.mod-info-modal{max-width:560px;max-height:82vh;overflow-y:auto}
+.mod-info-cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.mod-info-modal p{color:var(--text);font-size:14px;line-height:1.6;margin:0 0 14px}
+.mod-info-feats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 /* ---------- выборочное скачивание ---------- */
 .pick-note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
 .pick-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -435,8 +440,12 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .run-row{flex-wrap:wrap;gap:7px;padding:11px 12px}
   .run-row .rsum{flex:1 1 100%;order:5;white-space:normal}
   .run-row .rnum{margin-left:auto}
-  .mod-cards .card{height:auto;min-height:230px}
-  .mod-cards .card .cm{max-height:8.5em}
+  .mod-cards .card{height:auto;min-height:0}
+  .mod-cards .card .cm{max-height:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overscroll-behavior:auto}
+  #lib-list .card:not(.open):not(.tagexp){height:auto}
+  #lib-list .card:not(.open):not(.tagexp) .cbody{overflow:visible}
+  #lib-list .card .ca{max-height:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+  #lib-list .card.open .ca{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
   .stat-chips{gap:7px}
   .stat{padding:7px 12px;font-size:12px;flex:1 1 auto}
   .stat b{font-size:15px}
@@ -1034,6 +1043,15 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
     <div class="ma"><button class="btn" id="modal-no">Отмена</button><button class="btn danger" id="modal-yes">Да</button></div>
   </div>
 </div>
+<div class="modal-back" id="mod-info" style="display:none">
+  <div class="modal mod-info-modal">
+    <div class="mod-info-cat" id="mod-info-cat"></div>
+    <h3 id="mod-info-title"></h3>
+    <p id="mod-info-body"></p>
+    <div class="mod-info-feats" id="mod-info-feats"></div>
+    <div class="ma"><button class="btn primary" id="mod-info-close">Закрыть</button></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -1063,6 +1081,8 @@ function confirmBox(title,text){
 const fmtRunId=id=>{const m=/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(id||"");return m?`${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}:${m[6]}`:id;};
 const mb=n=>(n/1048576).toFixed(1)+" МБ";
 const fileHref=f=>"/files/"+String(f).split("/").map(encodeURIComponent).join("/");
+// скрываем абсолютные пути из отображаемой CLI-команды запуска
+function cliSafe(s){return String(s||"").replace(/(--(?:config|out|sites-file|presets-file|topics-file|goal-file))\s+\S+/g,"$1 …");}
 const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
 /* ---------- навигация ---------- */
@@ -1167,7 +1187,7 @@ async function loadSearch(){
   const sel=$("#m-preset"),cur=sel.value;
   sel.innerHTML='<option value="">— без пресета —</option>'+S.presets.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.description?" — "+esc(p.description):""}</option>`).join("");
   sel.value=cur;
-  $("#a-notes").textContent="Заметки для модели: "+((CFG&&CFG.cfg.auto.notes)||[]).join(", ")+" (меняются в конфиге).";
+  $("#a-notes").textContent="Заметки для модели: "+(((CFG&&CFG.cfg.auto.notes)||[]).map(p=>String(p).split("/").pop())).join(", ")+" (меняются в конфиге).";
   let pq=null;
   try{pq=localStorage.getItem("litagent_picos_query");if(pq)localStorage.removeItem("litagent_picos_query");}catch(e){}
   if(pq){
@@ -1396,7 +1416,7 @@ function bindPickPanel(root,runId,cands){
 async function loadLibrary(){
   const sort=$("#lib-sort")?$("#lib-sort").value:"year";
   libData=await api("/api/library?sort="+encodeURIComponent(sort));libShown=60;
-  $("#lib-root").textContent=libData.root;
+  $("#lib-root").textContent="Скачанные статьи, теги и доп. материалы";
   const st=libData.stats;
   $("#lib-stats").innerHTML=
     `<div class="stat"><b>${st.pdf}</b>PDF</div><div class="stat"><b>${st.xml}</b>XML</div>
@@ -1781,7 +1801,7 @@ async function openRun(id,noNav){
       <div class="meta"><div class="mk">Источники</div><div class="mv">${(m.sources||[]).map(s=>`<span class="src-tag">${esc(s)}</span>`).join(" ")||"—"}</div></div>
       ${fl?`<div class="meta"><div class="mk">Режимы</div><div class="mv">${esc(fl)}</div></div>`:""}
       ${nf?`<div class="meta"><div class="mk">Числа</div><div class="mv num">${esc(nf)}</div></div>`:""}
-    </div>${m.cli?`<code class="cli">${esc(m.cli)}</code>`:""}
+    </div>${m.cli?`<code class="cli">${esc(cliSafe(m.cli))}</code>`:""}
     ${m.topics&&m.topics.length?`<div class="launch" style="margin-top:10px"><button class="btn small" id="run-repeat">Повторить этот поиск</button></div>`:""}</div>`;
   }
   if(m.goal)h+=`<div class="panel"><h2>Цель</h2><p style="margin:0">${esc(m.goal)}</p></div>`;
@@ -1882,6 +1902,7 @@ function renderModules(){
     <div class="mod-feats">${m.features.slice(0,4).map(f=>`<span class="st info">${esc(f)}</span>`).join("")}${m.features.length>4?`<span class="st mute" title="${esc(m.features.slice(4).join(" · "))}">+${m.features.length-4}</span>`:""}</div>
     <div class="actions" style="margin-top:auto;padding-top:12px">
       <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
+      <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="Полное описание">ℹ Описание</button>
       <span class="st mute" title="версия модуля">v${esc(m.version)}</span>
       <span class="st ok" style="margin-left:auto">бесплатно</span></div></div>`).join("");
 }
@@ -1899,14 +1920,26 @@ $("#mod-cats").addEventListener("click",e=>{
 });
 $("#mod-q").addEventListener("input",renderModules);
 $("#mod-list").addEventListener("click",e=>{
+  const i=e.target.closest("[data-mod-info]");
+  if(i){ showModInfo(i.dataset.modInfo); return; }
   const b=e.target.closest("[data-open-mod]");if(b)showPage("modules",b.dataset.openMod);
 });
+function showModInfo(id){
+  const m=modData&&modData.modules.find(x=>x.id===id); if(!m)return;
+  $("#mod-info-title").textContent=m.title;
+  $("#mod-info-cat").textContent=m.category_title;
+  $("#mod-info-body").textContent=m.description||"";
+  $("#mod-info-feats").innerHTML=(m.features||[]).map(f=>`<span class="st info">${esc(f)}</span>`).join("")||'<span class="hint">—</span>';
+  $("#mod-info").style.display="flex";
+}
+$("#mod-info-close").onclick=()=>{$("#mod-info").style.display="none";};
+$("#mod-info").addEventListener("click",e=>{if(e.target.id==="mod-info")$("#mod-info").style.display="none";});
 $("#mod-back").onclick=()=>showPage("modules");
 
 /* ---------- пресеты ---------- */
 async function loadPresets(){
   const d=await api("/api/presets");
-  $("#presets-file").textContent="Файл: "+d.file;
+  $("#presets-file").textContent="Сохранённые поисковые запросы";
   if(!d.presets.length){
     $("#presets-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пресетов нет. Сохраните запрос из формы поиска (поле «Сохранить как пресет») или из консоли:<br><br><code>python -m litagent manual -q "тема" --save-preset имя --dry-run</code></div>';
     return;
@@ -1934,7 +1967,7 @@ async function loadPresets(){
 /* ---------- сайты ---------- */
 async function loadSites(){
   const d=await api("/api/sites");
-  $("#sites-error").innerHTML=d.error?`<div class="warn-banner">${esc(d.error)}</div>`:"";
+  $("#sites-error").innerHTML=d.error?`<div class="warn-banner">Файл своих сайтов повреждён и не загружен — исправьте его или обратитесь к администратору.</div>`:"";
   $("#sites-builtin").innerHTML=d.builtin.map(n=>`<span class="tchip on" style="cursor:default">${esc(n)}</span>`).join("");
   $("#sites-forbidden").innerHTML=Object.entries(d.forbidden).map(([n,w])=>
     `<div class="togglerow"><div><div class="tl">${esc(n)}</div><div class="td">${esc(w)}</div></div></div>`).join("")||'<p class="hint">Список пуст.</p>';
@@ -2105,7 +2138,7 @@ async function loadConfig(){
     const f=$(`#cfg-form [data-field="${o.field}"] .fname`);
     if(f)f.insertAdjacentHTML("beforeend",`<span class="env-badge" title="Сейчас действует значение из переменной окружения">перекрывается $${esc(o.env)}</span>`);
   }
-  $("#cfg-path").textContent=d.path+(d.exists?"":"  (файла пока нет — будет создан)");
+  $("#cfg-path").textContent="";
 }
 $("#cfg-form").addEventListener("submit",async e=>{
   e.preventDefault();

@@ -4298,4 +4298,10 @@ E-mail (логин) ↔ E-mail (login)
 Сервер занят ↔ Server busy
 попробуйте чуть позже ↔ try again shortly
 Меню ↔ Menu
+Описание ↔ Description
+Полное описание ↔ Full description
+Закрыть ↔ Close
+Скачанные статьи, теги и доп. материалы ↔ Downloaded articles, tags and supplementary materials
+Сохранённые поисковые запросы ↔ Saved search queries
+Файл своих сайтов повреждён и не загружен — исправьте его или обратитесь к администратору. ↔ The custom sites file is corrupted and was not loaded — fix it or contact the administrator.
 `;
