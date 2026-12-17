@@ -2557,7 +2557,8 @@ function gTick(){
       if(d2<40000){const f=1200*a/d2;const d=Math.sqrt(d2);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;}}
     n.vx+=(0-n.x)*0.012*a; n.vy+=(0-n.y)*0.012*a;}
   G.edges.forEach(e=>{const n=N[e.a],m=N[e.b];let dx=m.x-n.x,dy=m.y-n.y;const d=Math.sqrt(dx*dx+dy*dy)||1;
-    const f=(d-95)*0.03*a*Math.min(e.w,3);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;});
+    const targetLen=95;
+    const f=(targetLen-d)*0.03*a*Math.min(e.w,3);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;});
   N.forEach(n=>{if(G.drag&&G.drag.node===n)return;n.vx*=0.85;n.vy*=0.85;n.x+=n.vx;n.y+=n.vy;});
   G.alpha*=0.994; return true;
 }
