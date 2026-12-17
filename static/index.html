@@ -1550,6 +1550,11 @@ async function loadLibrary(){
   $("#lib-list").style.display=graph?"none":"";
   $("#lib-graph").style.display=graph?"":"none";
   $("#lib-selbar").style.display="none";
+  // сортировка, цитирования и выбор — только для списка; в графе не нужны
+  $("#lib-sort").style.display=graph?"none":"";
+  $("#lib-citations").style.display=graph?"none":"";
+  $("#lib-sel-all").closest("label").style.display=graph?"none":"flex";
+  $("#lib-count").style.display=graph?"none":"";
   if(graph){
     try{const r=await api("/api/library/graph");G.saved=r.links||[];}catch(e){G.saved=[];}
     $("#g-suggest").style.display=(S&&S.llm&&S.llm.provider!=="none")?"":"none";
@@ -2508,19 +2513,37 @@ const G={nodes:[],edges:[],saved:[],pending:[],clusterOverride:null,tx:0,ty:0,k:
          drag:null,pan:null,pointers:new Map(),pinch:0,connectMode:false,connectFrom:null,sel:null,hover:null};
 const G_PALETTE=["#e2b04a","#7fd4c1","#8fb8e8","#e08585","#b48fe0","#8fd18f","#e0a4c8","#a8b8e8","#d5a03f","#7fc9c9"];
 function gKeywords(r){return [...new Set([...(r.keywords||[]),...(r.tags||[])].map(s=>String(s).toLowerCase().trim()).filter(s=>s.length>2))];}
+const G_STOP=new Set(["the","a","an","of","and","or","for","in","on","to","with","by","from","at","as","is","are","was","were","be","been","this","that","these","those","it","its","into","via","using","use","based","study","studies","analysis","review","systematic","new","novel","approach","method","methods","results","effect","effects","between","among","during","after","before","under","over","can","may","our","we","their","which","what","how","when","where","than","then","so","such","both","each","all","any","some","no","not","only","also","more","most","other","one","two","paper","article","research","data","model","models"]);
+function gTokens(n){
+  const t={},add=(s,w)=>{s=String(s).toLowerCase().trim();if(s.length>2)t[s]=Math.max(t[s]||0,w);};
+  (n.r.tags||[]).forEach(s=>add(s,1.3));
+  gKeywords(n.r).forEach(s=>add(s,1.0));
+  String(n.r.title||"").toLowerCase().split(/[^0-9a-zа-яё]+/).forEach(s=>{if(!G_STOP.has(s))add(s,0.6);});
+  (n.r.authors||[]).forEach(s=>add(s,0.8));
+  return t;
+}
 function buildGraph(){
-  const recs=libFiltered().slice(0,220);
+  const recs=libFiltered().slice().sort((a,b)=>(b.year||0)-(a.year||0)||String(a.pk).localeCompare(String(b.pk))).slice(0,220);
   const oldPos={}; G.nodes.forEach(n=>oldPos[n.pk]={x:n.x,y:n.y});
   G.nodes=recs.map((r,i)=>{const o=oldPos[r.pk];return {pk:r.pk,r,i,
     x:o?o.x:(Math.random()-0.5)*600, y:o?o.y:(Math.random()-0.5)*400, vx:0,vy:0,deg:0,cl:0};});
   const byPk={}; G.nodes.forEach(n=>byPk[n.pk]=n);
-  const kwMap={};
-  G.nodes.forEach(n=>{n.kws=gKeywords(n.r); n.kws.forEach(k=>{(kwMap[k]=kwMap[k]||[]).push(n.i);});});
-  const ew={};
-  Object.values(kwMap).forEach(idx=>{ if(idx.length>14)return;
-    for(let a=0;a<idx.length;a++)for(let b=a+1;b<idx.length;b++){const key=idx[a]+"-"+idx[b]; ew[key]=(ew[key]||0)+1;} });
-  G.edges=Object.entries(ew).map(([key,w])=>{const [a,b]=key.split("-").map(Number);return {a,b,w,kind:"auto"};});
-  const addSaved=(l,kind)=>{const a=byPk[l.a],b=byPk[l.b]; if(a&&b&&!G.edges.some(e=>(e.a===a.i&&e.b===b.i)||(e.a===b.i&&e.b===a.i))) G.edges.push({a:a.i,b:b.i,w:3,kind});};
+  // сходство по нескольким критериям: теги/ключевые слова, слова названия, соавторы; редкие термины весят больше
+  const N=G.nodes.length,tokMap={};
+  G.nodes.forEach(n=>{n.tok=gTokens(n);Object.keys(n.tok).forEach(k=>{(tokMap[k]=tokMap[k]||[]).push(n.i);});});
+  const pair={},norm=G.nodes.map(()=>0);
+  Object.entries(tokMap).forEach(([k,idx])=>{ if(idx.length<2||idx.length>14)return;
+    const idf=Math.log(1+N/idx.length);
+    idx.forEach(i=>{norm[i]+=idf*G.nodes[i].tok[k];});
+    for(let a=0;a<idx.length;a++)for(let b=a+1;b<idx.length;b++){const key=idx[a]+"-"+idx[b];
+      pair[key]=(pair[key]||0)+idf*Math.min(G.nodes[idx[a]].tok[k],G.nodes[idx[b]].tok[k]);} });
+  G.edges=Object.entries(pair).map(([key,sh])=>{const [a,b]=key.split("-").map(Number);
+    const s=2*sh/((norm[a]+norm[b])||1);
+    return {a,b,s,w:1+3*Math.min(s,1),kind:"auto"};}).filter(e=>e.s>=0.10);
+  const addSaved=(l,kind)=>{const a=byPk[l.a],b=byPk[l.b]; if(!a||!b)return;
+    const ex=G.edges.find(e=>(e.a===a.i&&e.b===b.i)||(e.a===b.i&&e.b===a.i));
+    if(ex){ex.w=Math.max(ex.w,4);ex.s=1;ex.kind=kind;}
+    else G.edges.push({a:a.i,b:b.i,w:4,s:1,kind});};
   G.saved.forEach(l=>addSaved(l,l.kind||"manual"));
   G.pending.forEach(l=>addSaved(l,"pending"));
   // кластеры: компоненты связности по сильным рёбрам (w>=2) + ручным/LLM
@@ -2542,13 +2565,23 @@ function buildGraph(){
 }
 function gTick(){
   const N=G.nodes,a=G.alpha; if(a<=0.02&&!G.drag)return false;
+  // центроиды кластеров: статьи одной группы стягиваются к своему центру
+  const cx={},cy={},cn={};
+  N.forEach(n=>{if(n.cl<0)return;cx[n.cl]=(cx[n.cl]||0)+n.x;cy[n.cl]=(cy[n.cl]||0)+n.y;cn[n.cl]=(cn[n.cl]||0)+1;});
+  Object.keys(cn).forEach(c=>{cx[c]/=cn[c];cy[c]/=cn[c];});
   for(let i=0;i<N.length;i++){const n=N[i];
-    for(let j=i+1;j<N.length;j++){const m=N[j];let dx=n.x-m.x,dy=n.y-m.y;let d2=dx*dx+dy*dy||1;
-      if(d2<40000){const f=1200*a/d2;const d=Math.sqrt(d2);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;}}
-    n.vx+=(0-n.x)*0.012*a; n.vy+=(0-n.y)*0.012*a;}
+    for(let j=i+1;j<N.length;j++){const m=N[j];let dx=n.x-m.x,dy=n.y-m.y;let d2=dx*dx+dy*dy;
+      if(d2>90000)continue; d2=Math.max(d2,64);
+      const same=n.cl>=0&&n.cl===m.cl;
+      const K=same?650:(n.cl<0||m.cl<0?1300:2400);   // разные группы отталкиваются сильнее, своя группа пакуется плотнее
+      const f=Math.min(K*a/d2,4);const d=Math.sqrt(d2);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;}
+    if(n.cl>=0&&cn[n.cl]>1){n.vx+=(cx[n.cl]-n.x)*0.02*a;n.vy+=(cy[n.cl]-n.y)*0.02*a;}
+    n.vx+=(0-n.x)*0.006*a; n.vy+=(0-n.y)*0.006*a;}
   G.edges.forEach(e=>{const n=N[e.a],m=N[e.b];let dx=m.x-n.x,dy=m.y-n.y;const d=Math.sqrt(dx*dx+dy*dy)||1;
-    const targetLen=95;
-    const f=(targetLen-d)*0.03*a*Math.min(e.w,3);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;});
+    const w=Math.min(e.w,4);
+    const rest=170-28*w;                     // чем сильнее сходство/связь, тем короче длина покоя
+    const f=(d-rest)*(0.018+0.012*w)*a;      // пружина: растянутая тянет вместе, сжатая расталкивает
+    dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;});
   N.forEach(n=>{if(G.drag&&G.drag.node===n)return;n.vx*=0.85;n.vy*=0.85;n.x+=n.vx;n.y+=n.vy;});
   G.alpha*=0.994; return true;
 }
@@ -2583,13 +2616,18 @@ function gDraw(){
   order.forEach(n=>{
     if(G.k<=0.9&&n.pk!==G.sel&&n.pk!==G.hover)return;
     const text=(n.r.title||"").slice(0,32); if(!text)return;
-    const w=ctx.measureText(text).width, h=12/G.k;
-    const x=n.x+rad(n)+14/G.k, y=n.y-h/2;
-    const hit=placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y)
+    const w=ctx.measureText(text).width, h=12/G.k, r=rad(n), gap=8/G.k;
+    const hits=(x,y)=>placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y)
       || (n.pk!==G.sel&&n.pk!==G.hover&&G.nodes.some(m=>{if(m===n)return false;const mr=rad(m)+3;const cx=Math.max(x,Math.min(m.x,x+w));const cy=Math.max(y,Math.min(m.y,y+h));return (m.x-cx)**2+(m.y-cy)**2<mr*mr;}));
-    if(hit)return;
+    // ищем свободное место вокруг узла: справа, слева, сверху, снизу, затем по диагоналям
+    const cands=[[n.x+r+gap,n.y-h/2],[n.x-r-gap-w,n.y-h/2],[n.x-w/2,n.y-r-gap-h],[n.x-w/2,n.y+r+gap],
+      [n.x+r*0.7+gap,n.y-r*0.7-gap-h],[n.x-r*0.7-gap-w,n.y-r*0.7-gap-h],
+      [n.x+r*0.7+gap,n.y+r*0.7+gap],[n.x-r*0.7-gap-w,n.y+r*0.7+gap]];
+    const spot=cands.find(([x,y])=>!hits(x,y));
+    if(!spot)return;
+    const [x,y]=spot;
     placed.push({x,y,w,h});
-    ctx.fillText(text,x,n.y+4/G.k);});
+    ctx.fillText(text,x,y+h-3/G.k);});
 }
 function gScreenToWorld(sx,sy){const cv=$("#g-canvas");const W=cv.clientWidth,H=cv.clientHeight;
   return {x:(sx-G.tx-W/2)/G.k, y:(sy-G.ty-H/2)/G.k};}
