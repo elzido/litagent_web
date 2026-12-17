@@ -1,18 +1,50 @@
 services:
   litagent:
     build: .
-    ports:
-      - "8765:8765"
-    volumes:
-      - litagent-data:/data
+    env_file:
+      - .env            # ключи/почта/DOMAIN — локальный файл, в .gitignore (не коммитить)
     environment:
       LITAGENT_HOST: 0.0.0.0
       LITAGENT_PORT: "8765"
-      # ключи и почта — через .env или окружение (не коммитить):
+      # ключи и почта — через .env (не коммитить):
       # LITAGENT_EMAIL: you@example.org
       # OPENALEX_API_KEY: ...
       # NCBI_API_KEY: ...
     restart: unless-stopped
+    volumes:
+      - litagent-data:/data
+
+  nginx:
+    image: nginx:1.27
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:-litagent.cloud-ip.cc}"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx-entrypoint.sh:/entrypoint.sh:ro
+      - letsencrypt-webroot:/var/www/certbot
+      - letsencrypt-ssl:/etc/letsencrypt
+    entrypoint: ["sh", "/entrypoint.sh"]
+    depends_on:
+      - litagent
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["certbot"]
+    volumes:
+      - letsencrypt-webroot:/var/www/certbot
+      - letsencrypt-ssl:/etc/letsencrypt
+    entrypoint: "certbot"
+    # команда по умолчанию — certonly через webroot (без email); переопределяется в Makefile
+    command: >
+      certonly --webroot -w /var/www/certbot
+      -d litagent.cloud-ip.cc
+      --non-interactive --agree-tos --register-unsafely-without-email
 
 volumes:
   litagent-data:
+  letsencrypt-webroot:
+  letsencrypt-ssl:
