@@ -206,13 +206,21 @@ make update                           # git pull + пересборка + пер
 ### Получение сертификата (certbot, webroot, без почты)
 
 Email не нужен: Let's Encrypt позволяет зарегистрировать ACME-аккаунт без почты
-(`--register-unsafely-without-email`). Уведомления об истечении можно смотреть
-самим (cron ниже) — на практике письма о скором истечении Let's Encrypt всё равно
-шлёт только если почта привязана к аккаунту, а продление делает cron.
+(`--register-unsafely-without-email`).
+
+Как устроено: nginx стартует из коробки с самоподписанной заглушкой на 443
+(`/etc/ssl/litagent-dummy/`, генерит entrypoint при старте — чтобы nginx поднялся
+и отдавал ACME-challenge по 80). Заглушка НЕ пишется в `/etc/letsencrypt/live/`,
+иначе certbot решает «сертификат уже есть» и не получает настоящий. После успеха
+Makefile сам заменяет пути в nginx.conf на `/etc/letsencrypt/live/<домен>/` и делает
+reload — браузер перестаёт ругаться.
 
 1. Поднимите стек: `make up DOMAIN=litagent.example.org` (nginx отдаёт `/.well-known/acme-challenge/`).
 2. Получите сертификат: `make certbot DOMAIN=litagent.example.org`.
-3. nginx перезагружается автоматически после успеха — HTTPS работает.
+   Команда сначала вычищает мусор/мнимые сертификаты из letsencrypt-volume для домена
+   (в т.ч. самоподписанные, оставленные старой версией entrypoint), затем получает
+   настоящий и переключает nginx.conf на LE-пути + reload.
+3. `curl -sk https://litagent.example.org/health` → 200, Firefox зелёный.
 
 Автопродление (cron на хосте, раз в сутки, от root). Строка ниже — это запись в crontab,
 а не команда, которая выполняется сама: её надо один раз добавить (`crontab -e` от root),
