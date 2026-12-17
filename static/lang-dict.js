@@ -4328,6 +4328,33 @@ LLM не настроен — включите провайдера (openai/giga
 Соты ↔ Honeycomb
 перетаскивайте · колесо/щипок — зум · тап — открыть ↔ drag · wheel/pinch — zoom · tap — open
 кольцо = доп. материалы ↔ ring = supplementary materials
+тем: ↔ topics:
+Тематические группы ↔ Topic groups
+Группа = название + слова/фразы (по одной на строку): статья попадает в группу, если найдено любое из них; строка «-слово» запрещает попадание. Ищется в названии, аннотации, ключевых словах и тегах. Статьи группы красятся в её цвет и стягиваются вместе; первая подошедшая группа — главная. Вручную добавить/исключить статью можно в её панели (кнопки «＋ в тему» / «✕ из темы»). Группы хранятся у вас на сервере. ↔ A group = name + words/phrases (one per line): a paper joins the group if any of them is found; a "-word" line forbids joining. Matching searches the title, abstract, keywords and tags. Group papers are painted in its color and pulled together; the first matching group wins. You can add/exclude a paper manually in its panel ("＋ to topic" / "✕ from topic" buttons). Groups are stored on the server for your account.
+Групп пока нет — создайте первую или предложите через LLM. ↔ No groups yet — create one or ask the LLM to suggest.
+Название группы ↔ Group name
+Цвет группы ↔ Group color
+Слова и фразы — по одной на строку («-слово» — исключить) ↔ Words and phrases — one per line ("-word" to exclude)
+например: графовые нейросети ↔ e.g. graph neural networks
+Сохранить группу ↔ Save group
+＋ Новая группа ↔ ＋ New group
+✨ Предложить темы (LLM) ↔ ✨ Suggest topics (LLM)
+проверьте и добавьте нужные: ↔ review and add the ones you need:
+Добавить все ↔ Add all
+Темы сохранены. ↔ Topics saved.
+Удалить группу? ↔ Delete group?
+Группа «{}» будет удалена. Статьи и связи не затрагиваются. ↔ Group "{}" will be deleted. Papers and links are unaffected.
+Введите название группы. ↔ Enter a group name.
+LLM не предложил тем. ↔ The LLM suggested no topics.
+＋ в тему ↔ ＋ to topic
+✕ из темы ↔ ✕ from topic
+Тематическая группа ↔ Topic group
+Добавить статью в выбранную тему вручную ↔ Add the paper to the selected topic manually
+Исключить статью из выбранной темы ↔ Exclude the paper from the selected topic
+только ручные статьи ↔ manual papers only
+статей: ↔ papers:
+Настройки ↔ Settings
+Настройки, пресеты и свои сайты — всё для вашего аккаунта. ↔ Settings, presets and custom sites — everything for your account.
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тематические группы — litagent</title>
+<style>
+:root{
+  --bg:#12151b; --panel:#191e26; --panel2:#202733; --line:#2b3341; --line2:#384254;
+  --text:#dce3ec; --muted:#8b96a8; --accent:#e0a437; --accent2:#f0bc5e; --ok:#59c26e; --bad:#e25b5b; --info:#5b9bd5;
+  --mono:"Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+  font:14px/1.5 "Segoe UI",system-ui,-apple-system,"Ubuntu Sans",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{margin:0;font-size:16px;font-weight:650}
+header .sub{color:var(--muted);font-size:12.5px}
+header .spacer{flex:1}
+a.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:5px 11px}
+a.back:hover{color:var(--text);border-color:var(--line2)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);padding:7px 14px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1a1508;font-weight:650}
+button.primary:hover{background:var(--accent2)}
+button.sm{padding:4px 10px;font-size:12.5px}
+button.danger{border-color:rgba(226,91,91,.5);color:#eba3a3}
+button:disabled{opacity:.5;cursor:default}
+main{flex:1;display:flex;min-height:0}
+.left{width:360px;min-width:300px;overflow-y:auto;padding:16px 18px;border-right:1px solid var(--line);background:var(--panel)}
+.right{flex:1;overflow-y:auto;padding:16px 20px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input[type=text],input[type=search]{width:100%;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:8px;color:var(--text);font-size:13.5px;padding:8px 10px}
+input[type=color]{width:64px;height:36px;padding:2px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;cursor:pointer}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{width:100%;height:110px;resize:vertical;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12.5px;padding:10px}
+.hint{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.gitem{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+  margin-bottom:7px;cursor:pointer;background:var(--panel2)}
+.gitem:hover{border-color:var(--line2)}
+.gitem.on{border-color:var(--accent)}
+.gitem .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.gitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px}
+.gitem .ct{color:var(--muted);font-size:12px;font-family:var(--mono)}
+.gitem .del{border:none;background:none;color:var(--muted);padding:2px 6px;font-size:14px}
+.gitem .del:hover{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line)}
+.row .tt{flex:1;min-width:0}
+.row .t1{font-weight:600;font-size:13px;line-height:1.4}
+.row .t2{color:var(--muted);font-size:12px;margin-top:2px}
+.badge{font-size:11px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.badge.rule{background:rgba(91,155,213,.15);color:var(--info)}
+.badge.man{background:rgba(224,164,55,.15);color:var(--accent2)}
+.empty{color:var(--muted);padding:26px;text-align:center}
+.note{border-left:3px solid var(--info);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0;font-size:13px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--ok);
+  color:var(--text);padding:9px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:90vw}
+#toast.show{opacity:1}
+#toast.bad{border-color:var(--bad)}
+#gate{display:none;max-width:460px;margin:60px auto;text-align:center}
+@media(max-width:900px){main{flex-direction:column}.left{width:auto;border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/#modules" target="_top">← Каталог</a>
+  <h1>Тематические группы</h1>
+  <span class="sub">правила + ручное включение/исключение · для графа статей</span>
+  <span class="spacer"></span>
+  <span class="hint" id="lib-count"></span>
+</header>
+<div id="gate" class="card">
+  <h3>Нужен вход</h3>
+  <p class="hint" id="gate-msg" style="font-size:13px"></p>
+  <button class="primary" onclick="top.location.href='/#library'">Войти / открыть библиотеку</button>
+</div>
+<main id="work">
+  <div class="left">
+    <div class="toolbar">
+      <button id="add" class="primary sm">＋ Новая группа</button>
+      <button id="suggest" class="sm" title="Нейросеть предложит темы по названиям и аннотациям">✨ Предложить (LLM)</button>
+    </div>
+    <div id="glist"></div>
+    <div class="toolbar" style="margin-top:14px">
+      <button id="save" class="primary">💾 Сохранить</button>
+      <button id="export" class="sm">Экспорт JSON</button>
+      <button id="import" class="sm">Импорт JSON</button>
+      <input type="file" id="file" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="toolbar">
+      <button id="graph">🕸 Открыть граф</button>
+    </div>
+    <p class="hint" id="status"></p>
+    <div class="note">Группа = название + слова/фразы. Статья попадает в группу, если найдено <b>любое</b> из слов
+      (название, аннотация, ключевые слова, теги); строка <b>«-слово»</b> запрещает попадание.
+      Первой подошедшей группе статья обязана цветом и местом в графе. Ручные правки сильнее правил.</div>
+  </div>
+  <div class="right" id="editor"></div>
+</main>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE=["#e2b04a","#7fd4c1","#8fb8e8","#e08585","#b48fe0","#8fd18f","#e0a4c8","#a8b8e8","#d5a03f","#7fc9c9"];
+let REC=[],TOPICS=[],sel=-1,dirty=false;
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'show bad':'show';setTimeout(()=>t.className='',2600);}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+async function api(path,opt){
+  const r=await fetch(path,opt);
+  if(!r.ok){let m='Ошибка '+r.status;try{const j=await r.json();m=j.error||m;}catch(e){}throw new Error(m);}
+  return r.json();
+}
+function topicMatch(r,t){
+  if((t.exclude||[]).includes(r.pk))return false;
+  if((t.include||[]).includes(r.pk))return true;
+  const terms=(t.terms||[]).map(s=>String(s).toLowerCase().trim()).filter(Boolean);
+  const neg=terms.filter(s=>s.startsWith('-')).map(s=>s.slice(1).trim()).filter(Boolean);
+  const pos=terms.filter(s=>!s.startsWith('-'));
+  if(!pos.length)return false;
+  const hay=[r.title,r.abstract,(r.keywords||[]).join(' '),(r.tags||[]).join(' ')].join(' ').toLowerCase();
+  if(neg.some(s=>hay.includes(s)))return false;
+  return pos.some(s=>hay.includes(s));
+}
+const members=t=>REC.filter(r=>topicMatch(r,t));
+const newId=()=>'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+function markDirty(){dirty=true;$('#status').textContent='Есть несохранённые изменения — нажмите «Сохранить».';}
+function normTopic(t,i){
+  return {id:String(t.id||newId()),name:String(t.name||'').trim().slice(0,60),
+    color:/^#[0-9a-fA-F]{6}$/.test(t.color||'')?t.color:PALETTE[i%PALETTE.length],
+    terms:(Array.isArray(t.terms)?t.terms:[]).map(s=>String(s).trim()).filter(Boolean).slice(0,40),
+    include:(Array.isArray(t.include)?t.include:[]).filter(x=>typeof x==='string'),
+    exclude:(Array.isArray(t.exclude)?t.exclude:[]).filter(x=>typeof x==='string')};
+}
+async function loadData(){
+  try{
+    const [lib,g]=await Promise.all([api('/api/library?sort=year'),api('/api/library/graph')]);
+    REC=lib.records||[];TOPICS=(g.topics||[]).map(normTopic);
+    $('#lib-count').textContent='статей в библиотеке: '+REC.length;
+    return true;
+  }catch(e){
+    $('#gate').style.display='';$('#gate-msg').textContent='Библиотека недоступна: '+e.message+'. Войдите в аккаунт на сайте.';
+    $('#work').style.display='none';
+    return false;
+  }
+}
+function renderList(){
+  $('#glist').innerHTML=TOPICS.map((t,i)=>`<div class="gitem${i===sel?' on':''}" data-g="${i}">
+    <span class="dot" style="background:${t.color||PALETTE[i%PALETTE.length]}"></span>
+    <span class="nm">${esc(t.name||'без названия')}</span><span class="ct">${members(t).length}</span>
+    <button class="del" data-del="${i}" title="Удалить группу">✕</button></div>`).join('')
+    ||'<div class="empty">Групп нет — создайте первую.</div>';
+  $$('#glist .gitem').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('[data-del]'))return;
+    sel=+el.dataset.g;renderList();renderEditor();});
+  $$('#glist [data-del]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();const i=+b.dataset.del;
+    if(!confirm('Удалить группу «'+TOPICS[i].name+'»? Статьи и связи не затрагиваются.'))return;
+    TOPICS.splice(i,1);if(sel>=TOPICS.length)sel=TOPICS.length-1;
+    markDirty();renderList();renderEditor();});
+}
+function renderEditor(){
+  const ed=$('#editor');
+  if(sel<0||!TOPICS[sel]){ed.innerHTML='<div class="empty">Выберите группу слева или создайте новую.</div>';return;}
+  const t=TOPICS[sel];
+  ed.innerHTML=`<div class="card">
+    <h3>Группа</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><label class="f">Название</label><input type="text" id="e-name" maxlength="60" value="${esc(t.name)}"></div>
+      <div><label class="f">Цвет</label><input type="color" id="e-color" value="${t.color||'#e2b04a'}"></div>
+    </div>
+    <label class="f">Слова и фразы — по одной на строку («-слово» — исключить)</label>
+    <textarea id="e-terms" placeholder="graph neural&#10;gnn&#10;-review">${esc(t.terms.join('\n'))}</textarea>
+    <p class="hint">Поиск по названию, аннотации, ключевым словам и тегам. Пустые правила = только ручные статьи.</p>
+  </div>
+  <div class="card"><h3>Статьи группы <span class="hint" id="m-count"></span></h3><div id="m-list"></div></div>
+  <div class="card"><h3>Добавить статью вручную</h3>
+    <input type="search" id="e-q" placeholder="Поиск по библиотеке: название, автор, DOI…">
+    <div id="e-found" style="margin-top:10px"></div>
+  </div>`;
+  $('#e-name').oninput=e=>{t.name=e.target.value;markDirty();renderList();};
+  $('#e-color').oninput=e=>{t.color=e.target.value;markDirty();renderList();};
+  $('#e-terms').oninput=e=>{t.terms=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);markDirty();renderList();renderMembers();};
+  $('#e-q').oninput=renderFound;
+  renderMembers();renderFound();
+}
+function renderMembers(){
+  const t=TOPICS[sel];if(!t)return;
+  const ms=members(t);
+  $('#m-count').textContent='· '+ms.length;
+  $('#m-list').innerHTML=ms.slice(0,300).map(r=>{
+    const man=(t.include||[]).includes(r.pk);
+    return `<div class="row"><div class="tt"><div class="t1">${esc(r.title||r.pk)}</div>
+      <div class="t2">${esc((r.authors||[]).slice(0,3).join(', '))}${r.year?' · '+r.year:''}</div></div>
+      <span class="badge ${man?'man':'rule'}">${man?'вручную':'по правилу'}</span>
+      <button class="sm danger" data-ex="${esc(r.pk)}" title="Исключить из группы">✕</button></div>`;}).join('')
+    ||'<div class="empty">Пока пусто — задайте слова или добавьте статьи вручную.</div>';
+  if(ms.length>300)$('#m-list').insertAdjacentHTML('beforeend','<p class="hint">показаны первые 300 из '+ms.length+'</p>');
+  $$('#m-list [data-ex]').forEach(b=>b.onclick=()=>{
+    const pk=b.dataset.ex;
+    t.exclude=[...new Set([...(t.exclude||[]),pk])];
+    t.include=(t.include||[]).filter(x=>x!==pk);
+    markDirty();renderList();renderMembers();renderFound();});
+}
+function renderFound(){
+  const t=TOPICS[sel];if(!t)return;
+  const q=($('#e-q').value||'').trim().toLowerCase();
+  const box=$('#e-found');
+  if(!q){box.innerHTML='<p class="hint">Введите запрос, чтобы найти статью вне группы и добавить её.</p>';return;}
+  const found=REC.filter(r=>!topicMatch(r,t)&&
+    [r.title,(r.authors||[]).join(' '),r.doi,String(r.year||'')].join(' ').toLowerCase().includes(q)).slice(0,20);
+  box.innerHTML=found.map(r=>`<div class="row"><div class="tt"><div class="t1">${esc(r.title||r.pk)}</div>
+    <div class="t2">${esc((r.authors||[]).slice(0,3).join(', '))}${r.year?' · '+r.year:''}</div></div>
+    <button class="sm" data-in="${esc(r.pk)}">＋ добавить</button></div>`).join('')
+    ||'<p class="hint">Ничего не нашлось вне этой группы.</p>';
+  $$('#e-found [data-in]').forEach(b=>b.onclick=()=>{
+    const pk=b.dataset.in;
+    t.include=[...new Set([...(t.include||[]),pk])];
+    t.exclude=(t.exclude||[]).filter(x=>x!==pk);
+    markDirty();renderList();renderMembers();renderFound();});
+}
+async function save(){
+  const bad=TOPICS.findIndex(t=>!t.name.trim());
+  if(bad>=0){toast('У группы №'+(bad+1)+' нет названия.',true);return;}
+  $('#save').disabled=true;
+  try{
+    const r=await api('/api/library/graph/topics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics:TOPICS})});
+    TOPICS=(r.topics||[]).map(normTopic);dirty=false;
+    $('#status').textContent='Сохранено на сервере.';
+    toast('Темы сохранены — откройте граф, чтобы увидеть группы.');
+    renderList();renderEditor();
+  }catch(e){toast(e.message,true);}
+  finally{$('#save').disabled=false;}
+}
+$('#add').onclick=()=>{TOPICS.push({id:newId(),name:'',color:PALETTE[TOPICS.length%PALETTE.length],terms:[],include:[],exclude:[]});
+  sel=TOPICS.length-1;markDirty();renderList();renderEditor();$('#e-name').focus();};
+$('#save').onclick=save;
+$('#suggest').onclick=async()=>{
+  $('#suggest').disabled=true;
+  try{
+    const r=await api('/api/library/graph/topics/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const ds=r.topics||[];
+    if(!ds.length){toast('LLM не предложил тем.',true);return;}
+    ds.forEach((d,i)=>TOPICS.push(normTopic({name:d.name,color:PALETTE[(TOPICS.length+i)%PALETTE.length],terms:d.terms,include:d.include},TOPICS.length+i)));
+    sel=TOPICS.length-1;markDirty();renderList();renderEditor();
+    toast('Добавлены черновики тем ('+ds.length+') — проверьте и сохраните.');
+  }catch(e){toast(e.message,true);}
+  finally{$('#suggest').disabled=false;}
+};
+$('#export').onclick=()=>download('litagent-topics.json',JSON.stringify({topics:TOPICS},null,1));
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    const arr=Array.isArray(d)?d:(Array.isArray(d.topics)?d.topics:null);
+    if(!arr)throw new Error('ожидается {topics:[...]} или массив групп');
+    TOPICS=arr.map(normTopic).filter(t=>t.name);sel=TOPICS.length?0:-1;
+    markDirty();renderList();renderEditor();
+    toast('Импортировано групп: '+TOPICS.length+' — не забудьте сохранить.');
+  }catch(err){toast('Импорт не удался: '+err.message,true);}
+};
+$('#graph').onclick=async()=>{
+  if(dirty){await save();if(dirty)return;}
+  try{localStorage.setItem('litagent_open_graph','1');}catch(e){}
+  top.location.href='/#library';
+};
+(async()=>{
+  if(!await loadData())return;
+  sel=TOPICS.length?0:-1;
+  renderList();renderEditor();
+  $('#status').textContent=TOPICS.length?'Группы загружены с сервера.':'Групп пока нет.';
+})();
+</script>
+</body>
+</html>

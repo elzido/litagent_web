@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Скрининг по темам — litagent</title>
+<style>
+:root{
+  --bg:#12151b; --panel:#191e26; --panel2:#202733; --line:#2b3341; --line2:#384254;
+  --text:#dce3ec; --muted:#8b96a8; --accent:#e0a437; --accent2:#f0bc5e; --ok:#59c26e; --bad:#e25b5b; --info:#5b9bd5;
+  --mono:"Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.5 "Segoe UI",system-ui,-apple-system,"Ubuntu Sans",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:16px;font-weight:650}
+header .sub{color:var(--muted);font-size:12.5px}
+header .spacer{flex:1}
+a.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:5px 11px}
+a.back:hover{color:var(--text);border-color:var(--line2)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);padding:7px 14px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1a1508;font-weight:650}
+button.sm{padding:4px 10px;font-size:12.5px}
+button.inc{border-color:rgba(89,194,110,.55);color:#8fd18f}
+button.exc{border-color:rgba(226,91,91,.55);color:#eba3a3}
+button.on-inc{background:rgba(89,194,110,.2);border-color:var(--ok)}
+button.on-exc{background:rgba(226,91,91,.2);border-color:var(--bad)}
+.wrap{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.hint{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border-radius:20px;padding:6px 14px;font-size:13px}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#1a1508;font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input[type=search]{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:8px;color:var(--text);font-size:13.5px;padding:8px 10px}
+input:focus{outline:none;border-color:var(--accent)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-size:12.5px;color:var(--muted)}
+.stat b{font-family:var(--mono);font-size:15px;color:var(--text);margin-right:5px}
+.stat.inc b{color:var(--ok)} .stat.exc b{color:var(--bad)}
+.progress{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:flex;margin-bottom:14px}
+.progress i{display:block;height:100%}
+.row{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:9px;background:var(--panel2)}
+.row .t1{font-weight:600;font-size:13.5px;line-height:1.4}
+.row .t2{color:var(--muted);font-size:12px;margin-top:2px}
+.row .abs{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.5}
+.row .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.badge{font-size:11px;border-radius:5px;padding:1px 7px}
+.badge.inc{background:rgba(89,194,110,.15);color:#8fd18f}
+.badge.exc{background:rgba(226,91,91,.15);color:#eba3a3}
+.reason{font-size:12px;color:var(--muted);font-style:italic}
+.empty{color:var(--muted);padding:26px;text-align:center}
+.note{border-left:3px solid var(--info);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0;font-size:13px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--ok);
+  color:var(--text);padding:9px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:90vw}
+#toast.show{opacity:1}
+#toast.bad{border-color:var(--bad)}
+#gate{display:none;max-width:460px;margin:60px auto;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/#modules" target="_top">← Каталог</a>
+  <h1>Скрининг по темам</h1>
+  <span class="sub">включить / исключить статьи внутри каждой темы</span>
+  <span class="spacer"></span>
+  <button class="sm" id="csv">CSV</button>
+  <button class="sm" id="md">Markdown</button>
+</header>
+<div id="gate" class="card">
+  <h3>Нужен вход</h3>
+  <p class="hint" id="gate-msg" style="font-size:13px"></p>
+  <button class="primary" onclick="top.location.href='/#library'">Войти / открыть библиотеку</button>
+</div>
+<div class="wrap" id="work">
+  <div class="tabs" id="tabs"></div>
+  <div id="panel"></div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS='litagent_topic_screening_v1';
+let REC=[],TOPICS=[],sel=0,filter='all',query='',shown=100,DEC={};
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'show bad':'show';setTimeout(()=>t.className='',2600);}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+async function api(path){
+  const r=await fetch(path);
+  if(!r.ok){let m='Ошибка '+r.status;try{const j=await r.json();m=j.error||m;}catch(e){}throw new Error(m);}
+  return r.json();
+}
+function topicMatch(r,t){
+  if((t.exclude||[]).includes(r.pk))return false;
+  if((t.include||[]).includes(r.pk))return true;
+  const terms=(t.terms||[]).map(s=>String(s).toLowerCase().trim()).filter(Boolean);
+  const neg=terms.filter(s=>s.startsWith('-')).map(s=>s.slice(1).trim()).filter(Boolean);
+  const pos=terms.filter(s=>!s.startsWith('-'));
+  if(!pos.length)return false;
+  const hay=[r.title,r.abstract,(r.keywords||[]).join(' '),(r.tags||[]).join(' ')].join(' ').toLowerCase();
+  if(neg.some(s=>hay.includes(s)))return false;
+  return pos.some(s=>hay.includes(s));
+}
+function loadDec(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&typeof d==='object')DEC=d;}catch(e){}}
+function saveDec(){try{localStorage.setItem(LS,JSON.stringify(DEC));}catch(e){}}
+const decOf=(tid,pk)=>(DEC[tid]||{})[pk]||null;
+function setDec(tid,pk,d,r){
+  DEC[tid]=DEC[tid]||{};
+  if(d===null)delete DEC[tid][pk];else DEC[tid][pk]={d,r:r||''};
+  saveDec();
+}
+function members(t){return REC.filter(r=>topicMatch(r,t));}
+function counts(t){
+  const ms=members(t);let inc=0,exc=0;
+  ms.forEach(r=>{const d=decOf(t.id,r.pk);if(d&&d.d==='inc')inc++;else if(d&&d.d==='exc')exc++;});
+  return {total:ms.length,inc,exc,open:ms.length-inc-exc};
+}
+function renderTabs(){
+  $('#tabs').innerHTML=TOPICS.map((t,i)=>{const c=counts(t);
+    return `<button class="${i===sel?'on':''}" data-t="${i}">${esc(t.name)} · ${c.inc+c.exc}/${c.total}</button>`;}).join('');
+  $$('#tabs [data-t]').forEach(b=>b.onclick=()=>{sel=+b.dataset.t;shown=100;renderTabs();renderPanel();});
+}
+function renderPanel(){
+  const p=$('#panel');
+  if(!TOPICS.length){p.innerHTML='<div class="card"><div class="empty">Тематических групп пока нет.<br>Создайте их в модуле «Тематические группы» или в графе библиотеки (кнопка «🎨 Темы»).</div>'
+    +'<div class="toolbar" style="justify-content:center"><button class="primary" onclick="top.location.href=\'/#modules/topic_groups\'">Открыть «Тематические группы»</button></div></div>';return;}
+  const t=TOPICS[sel],c=counts(t);
+  const pct=c.total?Math.round((c.inc+c.exc)/c.total*100):0;
+  let h=`<div class="card">
+    <div class="stats">
+      <span class="stat"><b>${c.total}</b>в теме</span>
+      <span class="stat inc"><b>${c.inc}</b>включено</span>
+      <span class="stat exc"><b>${c.exc}</b>исключено</span>
+      <span class="stat"><b>${c.open}</b>не решено</span>
+      <span class="stat"><b>${pct}%</b>прогресс</span>
+    </div>
+    <div class="progress"><i style="width:${c.total?c.inc/c.total*100:0}%;background:var(--ok)"></i><i style="width:${c.total?c.exc/c.total*100:0}%;background:var(--bad)"></i></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Поиск: название, автор, DOI…" value="${esc(query)}">
+      <button class="sm ${filter==='all'?'primary':''}" data-f="all">Все</button>
+      <button class="sm ${filter==='open'?'primary':''}" data-f="open">Не решённые</button>
+      <button class="sm ${filter==='inc'?'primary':''}" data-f="inc">Включённые</button>
+      <button class="sm ${filter==='exc'?'primary':''}" data-f="exc">Исключённые</button>
+      <button class="sm" id="reset" title="Сбросить все решения по этой теме">↺ Сброс темы</button>
+    </div>
+    <div id="rows"></div>
+    <div class="note">Решения хранятся в этом браузере. Для протокола обзора выгрузите CSV или Markdown — там темы, решения и причины.</div>
+  </div>`;
+  p.innerHTML=h;
+  $('#q').oninput=e=>{query=e.target.value.trim().toLowerCase();shown=100;renderRows();};
+  $$('#panel [data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;shown=100;renderPanel();});
+  $('#reset').onclick=()=>{
+    if(!confirm('Сбросить все решения по теме «'+t.name+'»?'))return;
+    DEC[t.id]={};saveDec();renderTabs();renderPanel();};
+  renderRows();
+}
+function renderRows(){
+  const t=TOPICS[sel];
+  let ms=members(t);
+  if(filter!=='all')ms=ms.filter(r=>{const d=decOf(t.id,r.pk);
+    return filter==='open'?!d:(d&&d.d===filter);});
+  if(query)ms=ms.filter(r=>[r.title,(r.authors||[]).join(' '),r.doi,String(r.year||'')].join(' ').toLowerCase().includes(query));
+  const box=$('#rows');
+  if(!ms.length){box.innerHTML='<div class="empty">Ничего не нашлось.</div>';return;}
+  box.innerHTML=ms.slice(0,shown).map(r=>{
+    const d=decOf(t.id,r.pk);
+    const abs=(r.abstract||'').slice(0,220);
+    return `<div class="row">
+      <div class="t1">${esc(r.title||r.pk)}</div>
+      <div class="t2">${esc((r.authors||[]).slice(0,3).join(', '))}${r.year?' · '+r.year:''}${r.doi?' · '+esc(r.doi):''}</div>
+      ${abs?`<div class="abs">${esc(abs)}${(r.abstract||'').length>220?'…':''}</div>`:''}
+      <div class="acts">
+        <button class="sm inc ${d&&d.d==='inc'?'on-inc':''}" data-inc="${esc(r.pk)}">✓ Включить</button>
+        <button class="sm exc ${d&&d.d==='exc'?'on-exc':''}" data-exc="${esc(r.pk)}">✕ Исключить</button>
+        ${d?`<span class="badge ${d.d}">${d.d==='inc'?'включена':'исключена'}</span>`:''}
+        ${d&&d.d==='exc'&&d.r?`<span class="reason">причина: ${esc(d.r)}</span>`:''}
+        ${d?`<button class="sm" data-clr="${esc(r.pk)}">↺ сброс</button>`:''}
+      </div></div>`;}).join('')
+    +(ms.length>shown?`<div class="toolbar" style="justify-content:center"><button class="sm" id="more">Показать ещё (${ms.length-shown})</button></div>`:'');
+  $$('#rows [data-inc]').forEach(b=>b.onclick=()=>{setDec(t.id,b.dataset.inc,'inc');renderTabs();renderRows();});
+  $$('#rows [data-exc]').forEach(b=>b.onclick=()=>{
+    const reason=prompt('Причина исключения (можно пусто):','');
+    if(reason===null)return;
+    setDec(t.id,b.dataset.exc,'exc',reason.trim());renderTabs();renderRows();});
+  $$('#rows [data-clr]').forEach(b=>b.onclick=()=>{setDec(t.id,b.dataset.clr,null);renderTabs();renderRows();});
+  const more=$('#more');if(more)more.onclick=()=>{shown+=100;renderRows();};
+}
+function exportRows(){
+  const rows=[];
+  TOPICS.forEach(t=>members(t).forEach(r=>{
+    const d=decOf(t.id,r.pk);
+    rows.push([t.name,r.pk,r.title||'',r.year||'',(r.authors||[]).slice(0,3).join('; '),
+      d?(d.d==='inc'?'include':'exclude'):'undecided',d&&d.r?d.r:'']);
+  }));
+  return rows;
+}
+$('#csv').onclick=()=>{
+  if(!TOPICS.length){toast('Нет тем для экспорта.',true);return;}
+  const rows=[['topic','pk','title','year','authors','decision','reason'],...exportRows()];
+  download('topic-screening.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv');
+};
+$('#md').onclick=()=>{
+  if(!TOPICS.length){toast('Нет тем для экспорта.',true);return;}
+  let s='# Скрининг по темам\n\n';
+  TOPICS.forEach(t=>{const c=counts(t);
+    s+='## '+t.name+'\n\nВсего: '+c.total+' · включено: '+c.inc+' · исключено: '+c.exc+' · не решено: '+c.open+'\n\n';
+    s+='| Статья | Год | Решение | Причина |\n|---|---|---|---|\n';
+    members(t).forEach(r=>{const d=decOf(t.id,r.pk);
+      s+='| '+(r.title||r.pk).replace(/\|/g,'/')+' | '+(r.year||'')+' | '+(d?(d.d==='inc'?'включена':'исключена'):'—')+' | '+(d&&d.r?d.r.replace(/\|/g,'/'):'')+' |\n';});
+    s+='\n';});
+  download('topic-screening.md',s,'text/markdown');
+};
+(async()=>{
+  loadDec();
+  try{
+    const [lib,g]=await Promise.all([api('/api/library?sort=year'),api('/api/library/graph')]);
+    REC=lib.records||[];TOPICS=g.topics||[];
+  }catch(e){
+    $('#gate').style.display='';$('#gate-msg').textContent='Библиотека недоступна: '+e.message+'. Войдите в аккаунт на сайте.';
+    $('#work').style.display='none';return;
+  }
+  renderTabs();renderPanel();
+})();
+</script>
+</body>
+</html>

@@ -368,6 +368,14 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def graph_suggest(request: Request, data: dict = Depends(json_body)):
         return W(request).post_graph_suggest()
 
+    @api.post("/api/library/graph/topics")
+    def graph_topics(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_graph_topics(data)
+
+    @api.post("/api/library/graph/topics/suggest")
+    def graph_topics_suggest(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_graph_topics_suggest()
+
     @api.post("/api/library/citations")
     def citations(request: Request, data: dict = Depends(json_body)):
         return W(request).post_citations(data)

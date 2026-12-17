@@ -408,13 +408,15 @@ class WebApp:
             return {}
 
     def _save_graph(self, g: dict) -> None:
+        self._graph_file().parent.mkdir(parents=True, exist_ok=True)
         tmp = self._graph_file().with_suffix(".tmp")
         tmp.write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(tmp, self._graph_file())
 
     def get_graph(self) -> dict:
         g = self._load_graph()
-        return {"links": [l for l in g.get("links", []) if isinstance(l, dict)]}
+        return {"links": [l for l in g.get("links", []) if isinstance(l, dict)],
+                "topics": [t for t in g.get("topics", []) if isinstance(t, dict)]}
 
     def post_graph_link(self, data: dict) -> dict:
         a, b = data.get("a"), data.get("b")
@@ -440,8 +442,38 @@ class WebApp:
         self._save_graph(g)
         return {"links": g["links"]}
 
-    def post_graph_suggest(self) -> dict:
-        """Предложения связей и групп от LLM (только если провайдер настроен)."""
+    def post_graph_topics(self, data: dict) -> dict:
+        """Тематические группы графа: название, цвет, правила (terms), ручные include/exclude."""
+        topics = data.get("topics")
+        if not isinstance(topics, list) or len(topics) > 40:
+            raise ApiError(400, "Ожидается {topics: [...]} — не более 40 групп.")
+
+        def pk_list(v) -> list[str]:
+            if not isinstance(v, list):
+                return []
+            return [str(x)[:200] for x in v[:5000] if isinstance(x, str) and x]
+
+        clean = []
+        for i, t in enumerate(topics):
+            if not isinstance(t, dict):
+                raise ApiError(400, "Группа должна быть объектом.")
+            name = str(t.get("name") or "").strip()[:60]
+            if not name:
+                raise ApiError(400, "У каждой группы должно быть название.")
+            tid = re.sub(r"[^a-zA-Z0-9_-]", "", str(t.get("id") or ""))[:40] or f"t{i + 1}"
+            color = str(t.get("color") or "")
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                color = ""
+            terms = [str(s).strip()[:80] for s in (t.get("terms") or [])[:40] if isinstance(s, str) and s.strip()]
+            clean.append({"id": tid, "name": name, "color": color, "terms": terms,
+                          "include": pk_list(t.get("include")), "exclude": pk_list(t.get("exclude"))})
+        g = self._load_graph()
+        g["topics"] = clean
+        self._save_graph(g)
+        return {"topics": clean}
+
+    def _graph_llm(self):
+        """LLM и список статей для предложений графа (общее для связей и тем)."""
         from core.llm import LLM, gigachat_key
         cfg = self.cfg()
         c = cfg["llm"]
@@ -463,6 +495,11 @@ class WebApp:
         listing = "\n".join(
             f"{i}. {e.get('title','')} | keywords: {', '.join((e.get('keywords') or [])[:8])} | {(e.get('abstract') or '')[:200]}"
             for i, (pk, e) in enumerate(recs))
+        return llm, recs, listing
+
+    def post_graph_suggest(self) -> dict:
+        """Предложения связей и групп от LLM (только если провайдер настроен)."""
+        llm, recs, listing = self._graph_llm()
         system = ("You link scientific papers into a knowledge graph. Reply with ONE JSON object: "
                   '{"links":[{"a":<index>,"b":<index>,"why":"short reason"}],'
                   '"clusters":[{"name":"topic","members":[<index>,...]}]}. '
@@ -489,6 +526,33 @@ class WebApp:
                 if 0 <= i < len(recs):
                     clusters[recs[i][0]] = name
         return {"links": links, "clusters": clusters}
+
+    def post_graph_topics_suggest(self) -> dict:
+        """Черновики тематических групп от LLM (не сохраняются — пользователь подтверждает)."""
+        llm, recs, listing = self._graph_llm()
+        system = ("You group scientific papers by topic for a knowledge graph. Reply with ONE JSON object: "
+                  '{"topics":[{"name":"short topic name","terms":["keyword phrase",...],"members":[<index>,...]}]}. '
+                  "3-8 groups; terms are lowercase phrases that match title/abstract/keywords; members are paper indexes.")
+        try:
+            d = llm.chat_json(system, "Papers:\n" + listing)
+        except Exception as e:  # noqa: BLE001
+            raise ApiError(502, f"LLM не ответил: {type(e).__name__}: {str(e)[:160]}") from None
+        topics = []
+        for t in d.get("topics", []) if isinstance(d, dict) else []:
+            name = str(t.get("name", "")).strip()[:60]
+            if not name:
+                continue
+            terms = [str(s).lower().strip()[:80] for s in (t.get("terms") or [])[:12] if isinstance(s, str) and s.strip()]
+            include = []
+            for m in t.get("members", []):
+                try:
+                    i = int(m)
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= i < len(recs):
+                    include.append(recs[i][0])
+            topics.append({"name": name, "terms": terms, "include": include})
+        return {"topics": topics[:8]}
 
     def post_tags_auto(self, data: dict) -> dict:
         """Теги по ключевым словам: одной записи (pk) или всех без тегов (all=true)."""

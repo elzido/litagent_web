@@ -1062,6 +1062,46 @@ class TestGraph(Tmp):
             self.app.post_graph_suggest()
         self.assertEqual(cm.exception.code, 409)
 
+    def test_topics_roundtrip(self):
+        a, b = self.two_records()
+        self.assertEqual(self.app.get_graph()["topics"], [])
+        r = self.app.post_graph_topics({"topics": [
+            {"id": "t1", "name": "CRISPR", "color": "#e2b04a", "terms": ["crispr"], "include": [a], "exclude": [b]}]})
+        self.assertEqual(r["topics"][0]["name"], "CRISPR")
+        got = self.app.get_graph()["topics"]
+        self.assertEqual(got[0]["include"], [a])
+        self.assertEqual(got[0]["exclude"], [b])
+        self.assertEqual(self.app.post_graph_topics({"topics": []})["topics"], [])
+        self.assertEqual(self.app.get_graph()["links"], [])      # темы не трогают связи
+
+    def test_topics_validation(self):
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_topics({"topics": [{"name": "  "}]})
+        self.assertEqual(cm.exception.code, 400)
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_topics({"topics": "nope"})
+        self.assertEqual(cm.exception.code, 400)
+        r = self.app.post_graph_topics({"topics": [{"name": "T", "color": "red", "terms": ["x", 5, ""]}]})
+        self.assertEqual(r["topics"][0]["color"], "")            # неверный цвет сбрасывается
+        self.assertEqual(r["topics"][0]["terms"], ["x"])
+
+    def test_topics_suggest_without_llm_409(self):
+        self.two_records()
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_graph_topics_suggest()
+        self.assertEqual(cm.exception.code, 409)
+
+    def test_topics_suggest_maps_members(self):
+        a, b = self.two_records()
+        (self.cwd / "litagent.toml").write_text('[llm]\nprovider = "ollama"\n', encoding="utf-8")
+        with mock.patch("core.llm.LLM") as L:
+            L.return_value.chat_json.return_value = {"topics": [
+                {"name": "Genome editing", "terms": ["CRISPR"], "members": [0, 1, 99, "x"]}]}
+            r = self.app.post_graph_topics_suggest()
+        self.assertEqual(r["topics"][0]["name"], "Genome editing")
+        self.assertEqual(r["topics"][0]["terms"], ["crispr"])
+        self.assertEqual(r["topics"][0]["include"], [a, b])
+
 
 class TestLLMProfiles(Tmp):
     """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
