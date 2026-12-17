@@ -420,11 +420,11 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
 #g-panel{position:absolute;top:0;right:0;bottom:0;width:330px;max-width:88vw;background:var(--bg1);
   border-left:1px solid var(--line);padding:16px 18px 0;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.3);
   display:flex;flex-direction:column}
-#g-panel h3{margin:0 0 6px;font-size:15px;line-height:1.4;padding-right:26px}
-#g-panel .gp-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+#g-panel h3{margin:0 0 8px;font-size:15px;line-height:1.4;padding-right:26px}
+#g-panel .gp-meta{font-size:12px;color:var(--muted);margin-bottom:12px}
 #g-panel h3,#g-panel .gp-meta,#g-panel .supps{flex:none}
-#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.55;flex:none;max-height:none;overflow:visible;margin:10px 0 12px}
-#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:7px;flex:none;position:sticky;bottom:0;margin-top:auto;
+#g-panel .gp-abs{font-size:12.5px;color:var(--muted);line-height:1.65;flex:none;max-height:none;overflow:visible;margin:12px 0 18px}
+#g-panel .gp-actions{display:flex;flex-wrap:wrap;gap:10px;flex:none;position:sticky;bottom:0;margin-top:auto;
   padding:12px 0 16px;background:var(--bg1);box-shadow:0 -10px 16px rgba(14,16,19,.55)}
 #g-panel .gp-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px}
 .g-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)}
@@ -778,7 +778,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
       </div>
       <div class="toolbar" style="margin-bottom:16px">
         <button class="btn small" id="lib-clear-cache">Очистить HTTP-кэш</button>
-        <button class="btn small" id="lib-autotags" title="Проставить теги по ключевым словам всем статьям без тегов">⚙ Авто-теги немеченым</button>
+        <button class="btn small" id="lib-autotags" title="Проставить теги по ключевым словам всем статьям без тегов">Авто-теги немеченым</button>
         <span class="hint" style="margin:0">кэш ответов источников (.http_cache) — после очистки повторные запросы снова идут в сеть; статьи и запуски не трогаются</span>
       </div>
       <div class="toolbar">
@@ -799,10 +799,10 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
       <div class="cards" id="lib-list"></div>
       <div id="lib-graph" style="display:none">
         <div class="toolbar">
-          <button class="btn small" id="g-connect">🔗 Связать</button>
-          <button class="btn small" id="g-suggest" style="display:none">✨ Предложить связи (LLM)</button>
+          <button class="btn small" id="g-connect">Связать</button>
+          <button class="btn small" id="g-suggest" style="display:none">Предложить связи (LLM)</button>
           <button class="btn small ghost" id="g-relayout">Пересобрать</button>
-          <button class="btn small" id="g-topics">🎨 Темы</button>
+          <button class="btn small" id="g-topics">Темы</button>
           <span class="hint" id="g-hint" style="margin:0"></span>
         </div>
         <div class="graph-wrap">
@@ -925,13 +925,13 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
           <h2>Ключи API</h2>
           <p class="hint" style="margin:0 0 12px">Все бесплатные. OpenAlex и CORE без ключа пропускаются. Переменные окружения перекрывают файл.</p>
           <div class="grid g2">
-            <label class="field" data-field="keys.ncbi"><span class="fname">NCBI (PubMed)</span><span class="pw-wrap"><input type="password" name="keys.ncbi"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">10 запросов/с вместо 3</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.openalex"><span class="fname">OpenAlex</span><span class="pw-wrap"><input type="password" name="keys.openalex"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">обязателен для OpenAlex</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.s2"><span class="fname">Semantic Scholar</span><span class="pw-wrap"><input type="password" name="keys.s2"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">без ключа часто 429</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.core"><span class="fname">CORE</span><span class="pw-wrap"><input type="password" name="keys.core"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">обязателен для CORE</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.gigachat_client_id"><span class="fname">GigaChat Client ID</span><span class="pw-wrap"><input type="password" name="keys.gigachat_client_id"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">из кабинета Sber Studio</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.gigachat_client_secret"><span class="fname">GigaChat Client Secret</span><span class="pw-wrap"><input type="password" name="keys.gigachat_client_secret"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">Base64-ключ агент соберёт сам</span><span class="ferr"></span></label>
-            <label class="field" data-field="keys.gigachat"><span class="fname">GigaChat: готовый ключ (запасной)</span><span class="pw-wrap"><input type="password" name="keys.gigachat"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="fhelp">или переменная GIGACHAT_CREDENTIALS</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.ncbi"><span class="fname">NCBI (PubMed)</span><span class="pw-wrap"><input type="password" name="keys.ncbi"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">10 запросов/с вместо 3</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.openalex"><span class="fname">OpenAlex</span><span class="pw-wrap"><input type="password" name="keys.openalex"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">обязателен для OpenAlex</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.s2"><span class="fname">Semantic Scholar</span><span class="pw-wrap"><input type="password" name="keys.s2"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">без ключа часто 429</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.core"><span class="fname">CORE</span><span class="pw-wrap"><input type="password" name="keys.core"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">обязателен для CORE</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.gigachat_client_id"><span class="fname">GigaChat Client ID</span><span class="pw-wrap"><input type="password" name="keys.gigachat_client_id"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">из кабинета Sber Studio</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.gigachat_client_secret"><span class="fname">GigaChat Client Secret</span><span class="pw-wrap"><input type="password" name="keys.gigachat_client_secret"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">Base64-ключ агент соберёт сам</span><span class="ferr"></span></label>
+            <label class="field" data-field="keys.gigachat"><span class="fname">GigaChat: готовый ключ (запасной)</span><span class="pw-wrap"><input type="password" name="keys.gigachat"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="fhelp">или переменная GIGACHAT_CREDENTIALS</span><span class="ferr"></span></label>
           </div>
         </div>
 
@@ -945,7 +945,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
             <label class="field" data-field="llm.temperature"><span class="fname">Температура</span><input type="number" step="0.1" name="llm.temperature"><span class="ferr"></span></label>
             <label class="field" data-field="llm.timeout"><span class="fname">Таймаут, с</span><input type="number" name="llm.timeout"><span class="ferr"></span></label>
             <label class="field" data-field="llm.num_ctx"><span class="fname">Контекст (Ollama)</span><input type="number" name="llm.num_ctx"><span class="ferr"></span></label>
-            <label class="field" data-field="llm.api_key"><span class="fname">API-ключ (openai-совместимый)</span><span class="pw-wrap"><input type="password" name="llm.api_key"><button type="button" class="pw-eye" aria-label="показать">👁</button></span><span class="ferr"></span></label>
+            <label class="field" data-field="llm.api_key"><span class="fname">API-ключ (openai-совместимый)</span><span class="pw-wrap"><input type="password" name="llm.api_key"><button type="button" class="pw-eye" aria-label="показать"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></span><span class="ferr"></span></label>
             <label class="field" data-field="llm.scope"><span class="fname">GigaChat scope</span>
               <select name="llm.scope"><option>GIGACHAT_API_PERS</option><option>GIGACHAT_API_CORP</option><option>GIGACHAT_API_B2B</option></select><span class="ferr"></span></label>
             <label class="field" data-field="llm.ca_bundle"><span class="fname">Сертификат Минцифры (PEM)</span><input type="text" name="llm.ca_bundle" placeholder="certs/russian_trusted_root_ca_pem.crt"><span class="ferr"></span></label>
@@ -1671,7 +1671,7 @@ function renderLibrary(){
     const tagAdd=tagInputPk===r.pk
       ?`<input class="tag-input" data-pk="${esc(r.pk)}" placeholder="тег…" maxlength="80">`
       :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ тег</button>`;
-    const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="Проставить теги по ключевым словам статьи">⚙ авто</button>`;
+    const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="Проставить теги по ключевым словам статьи">авто</button>`;
     let tagrow;
     // карточка раскрыта («доп. материалы»/«подробнее») или включён ввод тега: теги видны полностью, можно править
     if(open||tagOpen.has(r.pk)||tagInputPk===r.pk){
@@ -2583,7 +2583,13 @@ function buildGraph(){
       pair[key]=(pair[key]||0)+idf*Math.min(G.nodes[idx[a]].tok[k],G.nodes[idx[b]].tok[k]);} });
   G.edges=Object.entries(pair).map(([key,sh])=>{const [a,b]=key.split("-").map(Number);
     const s=2*sh/((norm[a]+norm[b])||1);
-    return {a,b,s,w:1+3*Math.min(s,1),kind:"auto"};}).filter(e=>e.s>=0.10);
+    return {a,b,s,w:1+3*Math.min(s,1),kind:"auto"};}).filter(e=>e.s>=0.16);
+  // не более 4 сильнейших авто-связей на узел — меньше паутины на холсте
+  const byNode={};
+  G.edges.forEach(e=>{(byNode[e.a]=byNode[e.a]||[]).push(e);(byNode[e.b]=byNode[e.b]||[]).push(e);});
+  const keep=new Set();
+  Object.values(byNode).forEach(list=>{list.sort((a,b)=>b.w-a.w).slice(0,4).forEach(e=>keep.add(e));});
+  G.edges=G.edges.filter(e=>keep.has(e));
   const addSaved=(l,kind)=>{const a=byPk[l.a],b=byPk[l.b]; if(!a||!b)return;
     const ex=G.edges.find(e=>(e.a===a.i&&e.b===b.i)||(e.a===b.i&&e.b===a.i));
     if(ex){ex.w=Math.max(ex.w,4);ex.s=1;ex.kind=kind;}
@@ -2606,7 +2612,7 @@ function buildGraph(){
     if(compSize[r]>1){ if(compColor[r]==null)compColor[r]=ci++; n.cl=T+compColor[r]; }
     else n.cl=-1;});
   G.edges.forEach(e=>{G.nodes[e.a].deg++;G.nodes[e.b].deg++;});
-  G.alpha=1; gLoop();
+  G.alpha=1;G.needFit=true; gLoop();
   const sn=G.nodes.find(n=>n.pk===G.sel); gAmbient(sn?(sn.color||gColor(sn.cl)):null);
   $("#g-hint").textContent=`узлов: ${G.nodes.length} · связей: ${G.edges.length}`+(recs.length>220?" (показаны первые 220)":"")+(G.topics.length?` · тем: ${G.topics.length}`:"")+" · кольцо = доп. материалы";
   gDraw();
@@ -2619,12 +2625,12 @@ function gTick(){
   Object.keys(cn).forEach(c=>{cx[c]/=cn[c];cy[c]/=cn[c];});
   for(let i=0;i<N.length;i++){const n=N[i];
     for(let j=i+1;j<N.length;j++){const m=N[j];let dx=n.x-m.x,dy=n.y-m.y;let d2=dx*dx+dy*dy;
-      if(d2>90000)continue; d2=Math.max(d2,64);
+      if(d2>160000)continue; d2=Math.max(d2,64);
       const same=n.cl>=0&&n.cl===m.cl;
-      const K=same?650:(n.cl<0||m.cl<0?1300:2400);   // разные группы отталкиваются сильнее, своя группа пакуется плотнее
+      const K=same?900:(n.cl<0||m.cl<0?1800:3200);   // разные группы отталкиваются сильнее, своя группа пакуется плотнее
       const f=Math.min(K*a/d2,4);const d=Math.sqrt(d2);dx/=d;dy/=d;n.vx+=dx*f;n.vy+=dy*f;m.vx-=dx*f;m.vy-=dy*f;}
     if(n.cl>=0&&cn[n.cl]>1){n.vx+=(cx[n.cl]-n.x)*0.02*a;n.vy+=(cy[n.cl]-n.y)*0.02*a;}
-    n.vx+=(0-n.x)*0.006*a; n.vy+=(0-n.y)*0.006*a;}
+    n.vx+=(0-n.x)*0.0025*a; n.vy+=(0-n.y)*0.0025*a;}
   G.edges.forEach(e=>{const n=N[e.a],m=N[e.b];let dx=m.x-n.x,dy=m.y-n.y;const d=Math.sqrt(dx*dx+dy*dy)||1;
     const w=Math.min(e.w,4);
     const rest=170-28*w;                     // чем сильнее сходство/связь, тем короче длина покоя
@@ -2633,7 +2639,9 @@ function gTick(){
   N.forEach(n=>{if(G.drag&&G.drag.node===n)return;n.vx*=0.85;n.vy*=0.85;n.x+=n.vx;n.y+=n.vy;});
   G.alpha*=0.994; return true;
 }
-function gLoop(){ if(G.raf)return; const step=()=>{const active=gTick(); gDraw(); G.raf=active?requestAnimationFrame(step):0;}; G.raf=requestAnimationFrame(step); }
+function gLoop(){ if(G.raf)return; const step=()=>{const active=gTick(); gDraw();
+  if(!active&&G.needFit){G.needFit=false;gFit();}
+  G.raf=active?requestAnimationFrame(step):0;}; G.raf=requestAnimationFrame(step); }
 function gColor(cl){return cl<0?"#6b7280":G_PALETTE[((cl%G_PALETTE.length)+G_PALETTE.length)%G_PALETTE.length];}
 function gAmbient(color){const w=$(".graph-wrap");if(w)w.style.setProperty("--graph-tint",hexA(color||"#e2b04a",0.10));}
 function gDraw(){
@@ -2645,9 +2653,9 @@ function gDraw(){
   G.edges.forEach(e=>{const n=G.nodes[e.a],m=G.nodes[e.b]; if(!n||!m)return;
     ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);
     if(e.kind==="pending"){ctx.setLineDash([4,4]);ctx.strokeStyle="rgba(127,212,193,.7)";}
-    else{ctx.setLineDash([]);ctx.strokeStyle=e.kind==="auto"?"rgba(154,160,171,.28)":e.kind==="llm"?"rgba(127,212,193,.6)":"rgba(226,176,74,.6)";}
-    ctx.lineWidth=(e.kind==="auto"?0.7:1.4)/G.k*Math.min(e.w,3);ctx.stroke();ctx.setLineDash([]);});
-  const rad=n=>4+Math.min(n.deg,8);
+    else{ctx.setLineDash([]);ctx.strokeStyle=e.kind==="auto"?"rgba(154,160,171,.18)":e.kind==="llm"?"rgba(127,212,193,.6)":"rgba(226,176,74,.6)";}
+    ctx.lineWidth=(e.kind==="auto"?0.5:1.4)/G.k*Math.min(e.w,3);ctx.stroke();ctx.setLineDash([]);});
+  const rad=n=>3+Math.min(n.deg,6);
   const hasSupp=n=>(n.r.supp||[]).length>0||n.r.has_supp===true;
   G.nodes.forEach(n=>{const r=rad(n);
     ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fillStyle=n.color||gColor(n.cl);
@@ -2680,8 +2688,16 @@ function gDraw(){
 function gScreenToWorld(sx,sy){const cv=$("#g-canvas");const W=cv.clientWidth,H=cv.clientHeight;
   return {x:(sx-G.tx-W/2)/G.k, y:(sy-G.ty-H/2)/G.k};}
 function gHit(sx,sy){const p=gScreenToWorld(sx,sy);let best=null,bd=1e9;
-  G.nodes.forEach(n=>{const d=(n.x-p.x)**2+(n.y-p.y)**2;const r=(4+Math.min(n.deg,8))+6/G.k; if(d<r*r&&d<bd){bd=d;best=n;}});
+  G.nodes.forEach(n=>{const d=(n.x-p.x)**2+(n.y-p.y)**2;const r=(3+Math.min(n.deg,6))+6/G.k; if(d<r*r&&d<bd){bd=d;best=n;}});
   return best;}
+function gFit(){
+  const cv=$("#g-canvas");if(!cv||!G.nodes.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  G.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y);});
+  const pad=36,W=cv.clientWidth,H=cv.clientHeight;
+  G.k=Math.min(2.5,Math.max(0.2,Math.min((W-pad*2)/Math.max(x1-x0,1),(H-pad*2)/Math.max(y1-y0,1))));
+  G.tx=-(x0+x1)/2*G.k;G.ty=-(y0+y1)/2*G.k;gDraw();
+}
 function gShowPanel(n){
   G.sel=n?n.pk:null; const p=$("#g-panel");
   gAmbient(n?(n.color||gColor(n.cl)):null);
@@ -2700,9 +2716,9 @@ function gShowPanel(n){
     <div class="gp-actions">
       ${r.file?`<a class="btn small primary" href="${fileHref(r.file)}" target="_blank" rel="noopener">PDF</a>`:""}
       <button class="btn small" id="gp-list">В списке</button>
-      <button class="btn small" id="gp-connect">🔗 Связать</button>
+      <button class="btn small" id="gp-connect">Связать</button>
       ${G.topics.length?`<span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;align-items:center">
-        <select id="gp-topic" title="Тематическая группа" style="width:auto;max-width:160px;padding:5px 8px;font-size:12px">${G.topics.map((t,i)=>`<option value="${i}"${i===(n.topic>=0?n.topic:0)?" selected":""}>${esc(t.name)}</option>`).join("")}</select>
+        <select id="gp-topic" title="Тематическая группа" style="flex:1;min-width:0;padding:5px 8px;font-size:12px">${G.topics.map((t,i)=>`<option value="${i}"${i===(n.topic>=0?n.topic:0)?" selected":""}>${esc(t.name)}</option>`).join("")}</select>
         <button class="btn small" id="gp-topic-add" title="Добавить статью в выбранную тему вручную">＋ в тему</button>
         <button class="btn small ghost" id="gp-topic-del" title="Исключить статью из выбранной темы">✕ из темы</button></span>`:""}
     </div>`;
@@ -2753,7 +2769,7 @@ function gBind(){
   $("#g-connect").onclick=()=>{G.connectMode=!G.connectMode;G.connectFrom=null;
     $("#g-connect").classList.toggle("primary",G.connectMode);
     $("#g-hint").textContent=G.connectMode?"Кликните первую статью, затем вторую":"";gDraw();};
-  $("#g-relayout").onclick=()=>{G.nodes.forEach(n=>{n.x=(Math.random()-0.5)*600;n.y=(Math.random()-0.5)*400;n.vx=0;n.vy=0;});G.alpha=1;gLoop();};
+  $("#g-relayout").onclick=()=>{G.nodes.forEach(n=>{n.x=(Math.random()-0.5)*600;n.y=(Math.random()-0.5)*400;n.vx=0;n.vy=0;});G.alpha=1;G.needFit=true;gLoop();};
   $("#g-suggest").onclick=gSuggest;
   $("#g-topics").onclick=()=>{const box=$("#g-topics-box");
     if(box.style.display==="none"){G.topicEdit=null;gRenderTopics();}
@@ -2781,7 +2797,17 @@ function gRenderSuggest(){
   box.querySelectorAll("[data-sg]").forEach(b=>b.onclick=async()=>{
     const l=G.pending[+b.dataset.sg]; if(!l)return;
     await gAddLink(l.a,l.b,"llm"); G.pending=G.pending.filter(x=>x!==l); gRenderSuggest();});
-  $("#sg-clusters").onclick=()=>{G.clusterOverride=G.pendingClusters;buildGraph();toast("Группы применены.","ok");};
+  $("#sg-clusters").onclick=()=>{
+    let cl=G.pendingClusters||{};
+    if(!Object.keys(cl).length){
+      // LLM не вернул группы — собираем их из предложенных связей (компоненты связности)
+      const par={},find=x=>{par[x]=par[x]??x;while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+      G.pending.forEach(l=>{const a=find(l.a),b=find(l.b);if(a!==b)par[a]=b;});
+      cl={};G.pending.forEach(l=>{cl[l.a]=find(l.a);cl[l.b]=find(l.b);});
+    }
+    if(!Object.keys(cl).length){toast("Нет групп для применения — сначала предложите связи.","bad");return;}
+    G.clusterOverride=cl;buildGraph();
+    toast(`Группы применены: ${new Set(Object.values(cl)).size}.`,"ok");};
   $("#sg-hide").onclick=()=>{G.pending=[];box.style.display="none";buildGraph();};
 }
 /* ---------- тематические группы графа ---------- */
@@ -2810,7 +2836,7 @@ function gRenderTopics(){
         <textarea id="gt-terms" rows="3" placeholder="graph neural&#10;gnn&#10;-review">${esc((e.terms||[]).join("\n"))}</textarea></label>
       <div class="launch"><button class="btn small primary" id="gt-save">Сохранить группу</button><button class="btn small ghost" id="gt-cancel">Отмена</button></div>
     </div>`:`<div class="launch" style="margin-top:12px"><button class="btn small primary" id="gt-add">＋ Новая группа</button>
-      <button class="btn small" id="gt-suggest" style="display:${(S&&S.llm&&S.llm.provider!=="none")?"":"none"}">✨ Предложить темы (LLM)</button></div>`}
+      <button class="btn small" id="gt-suggest" style="display:${(S&&S.llm&&S.llm.provider!=="none")?"":"none"}">Предложить темы (LLM)</button></div>`}
     ${G.topicDrafts.length?`<div class="probe-out" style="margin-top:12px"><b>Предложения LLM</b> — проверьте и добавьте нужные:
       ${G.topicDrafts.map((t,i)=>`<div class="sg-row"><span>${esc(t.name)} <span class="hint">· статей: ${(t.include||[]).length}</span></span><span class="why">${esc((t.terms||[]).join(", "))}</span><button class="btn small" data-ta="${i}">Добавить</button></div>`).join("")}
       <div class="launch"><button class="btn small primary" id="gt-all">Добавить все</button><button class="btn small ghost" id="gt-dhide">Скрыть</button></div></div>`:""}

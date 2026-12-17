@@ -150,8 +150,8 @@ HTTP-кэш ↔ HTTP cache
 Скачать файл доп. материалов по указанному URL ↔ Download a supp.-materials file from the given URL
 URL файла доп. материалов (вручную) ↔ URL of a supp.-materials file (manual)
 удалить файл ↔ delete file
-⚙ авто ↔ ⚙ auto
-⚙ Авто-теги немеченым ↔ ⚙ Auto-tag untagged
+авто ↔ auto
+Авто-теги немеченым ↔ Auto-tag untagged
 Проставить теги по ключевым словам статьи ↔ Assign tags from keywords for the article
 Проставить теги по ключевым словам всем статьям без тегов ↔ Assign keyword tags to all articles without tags
 Проставить скачанным статьям теги из keywords/заголовка (ручные не перетираются) ↔ Tag downloaded articles from their keywords/title (manual tags are not overwritten)
@@ -4318,6 +4318,8 @@ E-mail (логин) ↔ E-mail (login)
 Скрыть ↔ Hide
 Связь добавлена. ↔ Link added.
 Группы применены. ↔ Groups applied.
+Группы применены: {n}. ↔ Groups applied: {n}.
+Нет групп для применения — сначала предложите связи. ↔ No groups to apply — suggest links first.
 Кликните вторую статью, чтобы связать ↔ Click a second article to link
 Кликните первую статью, затем вторую ↔ Click the first article, then the second
 LLM не настроен — включите провайдера (openai/gigachat/ollama) в конфиге. ↔ LLM is not configured — enable a provider (openai/gigachat/ollama) in Config.
@@ -4338,7 +4340,7 @@ LLM не настроен — включите провайдера (openai/giga
 например: графовые нейросети ↔ e.g. graph neural networks
 Сохранить группу ↔ Save group
 ＋ Новая группа ↔ ＋ New group
-✨ Предложить темы (LLM) ↔ ✨ Suggest topics (LLM)
+Предложить темы (LLM) ↔ Suggest topics (LLM)
 проверьте и добавьте нужные: ↔ review and add the ones you need:
 Добавить все ↔ Add all
 Темы сохранены. ↔ Topics saved.

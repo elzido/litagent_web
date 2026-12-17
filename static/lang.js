@@ -187,13 +187,13 @@ function setLang(v) {
 }
 function updateBtn() {
   var b = document.getElementById('litagent-langbtn');
-  if (b) b.textContent = lang() === 'en' ? '🌐 EN' : '🌐 RU';   /* кнопка показывает текущий язык */
+  if (b) b.textContent = lang() === 'en' ? 'EN' : 'RU';   /* кнопка показывает текущий язык */
 }
 function injectBtn() {
   if (window.top !== window.self) return;      /* внутри iframe кнопка не нужна */
   var b = document.createElement('button');
   b.id = 'litagent-langbtn';
-  b.textContent = lang() === 'en' ? '🌐 EN' : '🌐 RU';
+  b.textContent = lang() === 'en' ? 'EN' : 'RU';
   b.title = 'Переключить язык интерфейса / Switch interface language';
   b.style.cssText = 'position:fixed;top:16px;right:12px;z-index:99999;font:12.5px/1 "Segoe UI",sans-serif;' +
     'padding:7px 12px;border-radius:16px;cursor:pointer;background:#202733;color:#dce3ec;border:1px solid #384254';
