@@ -407,7 +407,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s var(--ease),border-color .15s var(--ease)}
 .honey-cell:hover .honey-ico,.honey-cell:active .honey-ico{transform:scale(1.09);border-color:rgba(226,176,74,.55)}
 .honey-cell.focused .honey-ico{border-color:var(--accent);box-shadow:0 0 0 3px rgba(226,176,74,.28),0 4px 14px rgba(0,0,0,.35)}
-.honey-label{font-size:10px;color:var(--muted);text-align:center;line-height:1.3;max-width:92px;overflow-wrap:anywhere;
+.honey-label{font-size:10px;color:#cfd6e0;text-align:center;line-height:1.3;max-width:92px;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .honey-hint{position:absolute;bottom:8px;left:12px;margin:0;pointer-events:none;opacity:.7}
 /* ---------- граф статей ---------- */
@@ -2127,9 +2127,16 @@ function honeyApply(){
     const s=1+fs*(0.55*f-0.25);
     const blur=fs*(1-f)*4;
     c.el.style.transform=`scale(${s.toFixed(3)})`;
-    c.el.style.filter=blur>0.15?`blur(${blur.toFixed(2)}px)`:"none";
-    c.el.style.opacity=(1-0.35*(1-f)*fs).toFixed(2);
     c.el.style.zIndex=String(Math.round(f*100));
+    /* фокус-эффекты (блюр, полупрозрачность) — только на иконке; подпись всегда чёткая */
+    const ico=c.el.firstElementChild, lab=c.el.lastElementChild;
+    ico.style.filter=blur>0.15?`blur(${blur.toFixed(2)}px)`:"none";
+    ico.style.opacity=(1-0.35*(1-f)*fs).toFixed(2);
+    lab.style.opacity="1"; lab.style.filter="none";
+    /* размер подписи на экране не зависит от зума: компенсируем масштаб мира и фокуса */
+    lab.style.fontSize=Math.min(40,Math.max(4,10/(H.k*s))).toFixed(2)+"px";
+    lab.style.maxWidth=Math.min(400,Math.max(40,92/(H.k*s))).toFixed(0)+"px";
+    lab.style.display=(H.k>=0.6||f>0.5)?"":"none";   // в сильном отдалении — только подписи у центра
   });
 }
 function honeyZoom(f){                                  // зум от центра окна контейнера (щипок/по умолчанию)
@@ -2663,14 +2670,15 @@ function gDraw(){
     if(hasSupp(n)){ctx.beginPath();ctx.arc(n.x,n.y,r+2.5,0,7);ctx.lineWidth=1.6/G.k;ctx.strokeStyle="#7fd4c1";ctx.stroke();}
     if(n.pk===G.sel||n.pk===G.hover){ctx.beginPath();ctx.arc(n.x,n.y,r+(hasSupp(n)?4.5:1.5),0,7);ctx.lineWidth=2/G.k;ctx.strokeStyle="#e7e4dd";ctx.stroke();}
     if(G.connectFrom===n.pk){ctx.beginPath();ctx.arc(n.x,n.y,r+6,0,7);ctx.lineWidth=2/G.k;ctx.strokeStyle="#7fd4c1";ctx.stroke();}});
-  // подписи с проверкой коллизий: выбранные/наведённые/важные — первыми, остальные только если не налезают
+  // подписи: непрозрачные, с тёмной обводкой для читаемости; размер на экране не зависит от зума
   const order=G.nodes.slice().sort((a,b)=>{
     const pa=a.pk===G.sel?0:a.pk===G.hover?1:2, pb=b.pk===G.sel?0:b.pk===G.hover?1:2;
     return pa-pb||b.deg-a.deg;});
-  ctx.font=`${11/G.k}px system-ui`; ctx.fillStyle="#e7e4dd";
+  ctx.font=`${11/G.k}px system-ui`; ctx.fillStyle="#f0ede6";
+  ctx.strokeStyle="rgba(18,21,27,.85)"; ctx.lineWidth=3/G.k; ctx.lineJoin="round";
   const placed=[]; const pad=2/G.k;
   order.forEach(n=>{
-    if(G.k<=0.9&&n.pk!==G.sel&&n.pk!==G.hover)return;
+    if(n.pk!==G.sel&&n.pk!==G.hover&&G.k<=0.9&&n.deg<5)return;   // в отдалении — только важное
     const text=(n.r.title||"").slice(0,32); if(!text)return;
     const w=ctx.measureText(text).width, h=12/G.k, r=rad(n), gap=8/G.k;
     const hits=(x,y)=>placed.some(p=>x<p.x+p.w+pad&&x+w+pad>p.x&&y<p.y+p.h+pad&&y+h+pad>p.y)
@@ -2683,6 +2691,7 @@ function gDraw(){
     if(!spot)return;
     const [x,y]=spot;
     placed.push({x,y,w,h});
+    ctx.strokeText(text,x,y+h-3/G.k);
     ctx.fillText(text,x,y+h-3/G.k);});
 }
 function gScreenToWorld(sx,sy){const cv=$("#g-canvas");const W=cv.clientWidth,H=cv.clientHeight;
