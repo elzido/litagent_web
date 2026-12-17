@@ -3,6 +3,52 @@
 Как поднять litagent web на своём адресе (домене): от быстрого запуска до Docker и nginx с HTTPS.
 Функции и структура — в [README.md](README.md).
 
+## Сводка: пустой сервер Ubuntu → рабочий сайт (10 минут)
+
+Один раз, по порядку, **всё от root** (`sudo -i`). Домен должен указывать на сервер
+(A-запись → IP) до шага 6. Docker-клиент тоже от root — группа docker и `sudo` не нужны.
+
+```bash
+# 0. Docker + compose plugin (Ubuntu, от root — весь цикл идёт от root, sudo не нужен)
+apt update && apt install -y ca-certificates curl gnupg
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+apt update && apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# 1. код — в /root (деплой всегда от root: /root 700, туда больше никто не ходит)
+mkdir -p /root/litagent && cd /root/litagent
+git clone <repo> . && git checkout <ветка>
+
+# 2. секреты (в .gitignore — не коммитится; docker compose подхватывает .env сам;
+#    make up создаст .env из шаблона, если его нет — потом впишите ключи)
+printf 'DOMAIN=litagent.example.org\nLITAGENT_EMAIL=you@example.org\n# OPENALEX_API_KEY=...\n# NCBI_API_KEY=...\n' > .env
+
+# 3. порты наружу
+ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
+
+# 4. запуск: nginx на 80/443, litagent внутри; домен подставляется в nginx.conf
+make up DOMAIN=litagent.example.org
+curl http://127.0.0.1/health   # {"status":"ok"} — HTTP работает
+
+# 5. DNS: A-запись litagent.example.org → IP сервера (если ещё не сделано)
+
+# 6. сертификат Let's Encrypt (одна строка, без почты; nginx reload — сам)
+make certbot DOMAIN=litagent.example.org
+curl -sk https://litagent.example.org/health   # 200
+
+# 7. автопродление — cron от root (crontab -e от root, не от юзера!)
+(crontab -l 2>/dev/null; echo "0 3 * * * cd /root/litagent && make renew DOMAIN=litagent.example.org") | crontab -
+
+# 8. обновления потом:  cd /root/litagent && make update    # git pull + пересборка + рестарт
+```
+
+Пояснения: данные (`library/`, конфиг) живут в volume `litagent-data` — клонирование/обновления
+их не трогают. Хранить код в /root нормально при деплое строго от root (под обычным юзером /root
+недоступен — весь цикл clone/make/certbot/cron держи от root). `make certbot` работает только когда
+80-й порт снаружи доступен и DNS ведёт на сервер. Если сайт публичный — закрывайте доступ
+(см. «Закрыть доступ паролем»): в конфиге лежат ключи API.
+
 ## Что нужно знать перед стартом
 
 - **Один процесс.** Фоновые задачи (поиск, скачивание) живут в памяти процесса, а библиотека
@@ -136,28 +182,67 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload && sudo systemctl enable --now litagent
 ```
 
-## Docker
+## Docker (с nginx и HTTPS)
+
+`docker-compose.yml` поднимает два сервиса: `litagent` (приложение) и `nginx`
+(reverse proxy, порты 80/443). Сертификаты Let's Encrypt лежат на volume
+`letsencrypt-ssl`, webroot для ACME-challenge — на `letsencrypt-webroot` (общий
+с nginx). Деплой — целиком от root: код в /root/litagent, cron от root.
 
 ```bash
-docker build -t litagent .
-docker run -d --name litagent -p 8765:8765 \
-  -v litagent-data:/data \
-  -e LITAGENT_EMAIL=you@example.org \
-  -e OPENALEX_API_KEY=... \
-  litagent
+docker compose up -d --build          # HTTP
 ```
 
-Или compose (том создаётся автоматически):
+### Makefile (быстрые команды)
 
 ```bash
-docker compose up -d --build
+make up DOMAIN=litagent.example.org   # запуск; подставляет домен в nginx.conf
+make certbot DOMAIN=litagent.example.org   # сертификат — одна строка (без почты)
+make reload-nginx                     # nginx перечитает конфиг и сертификаты
+make down
+make update                           # git pull + пересборка + перезапуск (данные не трогает)
 ```
 
-Образ слушает `0.0.0.0:8765` внутри контейнера, данные — в томе `/data`,
-проверка живости встроена (`HEALTHCHECK` → `/health`). Ключи передавайте через `-e`/`.env`,
-не запекайте в образ.
+### Получение сертификата (certbot, webroot, без почты)
 
-## Привязка к адресу (домену): nginx + HTTPS
+Email не нужен: Let's Encrypt позволяет зарегистрировать ACME-аккаунт без почты
+(`--register-unsafely-without-email`). Уведомления об истечении можно смотреть
+самим (cron ниже) — на практике письма о скором истечении Let's Encrypt всё равно
+шлёт только если почта привязана к аккаунту, а продление делает cron.
+
+1. Поднимите стек: `make up DOMAIN=litagent.example.org` (nginx отдаёт `/.well-known/acme-challenge/`).
+2. Получите сертификат: `make certbot DOMAIN=litagent.example.org`.
+3. nginx перезагружается автоматически после успеха — HTTPS работает.
+
+Автопродление (cron на хосте, раз в сутки, от root). Строка ниже — это запись в crontab,
+а не команда, которая выполняется сама: её надо один раз добавить (`crontab -e` от root),
+и дальше cron запускает её каждый день в 3:00. Можно и просто набрать руками —
+это обычный `cd && make`, отработает так же (certbot сам решает, пора ли продлевать;
+свежий сертификат не трогает, а reload при свежем сертификате безвреден):
+
+```bash
+0 3 * * * cd /root/litagent && make renew DOMAIN=litagent.example.org
+```
+
+> В конфиге лежат ключи API — не выставляйте сайт открытым. Закройте доступ
+> (VPN, firewall или basic-auth на nginx, см. ниже).
+
+### nginx: basic-auth (закрыть доступ паролем)
+
+```bash
+docker compose exec nginx htpasswd -c /etc/nginx/litagent.htpasswd admin
+```
+
+Добавьте в `nginx.conf` внутрь `location /` (в обоих server-блоках):
+
+```nginx
+    auth_basic "litagent";
+    auth_basic_user_file /etc/nginx/litagent.htpasswd;
+```
+
+и примонтируйте файл в compose: `- ./litagent.htpasswd:/etc/nginx/litagent.htpasswd:ro`.
+
+## Привязка к адресу (домену): nginx + HTTPS (без Docker)
 
 Сайт слушает localhost, наружу его выставляет nginx. Пример конфига
 (`/etc/nginx/sites-available/litagent`):
