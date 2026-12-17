@@ -46,8 +46,10 @@ logs:
 # Email не нужен: аккаунт ACME регистрируется без почты (--register-unsafely-without-email).
 # После успеха nginx автоматически перечитывает сертификат.
 certbot:
+	$(COMPOSE) run --rm --entrypoint sh certbot -c 'rm -rf /etc/letsencrypt/live/$(DOMAIN) /etc/letsencrypt/archive/$(DOMAIN) /etc/letsencrypt/renewal/$(DOMAIN).conf 2>/dev/null; true' && \
 	$(COMPOSE) run --rm certbot certonly --webroot -w /var/www/certbot \
 		-d $(DOMAIN) --non-interactive --agree-tos --register-unsafely-without-email && \
+	sed -i 's#/etc/ssl/litagent-dummy/#/etc/letsencrypt/live/$(DOMAIN)/#g' nginx.conf && \
 	$(COMPOSE) exec nginx nginx -s reload
 
 # Алиас certbot для cron-строки автопродления (см. DEPLOY.md).
