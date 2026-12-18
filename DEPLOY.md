@@ -201,7 +201,38 @@ make certbot DOMAIN=litagent.example.org   # сертификат — одна �
 make reload-nginx                     # nginx перечитает конфиг и сертификаты
 make down
 make update                           # git pull + пересборка + перезапуск (данные не трогает)
+make refresh                          # git pull + restart litagent без пересборки (код из папки)
 ```
+
+### Обновление докеровского сайта (домен)
+
+Код контейнера `litagent` примонтирован из этой папки (`.` → `/app:ro` в docker-compose.yml):
+домен обслуживает код прямо из основной папки сервера, пересборка образа для обновления
+кода не нужна. Данные (библиотеки, аккаунты, конфиг) лежат на volume `litagent-data`
+(`/data`) и обновления не затрагивают.
+
+```bash
+make refresh                # быстрый цикл: git pull --ff-only + docker compose restart litagent
+make update                 # полный цикл: git pull + пересборка образа + пересоздание контейнеров
+```
+
+Вручную то же самое:
+
+```bash
+cd /root/litagent_web
+git pull --ff-only
+docker compose restart litagent          # код уже в контейнере через mount; рестарт перечитывает Python-модули
+docker compose logs --tail 30 litagent   # убедиться, что старт прошёл
+curl -sk https://litagent.cloud-ip.cc/health
+```
+
+Пересборка (`make update` или `docker compose up -d --build`) нужна только при изменениях
+Dockerfile, requirements.txt или docker-compose.yml. Если в рабочем дереве есть
+незакоммиченные правки, `git pull --ff-only` откажется — сначала закоммитьте или спрячьте их.
+
+Админ домена: `LITAGENT_ADMIN_EMAIL` / `LITAGENT_ADMIN_PASSWORD` в `.env` — при старте
+создаётся админ с этими данными, если аккаунта с такой почтой ещё нет (существующие
+аккаунты не перетираются). Смена пароля потом — в разделе «Аккаунт» на сайте.
 
 ### Получение сертификата (certbot, webroot, без почты)
 

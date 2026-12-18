@@ -6,13 +6,14 @@
 #   make renew DOMAIN=...        # то же самое (алиас для cron)
 #   make reload-nginx            # перечитать конфиг nginx после получения сертификата
 #   make update                  # git pull + пересборка + перезапуск (данные не трогает)
+#   make refresh                 # git pull + restart litagent без пересборки (код примонтирован из папки)
 #   make down                    # остановить всё
 
 COMPOSE = docker compose
 DOMAIN ?= litagent.cloud-ip.cc
 export DOMAIN
 
-.PHONY: up down build logs certbot reload-nginx conf renew update env
+.PHONY: up down build logs certbot reload-nginx conf renew update refresh env
 
 # Подставить домен в nginx.conf ({{DOMAIN}} → $DOMAIN).
 conf:
@@ -34,6 +35,11 @@ down:
 update:
 	git pull --ff-only && \
 	$(COMPOSE) up -d --build
+
+# Быстрое обновление доменовского сайта: код примонтирован из этой папки (.:/app:ro),
+# образ пересобирать не нужно — рестарт контейнера перечитывает код.
+refresh:
+	git pull --ff-only && $(COMPOSE) restart litagent
 
 build:
 	$(COMPOSE) build

@@ -13,6 +13,7 @@ services:
     restart: unless-stopped
     volumes:
       - litagent-data:/data
+      - .:/app:ro                # код — из этой папки: домен обновляется git pull + restart litagent
 
   nginx:
     image: nginx:1.27
