@@ -1148,6 +1148,23 @@ class TestChat(Tmp):
         m = self.app.post_chat_append({"kind": "note", "text": "скачивание запущено"})["message"]
         self.assertEqual(m["role"], "assistant")
 
+    def test_sources_sanitized(self):
+        # неизвестное имя/алиас не роняет запрос: алиас → канон, неизвестное → отброс
+        r = self.app.post_chat_message({"text": "cancer", "mode": "manual",
+                                        "params": {"dry_run": True, "sources": ["semantic_scholar", "pubmed", "nope"]}})
+        msgs = self.app.get_chat()["messages"]
+        self.assertEqual(msgs[0]["params"]["sources"], ["semanticscholar", "pubmed"])
+        self.assertIn(r["job"]["state"], ("running", "done"))
+
+    def test_llm_sources_respect_panel(self):
+        (self.cwd / "litagent.toml").write_text('[llm]\nprovider = "ollama"\n', encoding="utf-8")
+        with mock.patch("core.llm.LLM") as L:
+            L.return_value.chat_json.return_value = {"goal": "x", "sources": ["semantic_scholar", "arxiv"]}
+            self.app.post_chat_message({"text": "x", "mode": "auto",
+                                        "params": {"dry_run": True, "sources": ["pubmed"]}})
+        msgs = self.app.get_chat()["messages"]
+        self.assertEqual(msgs[0]["params"]["sources"], ["pubmed"])   # выбор панели главнее LLM
+
     def test_threads_archive_switch(self):
         self.app.post_chat_append({"kind": "note", "text": "первый"})
         t1 = self.app.get_chat()["active"]

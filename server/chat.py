@@ -11,6 +11,9 @@ from .jobs import ApiError
 CHAT_MAX = 400          # сообщений в треде (хвост)
 THREADS_MAX = 50        # тредов в архиве
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+SOURCE_ALIASES = {"semantic_scholar": "semanticscholar", "semantic scholar": "semanticscholar",
+                  "s2": "semanticscholar", "europe_pmc": "europepmc", "europe pmc": "europepmc",
+                  "open_alex": "openalex", "pub_med": "pubmed"}
 
 
 def _heuristic_params(text: str) -> dict:
@@ -165,7 +168,7 @@ class ChatDomain:
                 "Include ONLY fields the user explicitly stated; goal = concise search topic. "
                 "If the user asks for N papers/articles/PDFs (find or download), set count=N AND max_downloads=N "
                 "(count = exact number of PDFs to download). limit is a per-source fetch cap, not a total. "
-                "sources only from: pubmed, europepmc, arxiv, openalex, crossref, semantic_scholar, core, doaj.",
+                "sources only from: pubmed, europepmc, arxiv, openalex, crossref, semanticscholar, core, doaj.",
                 text)
         except Exception:  # noqa: BLE001 — LLM не ответил: работаем с эвристикой и умолчаниями
             return params
@@ -183,6 +186,16 @@ class ChatDomain:
             params["goal"] = d["goal"].strip()[:500]
         return params
 
+    def _norm_sources(self, srcs: list) -> list:
+        """Алиасы имён → канонические; неизвестные имена молча отбрасываем (не 400)."""
+        known = set(self.known_sources())
+        out = []
+        for s in srcs:
+            s = SOURCE_ALIASES.get(str(s).lower().strip(), str(s).lower().strip())
+            if s in known and s not in out:
+                out.append(s)
+        return out
+
     def post_chat_message(self, data: dict) -> dict:
         text = str(data.get("text") or "").strip()
         if not text:
@@ -191,6 +204,16 @@ class ChatDomain:
         params = data.get("params") if isinstance(data.get("params"), dict) else {}
         over = self._extract_params(text) if mode == "auto" else _heuristic_params(text)
         payload = {**params, **over}
+        # источники: канонические имена, неизвестные — отбросить; выбор панели главнее LLM
+        panel_srcs = self._norm_sources(params.get("sources") or [])
+        llm_srcs = self._norm_sources(over.get("sources") or [])
+        if llm_srcs and panel_srcs:
+            llm_srcs = [s for s in llm_srcs if s in panel_srcs]
+        srcs = llm_srcs or panel_srcs
+        if srcs:
+            payload["sources"] = srcs
+        else:
+            payload.pop("sources", None)
         if mode == "auto":
             payload["mode"] = "auto"
             payload["goal"] = over.get("goal") or text
