@@ -135,7 +135,12 @@ async function loadSearch(){
   chatEmpty();
   setChatView("log");
   chatScroll();
-  if(S.job&&S.job.state==="running"&&curJob!==S.job.id)attachJob(S.job.id);
+  if(S.job&&S.job.state==="running"){
+    // возврат на страницу: перечитываем лог задачи с начала, чтобы сводка и лог не пустели
+    clearTimeout(jobTimer);
+    curJob=S.job.id;jobSince=0;jobStart=Date.now();
+    pollJob();
+  }
 }
 $("#picos-note-close").onclick=()=>{$("#picos-note").style.display="none";};
 /* ---------- лента ---------- */
@@ -187,6 +192,7 @@ function chatRender(m){
     $(".chat-cancel",el).onclick=()=>cancelJob(m.job);
   }else if(m.kind==="report"){
     el.innerHTML=`<div class="chat-head"><span class="badge done">готово</span><span class="jt">${esc(m.text||"Отчёт")}</span></div>
+      ${(m.steps||[]).length?`<div class="chat-steps">${m.steps.map(s=>`<div class="chat-step ${/ошибка|error|✗|failed/i.test(s)?"bad":/скачан|✓|pdf|xml/i.test(s)?"ok":/найдено|уникальных|итог|готово/i.test(s)?"info":""}">${esc(s)}</div>`).join("")}</div>`:""}
       <div class="chat-report"><p class="hint">Загружаю отчёт…</p></div>`;
     if(m.run)fillReport($(".chat-report",el),m.run);
   }else if(m.kind==="error"){
@@ -273,7 +279,7 @@ function chatAutogrow(){
 }
 $("#chat-input").addEventListener("input",chatAutogrow);
 $("#chat-input").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendChat();}
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}   // Enter — отправить, Shift+Enter — новая строка
 });
 $("#btn-check").onclick=async()=>{
   $("#btn-check").disabled=true;
@@ -336,7 +342,8 @@ async function pollJob(){
   if(j.run_id){try{run=await api("/api/runs/"+j.run_id);}catch(e){}}
   const summary=run?`Готово: ${run.meta.total_unique??"?"} записей`+(run.meta.downloads?`, PDF: ${run.meta.downloads.pdf||0}`:"")
     :(j.state==="error"?`Ошибка (код ${j.exit_code}). Подробности — в консоли ниже.`:"Задача отменена.");
-  try{await api("/api/chat/finish",{method:"POST",body:JSON.stringify({job:curJob,run:j.run_id||null,text:summary})});}catch(e){}
+  const steps=el?[...el.querySelectorAll(".chat-step")].map(d=>d.textContent).slice(-80):[];
+  try{await api("/api/chat/finish",{method:"POST",body:JSON.stringify({job:curJob,run:j.run_id||null,text:summary,steps})});}catch(e){}
   if(el){
     const head=$(".chat-head",el);
     head.innerHTML=`<span class="badge ${cls}">${txt}</span><span class="jt">${esc(summary)}</span>`;

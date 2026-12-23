@@ -1113,6 +1113,9 @@ class TestChat(Tmp):
         self.assertEqual(p["year_to"], 2024)
         self.assertTrue(p["oa_only"])
         self.assertEqual(p["max_downloads"], 20)
+        self.assertEqual(p["count"], 20)
+        self.assertEqual(_heuristic_params("скачай 5 статей про CRISPR")["count"], 5)
+        self.assertEqual(_heuristic_params("найди 10 статей")["max_downloads"], 10)
         self.assertEqual(_heuristic_params("просто тема"), {})
 
     def test_message_and_finish(self):
@@ -1129,8 +1132,10 @@ class TestChat(Tmp):
                     break
                 time.sleep(0.1)
         self.assertEqual(snap["state"], "done", "\n".join(snap["lines"]))
-        fin = self.app.post_chat_finish({"job": jid, "run": snap.get("run_id"), "text": "готово"})
+        fin = self.app.post_chat_finish({"job": jid, "run": snap.get("run_id"), "text": "готово",
+                                         "steps": ["PubMed: найдено 3", "скачан PDF: a.pdf"]})
         self.assertEqual(fin["message"]["kind"], "report" if snap.get("run_id") else "error")
+        self.assertEqual(fin["message"]["steps"], ["PubMed: найдено 3", "скачан PDF: a.pdf"])
         msgs = self.app.get_chat()["messages"]
         self.assertEqual(len(msgs), 2)
         self.assertEqual(msgs[0]["text"], "cancer")

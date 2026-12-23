@@ -27,9 +27,15 @@ def _heuristic_params(text: str) -> dict:
         p["oa_only"] = True
     if re.search(r"только\s+найти|без\s+скачивания|ничего\s+не\s+скачивай", t):
         p["no_download"] = True
-    m = re.search(r"(\d+)\s*(?:pdf|пдф)", t)
+    # количество: «скачай/найди N …» или «N PDF/статей/…» → ровно N (count) и потолок N
+    m = re.search(r"(?:скачай|скачать|загрузи|найди|найти|подбери|собери|нужно|надо)\s*(?:ровно\s*)?(\d+)", t)
+    if not m:
+        m = re.search(r"(\d+)\s*(?:pdf|пдф|статей|статьи|статью|публикаций|работ|papers)", t)
     if m:
-        p["max_downloads"] = int(m.group(1))
+        n = int(m.group(1))
+        if 0 < n <= 500:
+            p["count"] = n
+            p["max_downloads"] = n
     return p
 
 
@@ -136,6 +142,9 @@ class ChatDomain:
                     m["kind"] = "report" if data.get("run") else "error"
                     m["run"] = data.get("run")
                     m["text"] = str(data.get("text") or "")[:500]
+                    steps = data.get("steps")
+                    if isinstance(steps, list):
+                        m["steps"] = [str(s)[:300] for s in steps[:80] if isinstance(s, str)]
                     th["updated"] = int(time.time())
                     self._save_doc(doc)
                     return {"message": m}
@@ -154,6 +163,8 @@ class ChatDomain:
                 '{"goal": "...", "year_from": n, "year_to": n, "limit": n, "count": n, "max_downloads": n, '
                 '"oa_only": bool, "pdf_only": bool, "no_download": bool, "sources": ["pubmed", ...]}. '
                 "Include ONLY fields the user explicitly stated; goal = concise search topic. "
+                "If the user asks for N papers/articles/PDFs (find or download), set count=N AND max_downloads=N "
+                "(count = exact number of PDFs to download). limit is a per-source fetch cap, not a total. "
                 "sources only from: pubmed, europepmc, arxiv, openalex, crossref, semantic_scholar, core, doaj.",
                 text)
         except Exception:  # noqa: BLE001 — LLM не ответил: работаем с эвристикой и умолчаниями

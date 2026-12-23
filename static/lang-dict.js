@@ -4441,6 +4441,7 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Скачанные статьи ({}) — клик откроёт библиотеку ↔ Downloaded papers ({}) — click opens the library
 Цель и параметры одним сообщением… ↔ Goal and parameters in one message…
 Темы мини-языка, по одной на строку… ↔ Mini-language topics, one per line…
+Enter — отправить, Shift+Enter — новая строка ↔ Enter — send, Shift+Enter — new line
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open
