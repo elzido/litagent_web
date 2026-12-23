@@ -263,6 +263,50 @@
 
     <!-- ================= МОДУЛИ ================= -->
     <section class="page" id="page-modules">
+      <div class="seg" id="mod-area-seg" style="width:460px;max-width:100%;margin:0 0 16px"><div class="pill"></div>
+        <button type="button" data-modarea="catalog" class="active">Каталог</button>
+        <button type="button" data-modarea="builder">Конструктор</button>
+        <button type="button" data-modarea="shop">Магазин</button>
+        <button type="button" data-modarea="mine">Мои модули</button>
+      </div>
+      <div id="mod-builder" style="display:none">
+        <div class="panel"><h2>Новый модуль</h2>
+          <div class="grid g2">
+            <label class="field"><span class="fname">Название</span><input type="text" id="b-title" maxlength="120" placeholder="например: Индекс остятности"></label>
+            <label class="field"><span class="fname">Рубрика</span><select id="b-cat"></select></label>
+          </div>
+          <label class="field" style="margin-top:12px"><span class="fname">Описание</span><textarea id="b-desc" rows="2" placeholder="Что считает модуль и для чего"></textarea></label>
+          <h3>Входы</h3>
+          <div id="b-inputs"></div>
+          <button class="btn small" id="b-add-input">＋ Вход</button>
+          <h3>Функция compute(v) — код JavaScript</h3>
+          <textarea id="b-code" rows="8" class="code" spellcheck="false"></textarea>
+          <p class="hint">v — объект входов; верните объект результатов. Данные сайта — через мост (только чтение): <code style="font-family:var(--mono)">await LA.library()</code>, <code style="font-family:var(--mono)">LA.topics()</code>, <code style="font-family:var(--mono)">LA.state()</code>. Код исполняется в изолированном iframe.</p>
+          <div class="launch"><button class="btn primary" id="b-create">Создать модуль</button></div>
+        </div>
+        <div class="panel" id="b-editor" style="display:none">
+          <h2>Редактор: <span id="b-ed-title"></span> <span class="hint" id="b-ed-ver"></span></h2>
+          <div class="toolbar">
+            <button class="btn small" id="b-prev">Предпросмотр</button>
+            <select id="b-versions" title="История версий"></select>
+            <button class="btn small" id="b-rollback">Откатиться</button>
+            <button class="btn small primary" id="b-save">Сохранить версию</button>
+            <button class="btn small" id="b-publish">В магазин</button>
+            <button class="btn small danger" id="b-delete">Удалить</button>
+            <button class="btn small ghost" id="b-close">Закрыть</button>
+          </div>
+          <textarea id="b-html" rows="18" class="code" spellcheck="false"></textarea>
+          <iframe id="b-frame" sandbox="allow-scripts allow-forms allow-modals allow-downloads" style="display:none;width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:#12151b"></iframe>
+        </div>
+      </div>
+      <div id="mod-shop" style="display:none">
+        <div class="toolbar"><span class="hint" style="margin:0">Публикации аккаунтов; перед появлением в магазине их одобряет админ. Установка копирует модуль к вам — потом правится в конструкторе.</span>
+          <button class="btn small" id="shop-refresh">Обновить</button></div>
+        <div class="cards mod-cards" id="shop-list"></div>
+      </div>
+      <div id="mod-mine" style="display:none">
+        <div class="cards mod-cards" id="mine-list"></div>
+      </div>
       <div id="modules-catalog">
         <header><h1>Модули</h1><p class="sub">Инструменты исследователя: PRISMA-диаграммы, критерии PICOS, поисковые запросы, чеклисты.
           Работают прямо в браузере, ничего не отправляют на сервер — данные остаются на вашем компьютере.</p></header>
@@ -612,6 +656,8 @@
 <script src="/static/js/library.js"></script>
 <script src="/static/js/runs.js"></script>
 <script src="/static/js/modules.js"></script>
+<script src="/static/js/builder.js"></script>
+<script src="/static/js/shop.js"></script>
 <script src="/static/js/config.js"></script>
 <script src="/static/js/graph.js"></script>
 <script src="/static/js/accounts.js"></script>

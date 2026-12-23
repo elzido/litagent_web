@@ -29,13 +29,22 @@ function frameGo(url){
   const fr=$("#mod-frame");
   try{fr.contentWindow.location.replace(url);}catch(e){fr.src=url;}
 }
-async function loadModules(moduleId){
-  if(!modData)modData=await api("/api/modules");
-  if(moduleId){
-    if(!modData.modules.some(m=>m.id===moduleId)){toast("Модуль не найден: "+moduleId,"bad");showPage("modules");return;}
-    openModule(moduleId);return;
+async function loadModules(arg){
+  if(!modData){
+    modData=await api("/api/modules");
+    try{const my=await api("/api/my/modules");
+      my.modules.forEach(m=>modData.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
+        category_title:((modData.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
+    }catch(e){/* без аккаунта свои модули тоже есть; ошибка не ломает каталог */}
   }
-  $("#modules-catalog").style.display="";$("#module-view").style.display="none";
+  if(arg){
+    if(["catalog","builder","shop","mine"].includes(arg)){setModArea(arg);return;}
+    if(arg.startsWith("u_")){openUserModule(arg,"/api/my/modules/"+arg+"/page","мой модуль");return;}
+    if(arg.startsWith("s_")){openUserModule(arg,"/api/shop/"+arg.slice(2)+"/page","магазин");return;}
+    if(!modData.modules.some(m=>m.id===arg)){toast("Модуль не найден: "+arg,"bad");showPage("modules");return;}
+    openModule(arg);return;
+  }
+  setModArea("catalog");
   frameGo("about:blank");
   renderModCats();renderModules();
 }
@@ -57,7 +66,7 @@ function renderModules(){
   if(!list.length){$("#mod-list").innerHTML='<div class="empty" style="grid-column:1/-1">Ничего не нашлось — измените запрос или категорию.</div>';return;}
   $("#mod-list").innerHTML=list.map(m=>`<div class="card">
     <div class="mod-head"><span class="mod-ico">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
-      <div><div class="ct" title="${esc(m.title)}">${esc(m.title)}</div><div class="mod-cat" title="${esc(m.category_title)}">${esc(m.category_title)}</div></div></div>
+      <div><div class="ct" title="${esc(m.title)}">${esc(m.title)}</div><div class="mod-cat" title="${esc(m.category_title)}">${esc(m.category_title)}${m.user?' · <span class="st info">мой</span>':""}</div></div></div>
     <div class="cm">${esc(m.description)}</div>
     <div class="mod-feats">${m.features.slice(0,4).map(f=>`<span class="st info">${esc(f)}</span>`).join("")}${m.features.length>4?`<span class="st mute" title="${esc(m.features.slice(4).join(" · "))}">+${m.features.length-4}</span>`:""}</div>
     <div class="actions" style="margin-top:auto;padding-top:12px">
@@ -249,12 +258,32 @@ function applyDefaultViews(){
 }
 function openModule(id){
   const m=modData&&modData.modules.find(x=>x.id===id);
+  if(m&&m.user){openUserModule(id,"/api/my/modules/"+id+"/page","мой модуль");return;}
   $("#modules-catalog").style.display="none";$("#module-view").style.display="";
   $("#mod-view-title").textContent=m?m.title:"";
   $("#mod-newtab").href="/modules/"+encodeURIComponent(id)+(window.langQs?langQs():"");
+  $("#mod-frame").removeAttribute("sandbox");   // встроенные модули доверенные, им нужен same-origin
   frameGo("/modules/"+encodeURIComponent(id)+(window.langQs?langQs():""));
   if(location.hash!=="#modules/"+id)history.replaceState(null,"","#modules/"+id);
 }
+/* области страницы модулей: каталог / конструктор / магазин / мои */
+let modArea="catalog";
+function setModArea(a){
+  modArea=a;
+  $$("#mod-area-seg button").forEach(b=>b.classList.toggle("active",b.dataset.modarea===a));
+  $("#mod-area-seg .pill").style.transform=`translateX(${["catalog","builder","shop","mine"].indexOf(a)*100}%)`;
+  $("#modules-catalog").style.display=a==="catalog"?"":"none";
+  $("#mod-builder").style.display=a==="builder"?"":"none";
+  $("#mod-shop").style.display=a==="shop"?"":"none";
+  $("#mod-mine").style.display=a==="mine"?"":"none";
+  $("#module-view").style.display="none";
+  if(a==="builder")initBuilder();
+  if(a==="shop")renderShop();
+  if(a==="mine")renderMine();
+}
+$("#mod-area-seg").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-modarea]");if(b)setModArea(b.dataset.modarea);
+});
 $("#mod-cats").addEventListener("click",e=>{
   const b=e.target.closest("[data-modcat]");if(!b)return;
   modCat=b.dataset.modcat;renderModCats();renderModules();

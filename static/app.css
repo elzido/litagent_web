@@ -588,3 +588,9 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .chat-msg,.chat-msg.assistant{max-width:100%;width:100%}
   .chat-bar .seg{width:100%}
 }
+/* ---------- конструктор и магазин модулей ---------- */
+#mod-area-seg .pill{width:calc(25% - 3px)}
+textarea.code{font:12.5px/1.55 var(--mono);min-height:180px}
+.b-in input,.b-in select{width:100%}
+#mod-builder .grid.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){#mod-builder .grid.g4{grid-template-columns:1fr 1fr}}

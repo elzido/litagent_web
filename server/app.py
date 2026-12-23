@@ -409,6 +409,73 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def chat_clear(request: Request, data: dict = Depends(json_body)):
         return W(request).post_chat_clear()
 
+    # --- пользовательские модули: конструктор и магазин
+    def _who(request: Request):
+        u = getattr(request.state, "user", None)
+        return (u or {}).get("id", ""), (u or {}).get("email", ""), (u or {}).get("role") == "admin"
+
+    @api.get("/api/my/modules")
+    def my_modules(request: Request):
+        return W(request).get_my_modules()
+
+    @api.post("/api/my/modules")
+    def my_module_create(request: Request, data: dict = Depends(json_body)):
+        uid, email, _ = _who(request)
+        return W(request).post_my_module(data, author=email)
+
+    @api.get("/api/my/modules/{mid}")
+    def my_module_get(request: Request, mid: str):
+        return W(request).get_my_module(mid)
+
+    @api.post("/api/my/modules/{mid}")
+    def my_module_save(request: Request, mid: str, data: dict = Depends(json_body)):
+        return W(request).post_my_module_save(mid, data)
+
+    @api.post("/api/my/modules/{mid}/rollback")
+    def my_module_rollback(request: Request, mid: str, data: dict = Depends(json_body)):
+        return W(request).post_my_module_rollback(mid, data)
+
+    @api.delete("/api/my/modules/{mid}")
+    def my_module_delete(request: Request, mid: str):
+        return W(request).delete_my_module(mid)
+
+    @api.get("/api/my/modules/{mid}/page", include_in_schema=False)
+    def my_module_page(request: Request, mid: str):
+        return Response(W(request).get_my_module_page(mid), media_type="text/html; charset=utf-8")
+
+    @api.get("/api/shop")
+    def shop_get(request: Request):
+        uid, _, is_admin = _who(request)
+        return W(request).get_shop(uid, is_admin)
+
+    @api.post("/api/shop/publish/{mid}")
+    def shop_publish(request: Request, mid: str):
+        uid, email, _ = _who(request)
+        r = W(request).post_shop_publish(mid, uid, author=email)
+        if request.app.state.accounts is None:      # без аккаунтов модерации нет — публикуем сразу
+            W(request).post_shop_moderate(r["item"]["id"], {"action": "approve"})
+            r["item"]["status"] = "approved"
+        return r
+
+    @api.post("/api/shop/{sid}/moderate")
+    def shop_moderate(request: Request, sid: str, data: dict = Depends(json_body), admin=Depends(admin)):
+        return W(request).post_shop_moderate(sid, data)
+
+    @api.post("/api/shop/{sid}/install")
+    def shop_install(request: Request, sid: str):
+        uid, email, _ = _who(request)
+        return W(request).post_shop_install(sid, uid, author=email)
+
+    @api.delete("/api/shop/{sid}")
+    def shop_unpublish(request: Request, sid: str):
+        uid, _, is_admin = _who(request)
+        return W(request).post_shop_unpublish(sid, uid, is_admin)
+
+    @api.get("/api/shop/{sid}/page", include_in_schema=False)
+    def shop_page(request: Request, sid: str):
+        uid, _, is_admin = _who(request)
+        return Response(W(request).get_shop_page(sid, uid, is_admin), media_type="text/html; charset=utf-8")
+
     @api.post("/api/library/citations")
     def citations(request: Request, data: dict = Depends(json_body)):
         return W(request).post_citations(data)

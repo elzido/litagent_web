@@ -1144,6 +1144,52 @@ class TestChat(Tmp):
         self.assertEqual(m["role"], "assistant")
 
 
+class TestUserModules(Tmp):
+    """Конструктор модулей: версии и откат; магазин: премодерация и установка."""
+
+    def test_create_save_rollback(self):
+        r = self.app.post_my_module({"manifest": {"title": "Сумматор", "category": "other"},
+                                     "inputs": [{"name": "a", "label": "A", "type": "number", "default": "1"}],
+                                     "code": "return {s: v.a * 2};"}, author="t@e.org")
+        mid = r["id"]
+        self.assertRegex(mid, r"^u_[a-z0-9]{6,24}$")
+        self.assertIn("compute", r["html"])
+        self.assertIn("LA.library", r["html"])
+        r2 = self.app.post_my_module_save(mid, {"html": r["html"].replace("v.a * 2", "v.a * 3")})
+        self.assertEqual(r2["meta"]["version"], 2)
+        r3 = self.app.post_my_module_rollback(mid, {"version": 1})
+        self.assertEqual(r3["meta"]["version"], 3)
+        self.assertIn("v.a * 2", r3["html"])
+        self.assertEqual(len(self.app.get_my_modules()["modules"]), 1)
+        self.app.delete_my_module(mid)
+        self.assertEqual(self.app.get_my_modules()["modules"], [])
+
+    def test_shop_moderation_install(self):
+        mid = self.app.post_my_module({"manifest": {"title": "M", "category": "other"}}, author="a@e.org")["id"]
+        it = self.app.post_shop_publish(mid, "uid1", author="a@e.org")["item"]
+        self.assertEqual(it["status"], "pending")
+        self.assertEqual(self.app.get_shop("uid2")["items"], [])          # чужой pending не виден
+        self.assertEqual(len(self.app.get_shop("uid1")["items"]), 1)      # автор видит свой
+        self.app.post_shop_moderate(it["id"], {"action": "approve"})
+        self.assertEqual(len(self.app.get_shop("uid2")["items"]), 1)
+        inst = self.app.post_shop_install(it["id"], "uid2", author="b@e.org")
+        self.assertNotEqual(inst["id"], mid)
+        self.assertEqual(inst["manifest"]["title"], "M")
+        self.assertIn("a@e.org", self.app.get_my_module(inst["id"])["meta"]["origin"])
+        self.assertTrue(self.app.get_shop_page(it["id"], "uid2"))
+        self.app.post_shop_unpublish(it["id"], "uid1")
+        self.assertEqual(self.app.get_shop("uid2")["items"], [])
+
+    def test_shop_reject_and_guard(self):
+        mid = self.app.post_my_module({"manifest": {"title": "M2"}}, author="a@e.org")["id"]
+        it = self.app.post_shop_publish(mid, "uid1")["item"]
+        self.app.post_shop_moderate(it["id"], {"action": "reject"})
+        self.assertEqual(self.app.get_shop("uid2")["items"], [])
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_shop_install(it["id"], "uid2")
+        self.assertEqual(cm.exception.code, 404)
+
+
 class TestLLMProfiles(Tmp):
     """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
 

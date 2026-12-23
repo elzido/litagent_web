@@ -4381,6 +4381,53 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 годы: {}–{} ↔ years: {}–{}
 скачать ≤{} ↔ download ≤{}
 ровно {} PDF ↔ exactly {} PDFs
+Каталог ↔ Catalog
+Конструктор ↔ Builder
+Магазин ↔ Shop
+Мои модули ↔ My modules
+Новый модуль ↔ New module
+Рубрика ↔ Category
+Описание ↔ Description
+Входы ↔ Inputs
+＋ Вход ↔ ＋ Input
+Функция compute(v) — код JavaScript ↔ compute(v) function — JavaScript code
+Создать модуль ↔ Create module
+Редактор: ↔ Editor:
+Предпросмотр ↔ Preview
+Откатиться ↔ Roll back
+Сохранить версию ↔ Save version
+В магазин ↔ To shop
+Открыть ↔ Open
+Установить себе ↔ Install for me
+Одобрить ↔ Approve
+Отклонить ↔ Reject
+Снять ↔ Unpublish
+Обновить ↔ Refresh
+Публикации аккаунтов; перед появлением в магазине их одобряет админ. Установка копирует модуль к вам — потом правится в конструкторе. ↔ Account publications; an admin approves them before they appear in the shop. Installing copies the module to you — editable in the builder afterwards.
+Публикаций пока нет. Опубликуйте свой модуль из редактора конструктора. ↔ No publications yet. Publish your module from the builder editor.
+Своих модулей пока нет — создайте в конструкторе или установите из магазина. ↔ No own modules yet — create one in the builder or install from the shop.
+Модуль создан — откройте редактор, чтобы править код. ↔ Module created — open the editor to modify the code.
+Версия {} сохранена. ↔ Version {} saved.
+Откат выполнен (новая версия). ↔ Rolled back (new version).
+Откатиться? ↔ Roll back?
+Текущий код станет новой версией, выбранная — содержимым редактора. ↔ The current code becomes a new version; the selected one becomes the editor content.
+Удалить модуль? ↔ Delete module?
+Модуль и его версии будут удалены у вашего аккаунта. ↔ The module and its versions will be deleted from your account.
+Модуль удалён. ↔ Module deleted.
+Опубликовано в магазине. ↔ Published in the shop.
+Отправлено на модерацию админу. ↔ Sent to admin moderation.
+Одобрено. ↔ Approved.
+Отклонено. ↔ Rejected.
+Снять публикацию? ↔ Unpublish?
+Модуль исчезнет из магазина; установленные копии останутся. ↔ The module will disappear from the shop; installed copies remain.
+Публикация снята. ↔ Publication removed.
+Модуль установлен — он в «Мои модули», можно править. ↔ Module installed — it is in "My modules", editable.
+мой модуль ↔ my module
+магазин ↔ shop
+в магазине ↔ in shop
+на модерации ↔ in moderation
+отклонён ↔ rejected
+установок: {} ↔ installs: {}
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open

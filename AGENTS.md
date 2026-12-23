@@ -13,10 +13,20 @@ FastAPI + uvicorn (`requirements.txt`). Фронтенд — один файл `
 - Docker: `docker compose up -d --build` (том /data, PYTHONPATH=/app в образе).
 
 ## Архитектура (ключевое)
-- `server/app.py` — FastAPI-роуты, формат ошибок `{"error": ...}`; `server/state.py` — WebApp (логика API);
+- `server/app.py` — FastAPI-роуты, формат ошибок `{"error": ...}`; `server/state.py` — ядро WebApp
+  (конфиг, задачи, квоты) + доменные миксины: `chat.py` (диалог поиска), `library.py`, `runs.py`,
+  `graph.py`, `presets_sites.py`, `config_web.py`, `usermodules.py` (конструктор/магазин);
+  `server/argv.py` — CLI-аргументы из формы; `server/module_template.py` — шаблон генерируемого модуля;
   `server/jobs.py` — фоновые задачи по одной (подпроцесс `python -m server.runner`, лог, отмена SIGINT);
   `server/runner.py` — внутренний драйвер движка (manual/auto/check/download), НЕ пользовательская команда;
   `server/config.py` — TOML-редактор с валидацией.
+- Фронтенд без сборщиков: `static/index.html` — разметка, `static/app.css` — стили,
+  `static/js/*.js` — логика по секциям (порядок подключения в index.html, глобальные функции общие).
+- Поиск — диалог: лента сообщений, история в `chat.json` у аккаунта; параметры запроса: LLM из текста
+  (авто) + эвристика + панель умолчаний; отчёты — сообщения ленты (таблица кандидатов, скачивание).
+- Пользовательские модули: `my_modules/<id>/` у аккаунта (manifest+index.html+meta с версиями),
+  магазин `shop.json` в общем каталоге данных, премодерация админом; чужой код — sandbox-iframe
+  без same-origin, данные через мост postMessage (library/topics/state, только чтение).
 - `core/agent.py` — оркестрация; каждый запуск пишет `runs/<ID>/run.json`, `results.csv`, `candidates.json`.
 - `core/store.py` — библиотека: index.json, pdf/<источник>/, xml/, supp/, runs/.
 - `modules/` — реестр `api.py` сканирует папки; модуль = `<id>/manifest.json` + `index.html`

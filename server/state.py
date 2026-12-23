@@ -37,9 +37,10 @@ from .graph import GraphDomain
 from .library import LibraryDomain
 from .presets_sites import PresetsSitesDomain
 from .runs import RunsDomain
+from .usermodules import UserModulesDomain
 
 
-class WebApp(ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain):
+class WebApp(ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain, UserModulesDomain):
     """Состояние и логика веб-API: ядро (конфиг, задачи, квоты) + доменные миксины."""
     def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None,
                  base_config_path: str | Path | None = None):
