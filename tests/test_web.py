@@ -1143,6 +1143,21 @@ class TestChat(Tmp):
         m = self.app.post_chat_append({"kind": "note", "text": "скачивание запущено"})["message"]
         self.assertEqual(m["role"], "assistant")
 
+    def test_threads_archive_switch(self):
+        self.app.post_chat_append({"kind": "note", "text": "первый"})
+        t1 = self.app.get_chat()["active"]
+        r = self.app.post_chat_new()
+        t2 = r["active"]
+        self.assertNotEqual(t1, t2)
+        self.assertEqual(r["messages"], [])
+        self.app.post_chat_append({"kind": "note", "text": "второй"})
+        self.assertEqual(len(self.app.get_chat()["threads"]), 2)
+        sw = self.app.post_chat_switch({"id": t1})
+        self.assertEqual([m["text"] for m in sw["messages"]], ["первый"])
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_chat_switch({"id": "nope"})
+        self.assertEqual(cm.exception.code, 404)
+
 
 class TestUserModules(Tmp):
     """Конструктор модулей: версии и откат; магазин: премодерация и установка."""

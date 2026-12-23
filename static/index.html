@@ -82,6 +82,7 @@
           <button data-mode="auto" class="active">Авто (LLM)</button><button data-mode="manual">Ручной</button>
         </div>
         <button class="btn small" id="chat-settings">Настройки запроса</button>
+        <button class="btn small" id="chat-archive-btn">Архив</button>
         <button class="btn small ghost" id="chat-clear">Очистить ленту</button>
       </div>
       <div id="search-warn"></div>
@@ -89,7 +90,8 @@
         <b style="color:var(--teal)">Запрос из модуля</b> — он помещён в поле сообщения ниже. Проверьте его и отправьте.
         <button class="btn small ghost" id="picos-note-close" style="float:right">Понятно</button>
       </div>
-      <div id="chat-settings-panel" style="display:none">
+      <div class="chat-window">
+        <div id="chat-settings-panel" style="display:none">
       <div id="form-manual">
         <div class="panel">
           
@@ -182,8 +184,14 @@
       <div class="launch">
         <button class="btn" id="btn-check">Проверить источники и LLM</button>
       </div>
-      </div>
-      <div class="chat-window">
+        </div>
+        <div id="chat-archive" style="display:none">
+          <div class="toolbar" style="margin-bottom:10px">
+            <button class="btn small primary" id="chat-new">＋ Новый диалог</button>
+            <span class="hint" style="margin:0">Архив диалогов у вашего аккаунта — переключайтесь между запросами.</span>
+          </div>
+          <div id="chat-threads"></div>
+        </div>
         <div id="chat-log"></div>
         <div class="chat-composer">
           <textarea id="chat-input" rows="2" placeholder="Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF»"></textarea>

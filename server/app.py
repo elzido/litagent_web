@@ -409,6 +409,14 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def chat_clear(request: Request, data: dict = Depends(json_body)):
         return W(request).post_chat_clear()
 
+    @api.post("/api/chat/new")
+    def chat_new(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_new()
+
+    @api.post("/api/chat/switch")
+    def chat_switch(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_switch(data)
+
     # --- пользовательские модули: конструктор и магазин
     def _who(request: Request):
         u = getattr(request.state, "user", None)

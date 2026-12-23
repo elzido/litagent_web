@@ -18,14 +18,49 @@ function setChatMode(m){
     ?"Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF»"
     :"Темы мини-языка, по одной на строку: «graph neural networks; drug discovery | drug design; -review». Параметры — в настройках.";
 }
-$("#chat-settings").onclick=()=>{
-  const p=$("#chat-settings-panel");
-  p.style.display=p.style.display==="none"?"":"none";
-  $("#chat-settings").classList.toggle("primary",p.style.display!=="none");
+$("#chat-settings").onclick=()=>setChatView(chatView==="settings"?"log":"settings");
+$("#chat-archive-btn").onclick=()=>setChatView(chatView==="archive"?"log":"archive");
+/* виды внутри контура окна: лента / настройки запроса / архив диалогов */
+let chatView="log";
+function setChatView(v){
+  chatView=v;
+  $("#chat-settings-panel").style.display=v==="settings"?"":"none";
+  $("#chat-archive").style.display=v==="archive"?"":"none";
+  $("#chat-log").style.display=v==="log"?"":"none";
+  $("#chat-settings").classList.toggle("primary",v==="settings");
+  $("#chat-archive-btn").classList.toggle("primary",v==="archive");
+  if(v==="archive")renderArchive();
+  if(v==="log")chatScroll();
+}
+let chatThreads=[],chatActive=null;
+$("#chat-new").onclick=async()=>{
+  try{
+    const r=await api("/api/chat/new",{method:"POST",body:"{}"});
+    chatThreads=r.threads;chatActive=r.active;
+    $("#chat-log").innerHTML="";chatEmpty();setChatView("log");
+    toast("Новый диалог создан.","ok");
+  }catch(e){toast(e.message,"bad");}
 };
+function renderArchive(){
+  const box=$("#chat-threads");
+  box.innerHTML=(chatThreads||[]).slice().reverse().map(t=>`<button class="chat-thread${t.id===chatActive?" on":""}" data-thread="${esc(t.id)}">
+    <span class="t">${esc(t.title||"Диалог")}</span>
+    <span class="m">${t.count} сообщ. · ${new Date((t.updated||t.created)*1000).toLocaleString("ru")}</span></button>`).join("")
+    ||'<div class="hint">Архив пуст.</div>';
+  $$("[data-thread]",box).forEach(b=>b.onclick=async()=>{
+    try{
+      const r=await api("/api/chat/switch",{method:"POST",body:JSON.stringify({id:b.dataset.thread})});
+      chatActive=r.active;chatThreads=r.threads;
+      $("#chat-log").innerHTML="";
+      (r.messages||[]).forEach(m=>chatRender(m));
+      chatEmpty();setChatView("log");
+    }catch(e){toast(e.message,"bad");}
+  });
+}
 $("#chat-clear").onclick=async()=>{
   if(!await confirmBox("Очистить ленту?","История диалога будет удалена у вашего аккаунта. Библиотека и запуски не затрагиваются."))return;
-  try{await api("/api/chat/clear",{method:"POST",body:"{}"});$("#chat-log").innerHTML="";chatEmpty();toast("Лента очищена.","ok");}
+  try{await api("/api/chat/clear",{method:"POST",body:"{}"}).then(r=>{chatThreads=r.threads||chatThreads;});
+    $("#chat-log").innerHTML="";chatEmpty();toast("Лента очищена.","ok");}
   catch(e){toast(e.message,"bad");}
 };
 $$("#m-flags,#a-flags").forEach(c=>c.addEventListener("click",e=>{
@@ -88,9 +123,11 @@ async function loadSearch(){
     $("#picos-note").style.display="";
   }
   const d=await api("/api/chat");
+  chatThreads=d.threads||[];chatActive=d.active;
   $("#chat-log").innerHTML="";
   (d.messages||[]).forEach(m=>chatRender(m));
   chatEmpty();
+  setChatView("log");
   chatScroll();
   if(S.job&&S.job.state==="running"&&curJob!==S.job.id)attachJob(S.job.id);
 }
@@ -137,7 +174,9 @@ function chatRender(m){
       <span class="jt chat-title">${esc(m.text||"Задача…")}</span>
       <span class="num chat-elapsed"></span>
       <button class="btn small danger chat-cancel">Отменить</button></div>
-      <pre class="chat-console"></pre><div class="progress chat-progress"><div class="bar"></div></div>
+      <div class="chat-steps"></div>
+      <details class="adv chat-logfull"><summary>Полный лог</summary><pre class="chat-console"></pre></details>
+      <div class="progress chat-progress"><div class="bar"></div></div>
       <div class="chat-report"></div>`;
     $(".chat-cancel",el).onclick=()=>cancelJob(m.job);
   }else if(m.kind==="report"){
@@ -156,9 +195,22 @@ async function fillReport(box,runId){
   try{
     const run=await api("/api/runs/"+runId);
     box.innerHTML=reportHTML(run);
-    const cands=run.candidates||[];
-    if(cands.length)bindPickPanel(box,run.id,cands);
+    bindReport(box,run);
   }catch(e){box.innerHTML=`<p class="hint">Отчёт недоступен: ${esc(e.message)}</p>`;}
+}
+function bindReport(box,run){
+  const cands=run.candidates||[];
+  if(cands.length)bindPickPanel(box,run.id,cands);
+  $$("[data-dl-title]",box).forEach(b=>b.onclick=()=>gotoLibraryPaper(b.dataset.dlTitle));
+}
+/* клик по скачанной статье в отчёте → библиотека с фильтром по ней */
+function gotoLibraryPaper(title){
+  showPage("library");
+  $("#lib-q").value=title;
+  libShown=60;
+  renderLibrary();
+  const card=$("#lib-list .card");
+  if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
 }
 /* отчёт запуска как сообщение ленты: сводка + таблица кандидатов с выбором */
 function reportHTML(run){
@@ -174,6 +226,11 @@ function reportHTML(run){
   }
   if(m.target)html+=`<div class="stat"><b>${m.target.reached} из ${m.target.requested}</b>цель по PDF</div>`;
   html+=`</div><div class="launch" style="margin:10px 0"><a class="btn small" href="#runs/${esc(run.id)}" onclick="showPage('runs','${esc(run.id)}');return false">Полный отчёт</a></div>`;
+  const dl=(run.results||[]).filter(r=>["pdf","exists","xml"].includes(r.status));
+  if(dl.length){
+    html+=`<h3 style="margin:12px 0 8px">Скачанные статьи (${dl.length}) — клик откроёт библиотеку</h3><div class="chat-dl">`+
+      dl.map(r=>`<button class="chat-dl-item" data-dl-title="${esc(r.title)}">${statusBadge(r.status)}<span class="t">${esc(r.title)}</span><span class="y">${esc(r.year||"")}</span></button>`).join("")+`</div>`;
+  }
   if(cands.length){
     const untouched=cands.every(c=>!c.status);
     html+=untouched
@@ -191,6 +248,9 @@ async function sendChat(){
   try{
     const r=await api("/api/chat/message",{method:"POST",body:JSON.stringify({text,mode,params:chatParams()})});
     $("#chat-input").value="";
+    chatAutogrow();
+    chatThreads=r.threads||chatThreads;chatActive=r.active||chatActive;
+    setChatView("log");
     (r.messages||[]).forEach(m=>chatRender(m));
     chatScroll();
     attachJob(r.job.id);
@@ -198,6 +258,14 @@ async function sendChat(){
   finally{$("#chat-send").disabled=false;}
 }
 $("#chat-send").onclick=sendChat;
+/* поле ввода растёт под текст, чтобы описание было видно целиком */
+function chatAutogrow(){
+  const t=$("#chat-input");
+  t.style.height="auto";
+  const cap=window.matchMedia("(max-width:560px)").matches?window.innerHeight*0.45:140;
+  t.style.height=Math.min(t.scrollHeight,cap)+"px";
+}
+$("#chat-input").addEventListener("input",chatAutogrow);
 $("#chat-input").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendChat();}
 });
@@ -220,6 +288,7 @@ async function attachJob(id){
       chatRender(r.message);
     }catch(e){/* лента не обязательна для поллинга */}
   }
+  setChatView("log");
   chatScroll();
   pollJob();
 }
@@ -235,6 +304,15 @@ async function pollJob(){
       const nearBottom=con.scrollHeight-con.scrollTop-con.clientHeight<60;
       con.insertAdjacentHTML("beforeend",(con.childNodes.length?"\n":"")+j.lines.map(l=>`<span class="ln">${esc(l)}</span>`).join("\n"));
       if(nearBottom)con.scrollTop=con.scrollHeight;
+    }
+    const steps=$(".chat-steps",el);
+    if(steps&&j.lines.length){
+      const sum=j.lines.filter(l=>/найдено|уникальных|скачан|скачивание|ошибка|error|готово|отчёт|итог|✓|✗|pdf|xml/i.test(l));
+      if(sum.length){
+        steps.insertAdjacentHTML("beforeend",sum.map(l=>`<div class="chat-step">${esc(l)}</div>`).join(""));
+        while(steps.children.length>80)steps.firstChild.remove();
+        steps.scrollTop=steps.scrollHeight;
+      }
     }
     const t=$(".chat-title",el);if(t&&j.title)t.textContent=j.title;
     const kb=$(".chat-state",el);if(kb){kb.className="badge running chat-state";kb.textContent="идёт";}
@@ -258,14 +336,10 @@ async function pollJob(){
     const pr=$(".chat-progress",el);if(pr)pr.style.display="none";
     const cc=$(".chat-cancel",el);if(cc)cc.remove();
     const box=$(".chat-report",el);
-    if(run){box.innerHTML=reportHTML(run);const cands=run.candidates||[];if(cands.length)bindPickPanel(box,run.id,cands);}
+    if(run){box.innerHTML=reportHTML(run);bindReport(box,run);}
     else if(j.state==="error"){box.innerHTML="";}
-    const con=$(".chat-console",el);
-    if(con&&con.childNodes.length){
-      const det=document.createElement("details");
-      det.className="adv";det.innerHTML="<summary>Лог задачи</summary>";
-      con.replaceWith(det);det.append(con);
-    }else if(con)con.remove();
+    const det=$(".chat-logfull",el);
+    if(det&&!$(".chat-console",el).childNodes.length)det.remove();
   }
   if(run)toast(summary,"ok");
   curJob=null;

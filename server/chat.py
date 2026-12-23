@@ -1,4 +1,4 @@
-"""Диалог поиска: история у аккаунта, один запрос = цель + параметры, отчёты сообщениями."""
+"""Диалог поиска: архив тредов у аккаунта, один запрос = цель + параметры, отчёты сообщениями."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,8 @@ import time
 
 from .jobs import ApiError
 
-CHAT_MAX = 400          # сообщений в истории (хвост)
+CHAT_MAX = 400          # сообщений в треде (хвост)
+THREADS_MAX = 50        # тредов в архиве
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 
 
@@ -33,58 +34,111 @@ def _heuristic_params(text: str) -> dict:
 
 
 class ChatDomain:
-    """Миксин WebApp: диалог поиска (история, запросы, фиксация отчётов)."""
+    """Миксин WebApp: диалог поиска (архив тредов, запросы, фиксация отчётов)."""
 
     def _chat_file(self):
         return self.cwd / "chat.json"
 
-    def _load_chat(self) -> list:
+    def _load_doc(self) -> dict:
         try:
             d = json.loads(self._chat_file().read_text(encoding="utf-8"))
-            return d if isinstance(d, list) else []
         except (OSError, ValueError):
-            return []
+            d = None
+        if not isinstance(d, dict) or not isinstance(d.get("threads"), list):
+            # совместимость со старым форматом (плоский список сообщений)
+            old = d if isinstance(d, list) else []
+            d = {"threads": ([{"id": "t0", "title": "Диалог", "created": int(time.time()),
+                               "updated": int(time.time()), "messages": old}] if old else []),
+                 "active": "t0" if old else None}
+        return d
 
-    def _save_chat(self, msgs: list) -> None:
-        msgs = msgs[-CHAT_MAX:]
+    def _save_doc(self, doc: dict) -> None:
+        doc["threads"] = doc["threads"][-THREADS_MAX:]
+        for t in doc["threads"]:
+            t["messages"] = t.get("messages", [])[-CHAT_MAX:]
         tmp = self._chat_file().with_suffix(".tmp")
-        tmp.write_text(json.dumps(msgs, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(tmp, self._chat_file())
 
-    def _chat_append(self, msg: dict) -> dict:
-        msgs = self._load_chat()
-        msg = {"id": f"m{int(time.time() * 1000)}{len(msgs)}", "ts": int(time.time()), **msg}
-        msgs.append(msg)
-        self._save_chat(msgs)
+    def _threads_summary(self, doc: dict) -> list:
+        return [{"id": t["id"], "title": t.get("title", ""), "created": t.get("created", 0),
+                 "updated": t.get("updated", 0), "count": len(t.get("messages", []))}
+                for t in doc["threads"]]
+
+    def _active(self, doc: dict, create_title: str | None = None) -> dict | None:
+        th = next((t for t in doc["threads"] if t["id"] == doc.get("active")), None)
+        if th is None and create_title is not None:
+            th = {"id": "t" + os.urandom(4).hex(), "title": create_title[:60] or "Диалог",
+                  "created": int(time.time()), "updated": int(time.time()), "messages": []}
+            doc["threads"].append(th)
+            doc["active"] = th["id"]
+        return th
+
+    def _append(self, doc: dict, th: dict, msg: dict) -> dict:
+        msg = {"id": f"m{int(time.time() * 1000)}{len(th['messages'])}", "ts": int(time.time()), **msg}
+        th["messages"].append(msg)
+        th["updated"] = int(time.time())
+        self._save_doc(doc)
         return msg
 
     def get_chat(self) -> dict:
-        return {"messages": self._load_chat()}
+        doc = self._load_doc()
+        th = self._active(doc)
+        return {"messages": th["messages"] if th else [], "threads": self._threads_summary(doc),
+                "active": doc.get("active")}
+
+    def post_chat_new(self) -> dict:
+        doc = self._load_doc()
+        th = {"id": "t" + os.urandom(4).hex(), "title": "Новый диалог",
+              "created": int(time.time()), "updated": int(time.time()), "messages": []}
+        doc["threads"].append(th)
+        doc["active"] = th["id"]
+        self._save_doc(doc)
+        return {"thread": th["id"], "messages": [], "threads": self._threads_summary(doc), "active": th["id"]}
+
+    def post_chat_switch(self, data: dict) -> dict:
+        doc = self._load_doc()
+        tid = data.get("id")
+        th = next((t for t in doc["threads"] if t["id"] == tid), None)
+        if not th:
+            raise ApiError(404, "Нет такого диалога в архиве.")
+        doc["active"] = tid
+        self._save_doc(doc)
+        return {"active": tid, "messages": th["messages"], "threads": self._threads_summary(doc)}
 
     def post_chat_clear(self) -> dict:
-        self._save_chat([])
-        return {"messages": []}
+        doc = self._load_doc()
+        th = self._active(doc)
+        if th:
+            th["messages"] = []
+            th["updated"] = int(time.time())
+            self._save_doc(doc)
+        return {"messages": [], "threads": self._threads_summary(doc), "active": doc.get("active")}
 
     def post_chat_append(self, data: dict) -> dict:
         """Сообщение ассистента без запуска поиска: прогресс задачи скачивания, заметки."""
         kind = data.get("kind") or "note"
         if kind not in ("progress", "note", "error"):
             raise ApiError(400, "kind: progress|note|error.")
-        return {"message": self._chat_append({"role": "assistant", "kind": kind,
-                                              "text": str(data.get("text") or "")[:500],
-                                              "job": data.get("job"), "run": data.get("run")})}
+        doc = self._load_doc()
+        th = self._active(doc, create_title="Диалог")
+        return {"message": self._append(doc, th, {"role": "assistant", "kind": kind,
+                                                 "text": str(data.get("text") or "")[:500],
+                                                 "job": data.get("job"), "run": data.get("run")})}
 
     def post_chat_finish(self, data: dict) -> dict:
         """Задача дошла до конца: прогресс-сообщение становится отчётом (или ошибкой)."""
         jid = data.get("job")
-        msgs = self._load_chat()
-        for m in msgs:
-            if m.get("job") == jid and m.get("kind") == "progress":
-                m["kind"] = "report" if data.get("run") else "error"
-                m["run"] = data.get("run")
-                m["text"] = str(data.get("text") or "")[:500]
-                self._save_chat(msgs)
-                return {"message": m}
+        doc = self._load_doc()
+        for th in doc["threads"]:
+            for m in th["messages"]:
+                if m.get("job") == jid and m.get("kind") == "progress":
+                    m["kind"] = "report" if data.get("run") else "error"
+                    m["run"] = data.get("run")
+                    m["text"] = str(data.get("text") or "")[:500]
+                    th["updated"] = int(time.time())
+                    self._save_doc(doc)
+                    return {"message": m}
         raise ApiError(404, "Нет сообщения прогресса с такой задачей.")
 
     def _extract_params(self, text: str) -> dict:
@@ -132,10 +186,15 @@ class ChatDomain:
         else:
             payload["mode"] = "manual"
             payload["topics"] = [ln.strip() for ln in text.split("\n") if ln.strip()]
-        user = self._chat_append({"role": "user", "kind": "request", "text": text[:2000], "mode": mode,
-                                  "params": {k: v for k, v in payload.items()
-                                             if k not in ("mode", "goal", "topics") and v not in (None, "", [], {})}})
+        doc = self._load_doc()
+        th = self._active(doc, create_title=text)
+        if th.get("title") in ("", "Новый диалог", "Диалог"):
+            th["title"] = text[:60]
+        user = self._append(doc, th, {"role": "user", "kind": "request", "text": text[:2000], "mode": mode,
+                                      "params": {k: v for k, v in payload.items()
+                                                 if k not in ("mode", "goal", "topics") and v not in (None, "", [], {})}})
         job = self.post_search(payload)["job"]
-        prog = self._chat_append({"role": "assistant", "kind": "progress", "job": job["id"],
-                                  "text": "Ищу статьи…" if mode == "auto" else "Ищу по темам…"})
-        return {"messages": [user, prog], "job": job}
+        prog = self._append(doc, th, {"role": "assistant", "kind": "progress", "job": job["id"],
+                                      "text": "Ищу статьи…" if mode == "auto" else "Ищу по темам…"})
+        return {"messages": [user, prog], "job": job, "active": doc["active"],
+                "threads": self._threads_summary(doc)}
