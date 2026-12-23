@@ -14,10 +14,16 @@ function setChatMode(m){
   $$("#mode-seg button").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));
   $("#form-manual").style.display=mode==="manual"?"":"none";
   $("#form-auto").style.display=mode==="auto"?"":"none";
-  $("#chat-input").placeholder=mode==="auto"
-    ?"Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF»"
-    :"Темы мини-языка, по одной на строку: «graph neural networks; drug discovery | drug design; -review». Параметры — в настройках.";
+  chatPlaceholder();
 }
+/* на телефоне плейсхолдер короче и мельче — иначе не влезает в поле */
+function chatPlaceholder(){
+  const mob=window.matchMedia("(max-width:560px)").matches;
+  $("#chat-input").placeholder=mode==="auto"
+    ?(mob?"Цель и параметры одним сообщением…":"Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF»")
+    :(mob?"Темы мини-языка, по одной на строку…":"Темы мини-языка, по одной на строку: «graph neural networks; drug discovery | drug design; -review». Параметры — в настройках.");
+}
+window.addEventListener("resize",chatPlaceholder);
 $("#chat-settings").onclick=()=>setChatView(chatView==="settings"?"log":"settings");
 $("#chat-archive-btn").onclick=()=>setChatView(chatView==="archive"?"log":"archive");
 /* виды внутри контура окна: лента / настройки запроса / архив диалогов */
@@ -309,7 +315,8 @@ async function pollJob(){
     if(steps&&j.lines.length){
       const sum=j.lines.filter(l=>/найдено|уникальных|скачан|скачивание|ошибка|error|готово|отчёт|итог|✓|✗|pdf|xml/i.test(l));
       if(sum.length){
-        steps.insertAdjacentHTML("beforeend",sum.map(l=>`<div class="chat-step">${esc(l)}</div>`).join(""));
+        const cls=l=>/ошибка|error|✗|failed/i.test(l)?"bad":/скачан|✓|pdf|xml/i.test(l)?"ok":/найдено|уникальных|итог|готово/i.test(l)?"info":"";
+        steps.insertAdjacentHTML("beforeend",sum.map(l=>`<div class="chat-step ${cls(l)}">${esc(l)}</div>`).join(""));
         while(steps.children.length>80)steps.firstChild.remove();
         steps.scrollTop=steps.scrollHeight;
       }
