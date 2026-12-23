@@ -97,14 +97,14 @@ async function openRun(id,noNav){
   const rep=$("#run-repeat");
   if(rep)rep.onclick=()=>{
     showPage("search");
-    if(m.mode==="auto"&&m.goal)$("#a-goal").value=m.goal;
-    else if(m.topics&&m.topics.length)$("#m-topics").value=m.topics.join("\n");
+    if(m.mode==="auto"&&m.goal){setChatMode("auto");$("#chat-input").value=m.goal;}
+    else if(m.topics&&m.topics.length){setChatMode("manual");$("#chat-input").value=m.topics.join("\n");}
     if(m.sources&&m.sources.length)$$(".chips [data-src]").forEach(b=>b.classList.toggle("on",m.sources.includes(b.dataset.src)));
     const n=m.nums||{};
     if(n.year_from)$("#m-year-from").value=n.year_from;
     if(n.year_to)$("#m-year-to").value=n.year_to;
     if(n.limit)$("#m-limit").value=n.limit;
     if(n.count)$("#m-count").value=n.count;
-    toast("Параметры запуска подставлены в форму поиска","ok");
+    toast("Параметры запуска подставлены в настройки и сообщение поиска","ok");
   };
 }

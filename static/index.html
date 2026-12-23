@@ -76,24 +76,23 @@
   <main id="main">
     <!-- ================= ПОИСК ================= -->
     <section class="page" id="page-search">
-      <header><h1>Поиск</h1><p class="sub">Три шага: задайте запрос → агент найдёт статьи в научных базах → отметьте нужные и скачайте только их.
-        Ручной режим — запросы задаёте вы. Авто — цель на естественном языке, план строит LLM.</p></header>
+      <header><h1>Поиск</h1><p class="sub">Диалог с агентом: один запрос — цель и параметры. Отчёт о поиске и скачивании приходит сообщением в ленту.</p></header>
+      <div class="chat-bar">
+        <div class="seg" id="mode-seg" style="margin-bottom:0"><div class="pill"></div>
+          <button data-mode="auto" class="active">Авто (LLM)</button><button data-mode="manual">Ручной</button>
+        </div>
+        <button class="btn small" id="chat-settings">Настройки запроса</button>
+        <button class="btn small ghost" id="chat-clear">Очистить ленту</button>
+      </div>
       <div id="search-warn"></div>
       <div id="picos-note" class="probe-out" style="display:none;margin-top:0">
-        <b style="color:var(--teal)">Запрос из модуля</b> — он записан в поле «Темы» ниже. Проверьте его и запустите поиск.
+        <b style="color:var(--teal)">Запрос из модуля</b> — он помещён в поле сообщения ниже. Проверьте его и отправьте.
         <button class="btn small ghost" id="picos-note-close" style="float:right">Понятно</button>
       </div>
-      <div class="seg" id="mode-seg"><div class="pill"></div>
-        <button data-mode="manual" class="active">Ручной</button><button data-mode="auto">Авто (LLM)</button>
-      </div>
-
+      <div id="chat-settings-panel" style="display:none">
       <div id="form-manual">
         <div class="panel">
-          <div class="field">
-            <span class="fname">Темы — по одной на строку</span>
-            <textarea id="m-topics" rows="3" placeholder="graph neural networks; drug discovery | drug design; -review"></textarea>
-            <span class="fhelp">Мини-язык: «;» или «,» — И, «|» — ИЛИ внутри группы, «-слово» — исключить. Многословные термины становятся фразами.</span>
-          </div>
+          
           <div class="grid g2" style="margin-top:13px">
             <div class="field"><span class="fname">Пресет</span><select id="m-preset"><option value="">— без пресета —</option></select>
               <span class="fhelp">Параметры пресета дополняются полями формы.</span></div>
@@ -181,23 +180,13 @@
       </div>
 
       <div class="launch">
-        <button class="btn primary" id="btn-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          Искать</button>
         <button class="btn" id="btn-check">Проверить источники и LLM</button>
       </div>
-
-      <div class="panel" id="job" style="display:none;margin-top:18px">
-        <div class="job-head">
-          <span class="badge manual" id="job-kind">manual</span>
-          <span class="jt" id="job-title"></span>
-          <span class="badge running" id="job-state">идёт</span>
-          <span class="num" id="job-elapsed" style="color:var(--muted);font-size:12.5px"></span>
-          <button class="btn small danger" id="btn-cancel">Отменить</button>
-        </div>
-        <pre id="console"></pre>
-        <div class="progress" id="job-progress"><div class="bar"></div></div>
-        <div id="job-result"></div>
+      </div>
+      <div id="chat-log"></div>
+      <div class="chat-composer">
+        <textarea id="chat-input" rows="2" placeholder="Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF»"></textarea>
+        <button class="btn primary" id="chat-send">Отправить</button>
       </div>
     </section>
 

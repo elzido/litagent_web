@@ -366,7 +366,7 @@ PDF: {} ↔ PDFs: {}
 Только с PDF ↔ PDFs only
 Проверка запущена ↔ Check started
 Пресет запущен ↔ Preset started
-Параметры запуска подставлены в форму поиска ↔ Run parameters filled into the search form
+Параметры запуска подставлены в настройки и сообщение поиска ↔ Run parameters filled into the search settings and message
 Кэш и логи ↔ Cache and logs
 Только файлы ↔ Files only
 Удаление необратимо. Удалить {} статей вместе с файлами? ↔ Deletion is permanent. Delete {} articles together with files?
@@ -4357,6 +4357,30 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 статей: ↔ papers:
 Настройки ↔ Settings
 Настройки, пресеты и свои сайты — всё для вашего аккаунта. ↔ Settings, presets and custom sites — everything for your account.
+Диалог с агентом: один запрос — цель и параметры. Отчёт о поиске и скачивании приходит сообщением в ленту. ↔ A dialog with the agent: one request carries the goal and the parameters. The search and download report arrives as a message in the feed.
+Настройки запроса ↔ Request settings
+Очистить ленту ↔ Clear feed
+Очистить ленту? ↔ Clear the feed?
+История диалога будет удалена у вашего аккаунта. Библиотека и запуски не затрагиваются. ↔ The dialog history will be deleted from your account. Library and runs are not affected.
+Лента очищена. ↔ Feed cleared.
+Отправить ↔ Send
+Напишите запрос. ↔ Write a request.
+Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF» ↔ Goal and parameters in one message: "find papers on graph neural networks 2020–2024, OA only, download 20 PDFs"
+Темы мини-языка, по одной на строку: «graph neural networks; drug discovery | drug design; -review». Параметры — в настройках. ↔ Mini-language topics, one per line: "graph neural networks; drug discovery | drug design; -review". Parameters — in settings.
+Запрос из модуля ↔ Request from a module
+— он помещён в поле сообщения ниже. Проверьте его и отправьте. ↔ — it was placed into the message field below. Review it and send.
+Выберите статьи для скачивания ↔ Select papers to download
+Полный отчёт ↔ Full report
+Лог задачи ↔ Job log
+Загружаю отчёт… ↔ Loading report…
+Отчёт недоступен: {} ↔ Report unavailable: {}
+Ищу статьи… ↔ Searching papers…
+Ищу по темам… ↔ Searching by topics…
+Задача… ↔ Job…
+Задача отменена. ↔ Job cancelled.
+годы: {}–{} ↔ years: {}–{}
+скачать ≤{} ↔ download ≤{}
+ровно {} PDF ↔ exactly {} PDFs
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open

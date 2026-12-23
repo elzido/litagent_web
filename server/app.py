@@ -388,6 +388,27 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def graph_topics_suggest(request: Request, data: dict = Depends(json_body)):
         return W(request).post_graph_topics_suggest()
 
+    # --- диалог поиска
+    @api.get("/api/chat")
+    def chat_get(request: Request):
+        return W(request).get_chat()
+
+    @api.post("/api/chat/message")
+    def chat_message(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_message(data)
+
+    @api.post("/api/chat/append")
+    def chat_append(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_append(data)
+
+    @api.post("/api/chat/finish")
+    def chat_finish(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_finish(data)
+
+    @api.post("/api/chat/clear")
+    def chat_clear(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_clear()
+
     @api.post("/api/library/citations")
     def citations(request: Request, data: dict = Depends(json_body)):
         return W(request).post_citations(data)

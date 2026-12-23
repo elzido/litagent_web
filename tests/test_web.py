@@ -1103,6 +1103,47 @@ class TestGraph(Tmp):
         self.assertEqual(r["topics"][0]["include"], [a, b])
 
 
+class TestChat(Tmp):
+    """Диалог поиска: история, запрос с параметрами, фиксация отчёта."""
+
+    def test_heuristic_params(self):
+        from server.chat import _heuristic_params
+        p = _heuristic_params("найди GNN 2020-2024, только OA, скачай 20 PDF")
+        self.assertEqual(p["year_from"], 2020)
+        self.assertEqual(p["year_to"], 2024)
+        self.assertTrue(p["oa_only"])
+        self.assertEqual(p["max_downloads"], 20)
+        self.assertEqual(_heuristic_params("просто тема"), {})
+
+    def test_message_and_finish(self):
+        r = self.app.post_chat_message({"text": "cancer", "mode": "manual",
+                                        "params": {"dry_run": True, "sources": ["pubmed"]}})
+        self.assertEqual([m["kind"] for m in r["messages"]], ["request", "progress"])
+        jid = r["job"]["id"]
+        repo = str(Path(__file__).resolve().parents[1])
+        with mock.patch.dict(os.environ, {"PYTHONPATH": repo + os.pathsep + os.environ.get("PYTHONPATH", "")}):
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < 30:
+                snap = self.app.get_job(jid)
+                if snap["state"] != "running":
+                    break
+                time.sleep(0.1)
+        self.assertEqual(snap["state"], "done", "\n".join(snap["lines"]))
+        fin = self.app.post_chat_finish({"job": jid, "run": snap.get("run_id"), "text": "готово"})
+        self.assertEqual(fin["message"]["kind"], "report" if snap.get("run_id") else "error")
+        msgs = self.app.get_chat()["messages"]
+        self.assertEqual(len(msgs), 2)
+        self.assertEqual(msgs[0]["text"], "cancer")
+        self.assertEqual(self.app.post_chat_clear()["messages"], [])
+
+    def test_append_validation(self):
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_chat_append({"kind": "request"})
+        self.assertEqual(cm.exception.code, 400)
+        m = self.app.post_chat_append({"kind": "note", "text": "скачивание запущено"})["message"]
+        self.assertEqual(m["role"], "assistant")
+
+
 class TestLLMProfiles(Tmp):
     """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
 

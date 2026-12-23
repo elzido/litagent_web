@@ -31,6 +31,7 @@ RUN_ID_RE = re.compile(r"^\d{8}-\d{6}$")
 MAX_BODY = 2 * 1024 * 1024
 
 from .argv import build_search_argv, web_search_params
+from .chat import ChatDomain
 from .config_web import ConfigDomain, _env_defaults, _user_cfg
 from .graph import GraphDomain
 from .library import LibraryDomain
@@ -38,7 +39,7 @@ from .presets_sites import PresetsSitesDomain
 from .runs import RunsDomain
 
 
-class WebApp(GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain):
+class WebApp(ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain):
     """Состояние и логика веб-API: ядро (конфиг, задачи, квоты) + доменные миксины."""
     def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None,
                  base_config_path: str | Path | None = None):
@@ -145,6 +146,23 @@ class WebApp(GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigD
             "job": self._user_job_summary(),
             "account": self.account_manager.public_user(self.account_user) if self.account_manager and self.account_user else None,
         }
+
+    def _llm_client(self):
+        """LLM-клиент из конфига (общий для графа и диалога поиска)."""
+        from core.llm import LLM, gigachat_key
+        cfg = self.cfg()
+        c = cfg["llm"]
+        if c["provider"] == "none":
+            raise ApiError(409, "LLM не настроен — включите провайдера (openai/gigachat/ollama) в конфиге.")
+        api_key = c.get("api_key") or None
+        if c["provider"] == "gigachat":
+            k = cfg.get("keys", {})
+            if k.get("gigachat_client_id") and k.get("gigachat_client_secret"):
+                api_key = gigachat_key(k["gigachat_client_id"], k["gigachat_client_secret"])
+            else:
+                api_key = k.get("gigachat") or api_key
+        return LLM(c["provider"], c["base_url"] or None, c["model"] or None, api_key=api_key,
+                   scope=c.get("scope") or "GIGACHAT_API_PERS", ca_bundle=c.get("ca_bundle") or None)
 
     def _llm_info(self, cfg: dict) -> dict:
         c = cfg.get("llm", {})

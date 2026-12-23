@@ -109,24 +109,11 @@ class GraphDomain:
 
     def _graph_llm(self):
         """LLM и список статей для предложений графа (общее для связей и тем)."""
-        from core.llm import LLM, gigachat_key
-        cfg = self.cfg()
-        c = cfg["llm"]
-        if c["provider"] == "none":
-            raise ApiError(409, "LLM не настроен — включите провайдера (openai/gigachat/ollama) в конфиге.")
+        llm = self._llm_client()
         lib = Library(self.library_root())
         recs = [(pk, e) for pk, e in lib.records.items() if e.get("title")][:60]
         if len(recs) < 2:
             raise ApiError(400, "Мало статей для предложений (нужно хотя бы 2).")
-        api_key = c.get("api_key") or None
-        if c["provider"] == "gigachat":
-            k = cfg.get("keys", {})
-            if k.get("gigachat_client_id") and k.get("gigachat_client_secret"):
-                api_key = gigachat_key(k["gigachat_client_id"], k["gigachat_client_secret"])
-            else:
-                api_key = k.get("gigachat") or api_key
-        llm = LLM(c["provider"], c["base_url"] or None, c["model"] or None, api_key=api_key,
-                  scope=c.get("scope") or "GIGACHAT_API_PERS", ca_bundle=c.get("ca_bundle") or None)
         listing = "\n".join(
             f"{i}. {e.get('title','')} | keywords: {', '.join((e.get('keywords') or [])[:8])} | {(e.get('abstract') or '')[:200]}"
             for i, (pk, e) in enumerate(recs))
