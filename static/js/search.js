@@ -25,7 +25,7 @@ $("#chat-settings").onclick=()=>{
 };
 $("#chat-clear").onclick=async()=>{
   if(!await confirmBox("Очистить ленту?","История диалога будет удалена у вашего аккаунта. Библиотека и запуски не затрагиваются."))return;
-  try{await api("/api/chat/clear",{method:"POST",body:"{}"});$("#chat-log").innerHTML="";toast("Лента очищена.","ok");}
+  try{await api("/api/chat/clear",{method:"POST",body:"{}"});$("#chat-log").innerHTML="";chatEmpty();toast("Лента очищена.","ok");}
   catch(e){toast(e.message,"bad");}
 };
 $$("#m-flags,#a-flags").forEach(c=>c.addEventListener("click",e=>{
@@ -90,11 +90,22 @@ async function loadSearch(){
   const d=await api("/api/chat");
   $("#chat-log").innerHTML="";
   (d.messages||[]).forEach(m=>chatRender(m));
+  chatEmpty();
   chatScroll();
   if(S.job&&S.job.state==="running"&&curJob!==S.job.id)attachJob(S.job.id);
 }
 $("#picos-note-close").onclick=()=>{$("#picos-note").style.display="none";};
 /* ---------- лента ---------- */
+const CHAT_LOGO='<svg width="54" height="54" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M5 8.5c4-2.2 8-2.2 12 0v17c-4-2.2-8-2.2-12 0v-17z" stroke="#e2b04a" stroke-width="1.6" fill="rgba(226,176,74,.09)"/><path d="M29 8.5c-4-2.2-8-2.2-12 0v17c4-2.2 8-2.2 12 0v-17z" stroke="#e2b04a" stroke-width="1.6" fill="rgba(226,176,74,.09)"/><path d="M17 3.2l1.1 2.6 2.6 1.1-2.6 1.1L17 10.6l-1.1-2.6-2.6-1.1 2.6-1.1L17 3.2z" fill="#e2b04a"/></svg>';
+function chatEmpty(){
+  const l=$("#chat-log");
+  const e=$("#chat-empty");
+  if(!l.querySelector(".chat-msg")){
+    if(!e)l.innerHTML=`<div id="chat-empty" class="chat-empty">${CHAT_LOGO}
+      <div class="t1">Начните диалог с агентом</div>
+      <div class="t2">Опишите цель поиска и параметры одним сообщением — агент найдёт статьи и пришлёт отчёт сюда. Пример: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF».</div></div>`;
+  }else if(e)e.remove();
+}
 function chatScroll(){const l=$("#chat-log");l.scrollTop=l.scrollHeight;}
 function chatBubble(m){
   const el=document.createElement("div");
@@ -138,6 +149,7 @@ function chatRender(m){
   }else{
     el.innerHTML=`<div class="chat-text">${esc(m.text||"")}</div>`;
   }
+  chatEmpty();
   return el;
 }
 async function fillReport(box,runId){
