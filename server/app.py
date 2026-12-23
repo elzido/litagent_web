@@ -61,7 +61,7 @@ async def json_body(request: Request) -> dict:
 def _is_public(path: str) -> bool:
     """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth."""
     return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/module-mobile.css", "/api/modules")
-            or path.startswith("/modules/") or path.startswith("/api/auth/"))
+            or path.startswith("/modules/") or path.startswith("/api/auth/") or path.startswith("/static/"))
 
 
 def _secure(request: Request) -> bool:
@@ -183,6 +183,18 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     @api.get("/module-mobile.css", include_in_schema=False)
     def module_mobile_css():
         return Response((STATIC_DIR / "module-mobile.css").read_bytes(), media_type="text/css; charset=utf-8")
+
+    @api.get("/static/{rel:path}", include_in_schema=False)
+    def static_files(rel: str):
+        """Ассеты фронта (css/js по секциям) — публичные, без входа."""
+        p = (STATIC_DIR / rel).resolve()
+        if not p.is_file() or STATIC_DIR.resolve() not in p.parents:
+            raise ApiError(404, "Нет такого файла.")
+        ctype = {".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml",
+                 ".png": "image/png", ".woff2": "font/woff2"}.get(p.suffix, "application/octet-stream")
+        if ctype.startswith(("text/", "application/javascript")):
+            ctype += "; charset=utf-8"
+        return Response(p.read_bytes(), media_type=ctype)
 
     @api.get("/files/{rel:path}", include_in_schema=False)
     def files(rel: str, request: Request):
