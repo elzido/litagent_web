@@ -651,6 +651,23 @@ body:has(#page-search.active) #main{padding-bottom:14px}
   .chat-report .src-tag{white-space:normal;overflow-wrap:anywhere}
   #lib-list .card{min-width:0;max-width:100%}
   #lib-list .ca,#lib-list .ra{overflow-wrap:anywhere}
+  /* таблицы → карточки по ширине экрана: горизонтального скролла на телефоне нет */
+  .tbl-wrap{overflow-x:visible;border:none;background:none}
+  .tbl-wrap table{min-width:0!important;width:100%;display:block}
+  .tbl-wrap thead{display:none}
+  .tbl-wrap tbody{display:block}
+  .tbl-wrap tr{display:block;position:relative;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg1);padding:10px 42px 10px 12px;margin-bottom:8px}
+  .tbl-wrap tr.picked{background:var(--accent-soft)}
+  .tbl-wrap td{display:inline-block;border:none;padding:1px 8px 1px 0;vertical-align:top;font-size:12px}
+  .tbl-wrap td[data-th]::before{content:attr(data-th) ": ";color:var(--muted);font-size:11px}
+  .tbl-wrap td[data-th=""]::before{content:none}
+  .tbl-wrap td:has(.rt){display:block;padding:4px 0 2px}
+  .tbl-wrap td:has(.src-tag){display:block;padding:2px 0}
+  .tbl-wrap td[data-th="Запрос"],.tbl-wrap td[data-th="Примечание"]{display:block;overflow-wrap:anywhere;padding:2px 0}
+  .tbl-wrap td:has(.pick-check){position:absolute;top:10px;right:10px;padding:0}
+  .tbl-wrap td.num{color:var(--muted)}
+  .tbl-wrap .rt{font-size:13px}
 }
 /* ---------- конструктор и магазин модулей ---------- */
 #mod-area-seg .pill{width:calc(25% - 3px)}

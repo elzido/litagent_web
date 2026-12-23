@@ -82,8 +82,8 @@ async function openRun(id,noNav){
     h+='<div class="panel"><h2>Запросы к источникам</h2><div class="tbl-wrap"><table><thead><tr><th>Источник</th><th>Запрос</th><th>Найдено / взято / после фильтра</th><th>Примечание</th></tr></thead><tbody>';
     for(const q of qs){
       const note=q.error?`<span class="st bad">${esc(q.error)}</span>`:q.skipped?`<span class="st mute">${esc(q.skipped)}</span>`:q.translation?esc(q.translation):"";
-      h+=`<tr><td><span class="src-tag">${esc(q.source)}</span></td><td style="font-family:var(--mono);font-size:12px">${esc(q.spec||"")}</td>
-        <td class="num">${q.found??"—"} / ${q.fetched??"—"} / ${q.kept??"—"}</td><td style="font-size:12.5px">${note}</td></tr>`;
+      h+=`<tr><td data-th="Источник"><span class="src-tag">${esc(q.source)}</span></td><td data-th="Запрос" style="font-family:var(--mono);font-size:12px">${esc(q.spec||"")}</td>
+        <td class="num" data-th="Найдено / взято / фильтр">${q.found??"—"} / ${q.fetched??"—"} / ${q.kept??"—"}</td><td data-th="Примечание" style="font-size:12.5px">${note}</td></tr>`;
     }
     h+="</tbody></table></div></div>";
   }

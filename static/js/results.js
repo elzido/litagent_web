@@ -20,10 +20,10 @@ function resultsTable(rows){
     const links=[];
     if(r.doi)links.push(`<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">DOI</a>`);
     if(r.url)links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`);
-    h+=`<tr><td class="num">${esc(r.n||i+1)}</td><td>${statusBadge(r.status)}</td><td class="num">${esc(r.year||"")}</td>
-      <td><div class="rt">${esc(r.title)}</div><div class="ra">${esc(r.authors||"")}${links.length?" · "+links.join(" "):""}</div></td>
-      <td>${srcs}</td><td class="num">${r.score?esc(Number(r.score).toFixed(0)):""}</td>
-      <td>${r.file?`<a href="${fileHref(r.file)}" target="_blank" rel="noopener">открыть</a>`:""}</td></tr>`;
+    h+=`<tr><td class="num" data-th="№">${esc(r.n||i+1)}</td><td data-th="Статус">${statusBadge(r.status)}</td><td class="num" data-th="Год">${esc(r.year||"")}</td>
+      <td data-th=""><div class="rt">${esc(r.title)}</div><div class="ra">${esc(r.authors||"")}${links.length?" · "+links.join(" "):""}</div></td>
+      <td data-th="Источники">${srcs}</td><td class="num" data-th="Оценка">${r.score?esc(Number(r.score).toFixed(0)):""}</td>
+      <td data-th="Файл">${r.file?`<a href="${fileHref(r.file)}" target="_blank" rel="noopener">открыть</a>`:""}</td></tr>`;
   });
   return h+"</tbody></table></div>";
 }
@@ -58,10 +58,10 @@ function pickPanel(runId,cands){
     const search=(c.title+" "+candAuthors(c)+" "+(c.doi||"")).toLowerCase();
     h+=`<tr data-n="${n}" data-search="${esc(search)}" data-avail="${candAvail(c)?1:0}">
       <td><input type="checkbox" class="pick-check" aria-label="Выбрать статью ${n}"></td>
-      <td class="num">${n}</td><td>${statusBadge(c.status)}</td><td class="num">${esc(c.year||"")}</td>
-      <td><div class="rt">${esc(c.title)}</div><div class="ra">${esc(candAuthors(c))}${links.length?" · "+links.join(" "):""}</div></td>
-      <td>${srcs}</td><td class="num">${c.score?esc(Number(c.score).toFixed(0)):""}</td>
-      <td>${candAvail(c)?'<span class="st ok" title="Открытая копия или ссылка на PDF известна">возможен</span>':'<span class="st mute" title="Открытая копия не найдена — скачивание может не удаться">?</span>'}</td></tr>`;
+      <td class="num" data-th="№">${n}</td><td data-th="Статус">${statusBadge(c.status)}</td><td class="num" data-th="Год">${esc(c.year||"")}</td>
+      <td data-th=""><div class="rt">${esc(c.title)}</div><div class="ra">${esc(candAuthors(c))}${links.length?" · "+links.join(" "):""}</div></td>
+      <td data-th="Источники">${srcs}</td><td class="num" data-th="Оценка">${c.score?esc(Number(c.score).toFixed(0)):""}</td>
+      <td data-th="PDF">${candAvail(c)?'<span class="st ok" title="Открытая копия или ссылка на PDF известна">возможен</span>':'<span class="st mute" title="Открытая копия не найдена — скачивание может не удаться">?</span>'}</td></tr>`;
   });
   h+=`</tbody></table></div>
     <div class="pick-bar">
