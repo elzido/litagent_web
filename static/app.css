@@ -572,11 +572,14 @@ body:has(#page-search.active) #main{padding-bottom:14px}
 #chat-settings-panel{flex:1;min-height:0;overflow-y:auto;padding:14px}
 #chat-archive{flex:1;min-height:0;overflow-y:auto;padding:14px}
 .chat-thread{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;background:var(--bg2);
-  border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;color:var(--text)}
+  border:1px solid var(--line);border-radius:10px;padding:10px 34px 10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;color:var(--text);position:relative}
 .chat-thread:hover{border-color:var(--line2)}
 .chat-thread.on{border-color:rgba(226,176,74,.5);background:var(--accent-soft)}
 .chat-thread .t{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-thread .m{color:var(--muted);font-size:12px}
+.chat-thread-del{position:absolute;top:8px;right:8px;width:22px;height:22px;padding:0;display:grid;place-items:center;
+  border:none;background:none;color:var(--muted);font-size:13px;border-radius:6px;cursor:pointer}
+.chat-thread-del:hover{color:var(--bad);background:var(--bad-bg)}
 .chat-steps{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:190px;overflow-y:auto}
 .chat-step{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line2);padding-left:8px;overflow-wrap:anywhere}
 .chat-step.info{color:var(--info);border-color:rgba(143,184,232,.55);font-weight:600}

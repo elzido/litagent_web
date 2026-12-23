@@ -49,19 +49,38 @@ $("#chat-new").onclick=async()=>{
 };
 function renderArchive(){
   const box=$("#chat-threads");
-  box.innerHTML=(chatThreads||[]).slice().reverse().map(t=>`<button class="chat-thread${t.id===chatActive?" on":""}" data-thread="${esc(t.id)}">
-    <span class="t">${esc(t.title||"Диалог")}</span>
-    <span class="m">${t.count} сообщ. · ${new Date((t.updated||t.created)*1000).toLocaleString("ru")}</span></button>`).join("")
-    ||'<div class="hint">Архив пуст.</div>';
-  $$("[data-thread]",box).forEach(b=>b.onclick=async()=>{
-    try{
-      const r=await api("/api/chat/switch",{method:"POST",body:JSON.stringify({id:b.dataset.thread})});
-      chatActive=r.active;chatThreads=r.threads;
-      $("#chat-log").innerHTML="";
-      (r.messages||[]).forEach(m=>chatRender(m));
-      chatEmpty();setChatView("log");
-    }catch(e){toast(e.message,"bad");}
-  });
+  api("/api/chat").then(d=>{
+    chatThreads=d.threads||[];chatActive=d.active;
+    box.innerHTML=chatThreads.slice().reverse().map(t=>`<div class="chat-thread${t.id===chatActive?" on":""}" data-thread="${esc(t.id)}">
+      <span class="t">${esc(t.title||"Диалог")}</span>
+      <span class="m">${t.count} сообщ. · ${new Date((t.updated||t.created)*1000).toLocaleString("ru")}</span>
+      <button class="chat-thread-del" data-del-thread="${esc(t.id)}" title="Удалить диалог" aria-label="Удалить диалог">✕</button></div>`).join("")
+      ||'<div class="hint">Архив пуст.</div>';
+    $$("[data-thread]",box).forEach(row=>row.onclick=e=>{
+      if(e.target.closest("[data-del-thread]"))return;
+      switchThread(row.dataset.thread);
+    });
+    $$("[data-del-thread]",box).forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      if(!await confirmBox("Удалить диалог?","Диалог и его сообщения будут удалены из архива. Библиотека и запуски не затрагиваются."))return;
+      try{
+        const r=await api("/api/chat/delete",{method:"POST",body:JSON.stringify({id:b.dataset.delThread})});
+        chatThreads=r.threads;chatActive=r.active;
+        $("#chat-log").innerHTML="";
+        (r.messages||[]).forEach(m=>chatRender(m));
+        chatEmpty();renderArchive();toast("Диалог удалён.","ok");
+      }catch(err){toast(err.message,"bad");}
+    });
+  }).catch(e=>{box.innerHTML=`<div class="hint">${esc(e.message)}</div>`;});
+}
+async function switchThread(id){
+  try{
+    const r=await api("/api/chat/switch",{method:"POST",body:JSON.stringify({id})});
+    chatActive=r.active;chatThreads=r.threads;
+    $("#chat-log").innerHTML="";
+    (r.messages||[]).forEach(m=>chatRender(m));
+    chatEmpty();setChatView("log");
+  }catch(e){toast(e.message,"bad");}
 }
 $("#chat-clear").onclick=async()=>{
   if(!await confirmBox("Очистить ленту?","История диалога будет удалена у вашего аккаунта. Библиотека и запуски не затрагиваются."))return;

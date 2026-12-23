@@ -417,6 +417,10 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def chat_switch(request: Request, data: dict = Depends(json_body)):
         return W(request).post_chat_switch(data)
 
+    @api.post("/api/chat/delete")
+    def chat_delete(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_chat_delete(data)
+
     # --- пользовательские модули: конструктор и магазин
     def _who(request: Request):
         u = getattr(request.state, "user", None)

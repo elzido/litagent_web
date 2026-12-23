@@ -4436,6 +4436,10 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Архив диалогов у вашего аккаунта — переключайтесь между запросами. ↔ Dialog archive in your account — switch between requests.
 Архив пуст. ↔ Archive is empty.
 Новый диалог создан. ↔ New dialog created.
+Удалить диалог? ↔ Delete dialog?
+Диалог и его сообщения будут удалены из архива. Библиотека и запуски не затрагиваются. ↔ The dialog and its messages will be removed from the archive. Library and runs are not affected.
+Удалить диалог ↔ Delete dialog
+Диалог удалён. ↔ Dialog deleted.
 сообщ. ↔ msgs
 Полный лог ↔ Full log
 Скачанные статьи ({}) — клик откроёт библиотеку ↔ Downloaded papers ({}) — click opens the library

@@ -1176,8 +1176,26 @@ class TestChat(Tmp):
         self.assertEqual(len(self.app.get_chat()["threads"]), 2)
         sw = self.app.post_chat_switch({"id": t1})
         self.assertEqual([m["text"] for m in sw["messages"]], ["первый"])
+        self.assertEqual(len(sw["threads"]), 2)          # оба с сообщениями — оба в архиве
         with self.assertRaises(ApiError) as cm:
             self.app.post_chat_switch({"id": "nope"})
+        self.assertEqual(cm.exception.code, 404)
+
+    def test_archive_prune_and_delete(self):
+        self.app.post_chat_append({"kind": "note", "text": "a"})
+        t1 = self.app.get_chat()["active"]
+        n1 = self.app.post_chat_new()["active"]
+        n2 = self.app.post_chat_new()["active"]
+        self.assertEqual(n1, n2)                          # пустой активный переиспользуется
+        self.app.post_chat_append({"kind": "note", "text": "b"})
+        d = self.app.post_chat_delete({"id": t1})
+        self.assertNotIn(t1, [t["id"] for t in d["threads"]])
+        self.assertEqual(d["active"], n2)
+        d2 = self.app.post_chat_delete({"id": n2})        # удаляем активный → откат к последнему
+        self.assertIsNone(d2["active"])
+        self.assertEqual(d2["messages"], [])
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_chat_delete({"id": "nope"})
         self.assertEqual(cm.exception.code, 404)
 
 

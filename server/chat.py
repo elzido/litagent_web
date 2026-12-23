@@ -59,9 +59,12 @@ class ChatDomain:
             d = {"threads": ([{"id": "t0", "title": "Диалог", "created": int(time.time()),
                                "updated": int(time.time()), "messages": old}] if old else []),
                  "active": "t0" if old else None}
+        # фантомы: пустые неактивные треды в архив не попадают
+        d["threads"] = [t for t in d["threads"] if t.get("messages") or t["id"] == d.get("active")]
         return d
 
     def _save_doc(self, doc: dict) -> None:
+        doc["threads"] = [t for t in doc["threads"] if t.get("messages") or t["id"] == doc.get("active")]
         doc["threads"] = doc["threads"][-THREADS_MAX:]
         for t in doc["threads"]:
             t["messages"] = t.get("messages", [])[-CHAT_MAX:]
@@ -98,12 +101,29 @@ class ChatDomain:
 
     def post_chat_new(self) -> dict:
         doc = self._load_doc()
+        cur = self._active(doc)
+        if cur is not None and not cur["messages"]:
+            return {"thread": cur["id"], "messages": [], "threads": self._threads_summary(doc), "active": cur["id"]}
         th = {"id": "t" + os.urandom(4).hex(), "title": "Новый диалог",
               "created": int(time.time()), "updated": int(time.time()), "messages": []}
         doc["threads"].append(th)
         doc["active"] = th["id"]
         self._save_doc(doc)
         return {"thread": th["id"], "messages": [], "threads": self._threads_summary(doc), "active": th["id"]}
+
+    def post_chat_delete(self, data: dict) -> dict:
+        doc = self._load_doc()
+        tid = data.get("id")
+        th = next((t for t in doc["threads"] if t["id"] == tid), None)
+        if not th:
+            raise ApiError(404, "Нет такого диалога в архиве.")
+        doc["threads"] = [t for t in doc["threads"] if t["id"] != tid]
+        if doc.get("active") == tid:
+            doc["active"] = doc["threads"][-1]["id"] if doc["threads"] else None
+        self._save_doc(doc)
+        act = self._active(doc)
+        return {"threads": self._threads_summary(doc), "active": doc.get("active"),
+                "messages": act["messages"] if act else []}
 
     def post_chat_switch(self, data: dict) -> dict:
         doc = self._load_doc()
