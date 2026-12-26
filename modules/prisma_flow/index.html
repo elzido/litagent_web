@@ -255,6 +255,50 @@ function box(x,y,w,lines,fill){
   return {svg:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill||BOX}" stroke="${LINE}" stroke-width="1.2"/>`+t,h};
 }
 function arrow(x1,y1,x2,y2){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.4" marker-end="url(#ah)"/>`;}
+/* подписи диаграммы на EN, когда интерфейс английский (PNG/SVG скачиваются на языке интерфейса) */
+const PRISMA_EN=[
+ ['Записи из баз данных и регистров*','Records from databases and registers*'],
+ ['Записи из других методов','Records from other methods'],
+ ['Записи, прошедшие скрининг','Records screened'],
+ ['Записи исключены**','Records excluded**'],
+ ['Отчёты запрошены к получению','Reports sought for retrieval'],
+ ['Отчёты не получены','Reports not retrieved'],
+ ['Отчёты оценены по полному тексту','Reports assessed (full text)'],
+ ['Отчёты исключены (n = ','Reports excluded (n = '],
+ ['Отчёты других методов оценены','Reports from other methods assessed'],
+ ['вместе с основным потоком','merged with main flow'],
+ ['Исследования включены в обзор','Studies included in review'],
+ ['Исследования в мета-анализе','Studies in meta-analysis'],
+ ['Исследования из предыдущих версий','Studies from previous versions'],
+ ['Всего исследований в обзоре','Total studies in review'],
+ ['Удалено до скрининга:','Removed before screening:'],
+ ['помечено автофильтрами (n = ','marked by auto-filters (n = '],
+ ['дубликаты (n = ','duplicates (n = '],
+ ['другие причины (n = ','other reasons (n = '],
+ ['не вошли: n = ','not included: n = '],
+ ['отчётов: n = ','reports: n = '],
+ ['отчётов: ','reports: '],
+ [' исследований,',' studies,'],
+ ['Базы данных и регистры','Databases and registers'],
+ ['Базы данных (n = ','Databases (n = '],
+ ['Регистры (n = ','Registers (n = '],
+ ['Удалённые записи','Removed records'],
+ ['причины укажите в списке слева','list reasons in the left panel'],
+ ['причина','reason'],
+ ['База','Database'],
+ ['Регистр','Register'],
+ ['Идентификация','Identification'],
+ ['Скрининг','Screening'],
+ ['Включение','Included'],
+ ['* По возможности укажите число записей из каждой базы и регистра отдельно, а не только общий итог.','* Where possible, report records from each database and register separately, not only the total.'],
+ ['** Если использовались автофильтры, укажите, сколько записей исключено человеком и сколько — автоматически.','** If auto-filters were used, state how many records were excluded by humans and how many automatically.'],
+ ['Составлено в litagent · генератор PRISMA-диаграмм. Шаблон: Page MJ et al. (2021) BMJ 372:n71.','Generated in litagent · PRISMA flow generator. Template: Page MJ et al. (2021) BMJ 372:n71.']
+];
+function locSvg(svg){
+  if(!(window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en'))return svg;
+  for(const [ru,en] of PRISMA_EN)svg=svg.split(ru).join(en);
+  return svg;
+}
 function render(s){
   const c=calc(s),pal=PALETTES[s.palette]||PALETTES.color;
   const W=1040,pad=22,stageW=56;
@@ -359,7 +403,7 @@ function render(s){
   const foot1='* По возможности укажите число записей из каждой базы и регистра отдельно, а не только общий итог.';
   const foot2='** Если использовались автофильтры, укажите, сколько записей исключено человеком и сколько — автоматически.';
   const foot3='Составлено в litagent · генератор PRISMA-диаграмм. Шаблон: Page MJ et al. (2021) BMJ 372:n71.';
-  return `<svg id="flowsvg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI,system-ui,sans-serif">`+
+  return locSvg(`<svg id="flowsvg" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI,system-ui,sans-serif">`+
     `<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="${INK}"/></marker></defs>`+
     `<rect width="${W}" height="${H}" fill="#ffffff"/>`+head+colHead+
     stage(idTop-16,idEnd-idTop+30,'Идентификация')+
@@ -369,7 +413,7 @@ function render(s){
     `<text x="${pad}" y="${H-56}" font-size="10.5" fill="${MUT}">${esc(foot1)}</text>`+
     `<text x="${pad}" y="${H-40}" font-size="10.5" fill="${MUT}">${esc(foot2)}</text>`+
     `<text x="${pad}" y="${H-18}" font-size="10.5" fill="${MUT}">${esc(foot3)}</text>`+
-    '</svg>';
+    '</svg>');
 }
 
 /* ---- CSV ---- */

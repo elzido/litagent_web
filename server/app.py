@@ -176,10 +176,14 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     # языковые версии сайта: язык задаётся путём (/ru, /eng), /en — алиас
     @api.get("/ru", include_in_schema=False)
     @api.get("/ru/", include_in_schema=False)
+    def index_ru():
+        return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
+
     @api.get("/eng", include_in_schema=False)
     @api.get("/eng/", include_in_schema=False)
-    def index_lang():
-        return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
+    def index_eng():
+        from .i18n import en_index
+        return Response(en_index().encode("utf-8"), media_type="text/html; charset=utf-8")
 
     @api.get("/en", include_in_schema=False)
     @api.get("/en/", include_in_schema=False)
@@ -223,7 +227,11 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
         # общая мобильная адаптация вёрстки модуля
         if b"</head>" in page:
             page = page.replace(b"</head>", b'<link rel="stylesheet" href="/module-mobile.css"></head>', 1)
-        if request.query_params.get("lang") == "en":       # EN: переводчик UI + экспорт результатов на EN
+        if request.query_params.get("lang") == "en":       # EN: серверный перевод разметки + переводчик runtime/экспорта
+            from .i18n import en_module
+            from modules import api as mapi
+            page = en_module(module_id, page.decode("utf-8"),
+                             (mapi.MODULES_DIR / module_id / "index.html").stat().st_mtime).encode("utf-8")
             page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script>'
                                             b'<script src="/static/js/module-i18n.js"></script></body>', 1)
         return Response(page, media_type="text/html; charset=utf-8")

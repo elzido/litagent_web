@@ -1756,6 +1756,18 @@ title/abstract · аналог Rayyan · всё локально ↔ title/abstr
 Анализ шкал: реверс-пункты, α, ω, item-total ↔ Scale analysis: reverse items, α, ω, item-total
 Дизайн-эффект опросов: веса, DEFF, effective n ↔ Survey design effect: weights, DEFF, effective n
 Кластерные RCT: ICC, design effect, корректировка g ↔ Cluster RCTs: ICC, design effect, g adjustment
+например: Индекс остятности ↔ e.g. Obesity index
+Что считает модуль и для чего ↔ What the module computes and what for
+v — объект входов; верните объект результатов. Данные сайта — через мост (только чтение): ↔ v — input object; return a results object. Site data — via bridge (read-only):
+. Код исполняется в изолированном iframe. ↔ . Code runs in a sandboxed iframe.
+История версий ↔ Version history
+Инструменты исследователя: PRISMA-диаграммы, критерии PICOS, поисковые запросы, чеклисты. ↔ Researcher tools: PRISMA diagrams, PICOS criteria, search queries, checklists.
+Работают прямо в браузере, ничего не отправляют на сервер — данные остаются на вашем компьютере. ↔ Run right in the browser, send nothing to the server — your data stays on your computer.
+показать ↔ show
+Активная нейросеть для авто-режима ↔ Active neural network for auto mode
+Консольный опросник тоже на месте: ↔ Console wizard also available:
+API-ключ ↔ API key
+если нужен ↔ if needed
 Нет записей. ↔ No records.
 Перенесите числа в модуль «Генератор PRISMA-диаграммы» (каталог модулей). Записи «возможно» требуют скрининга полного текста. ↔ Transfer these numbers into the "PRISMA diagram generator" module (catalog). "Maybe" records need full-text screening.
 Переранжировать ↔ Re-rank

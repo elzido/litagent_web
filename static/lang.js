@@ -226,6 +226,7 @@ window.addEventListener('storage', function (e) {          /* переключе
 });
 window.LITAGENT_RELANG = setLang;
 window.LITAGENT_LOOKUP = lookup;
+window.LITAGENT_LANG = lang;
 
 function init() {
   document.documentElement.lang = lang();

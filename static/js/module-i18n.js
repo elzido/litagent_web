@@ -12,10 +12,14 @@
       return r == null ? ln : r;
     }).join('\n');
   }
+  function trSvg(s) {
+    return String(s).replace(/>([^<>]+)</g, function (m, t) { return '>' + trText(t) + '<'; });
+  }
   var OrigBlob = window.Blob;
   window.Blob = function (parts, opts) {
-    if (opts && /^text\//.test(opts.type || '') && Array.isArray(parts)) {
-      parts = parts.map(function (p) { return typeof p === 'string' ? trText(p) : p; });
+    var ty = (opts && opts.type) || '';
+    if (opts && Array.isArray(parts) && (/^text\//.test(ty) || ty === 'image/svg+xml')) {
+      parts = parts.map(function (p) { return typeof p === 'string' ? (ty === 'image/svg+xml' ? trSvg(p) : trText(p)) : p; });
     }
     return new OrigBlob(parts, opts);
   };

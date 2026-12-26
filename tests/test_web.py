@@ -1130,6 +1130,21 @@ class TestI18nRoutes(TestHttp):
         _, _, ru = self.get("/modules/picos_builder")
         self.assertNotIn(b"module-i18n.js", ru)
 
+    def test_eng_index_no_russian_flash(self):
+        _, _, en = self.get("/eng")
+        body = en.decode("utf-8")
+        self.assertNotIn("Библиотека", body)      # статическая разметка сразу EN
+        self.assertNotIn("Настройки запроса", body)
+        self.assertIn("Library", body)
+        _, _, ru = self.get("/ru")
+        self.assertIn("Библиотека", ru.decode("utf-8"))
+
+    def test_eng_module_static_translated(self):
+        _, _, en = self.get("/modules/prisma_flow?lang=en")
+        body = en.decode("utf-8")
+        self.assertIn("locSvg", body)             # языковая таблица PRISMA на месте
+        self.assertNotIn("Генератор PRISMA-диаграммы", body)   # заголовок переведён сервером
+
 
 class TestChat(Tmp):
     """Диалог поиска: история, запрос с параметрами, фиксация отчёта."""
