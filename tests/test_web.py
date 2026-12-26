@@ -1273,6 +1273,44 @@ class TestUserModules(Tmp):
         self.assertEqual(cm.exception.code, 404)
 
 
+class TestAreas(Tmp):
+    """Области обзоров: эксклюзивы вне каталога, порядок, персональные добавления."""
+
+    def test_exclusive_not_in_catalog(self):
+        import modules.api as mapi
+        ids = {m["id"] for m in mapi.list_modules()}
+        self.assertNotIn("cochrane_search", ids)
+        self.assertNotIn("psych_scale_analysis", ids)
+        self.assertNotIn("survey_design_effect", ids)
+        self.assertNotIn("cluster_rct_adjust", ids)
+        allids = {m["id"] for m in mapi.all_modules()}
+        self.assertIn("cochrane_search", allids)
+
+    def test_areas_payload_order_and_exclusive(self):
+        areas = self.app.get_areas()["areas"]
+        self.assertEqual([a["id"] for a in areas],
+                         ["evidence_medicine", "evidence_psychology", "evidence_sociology", "evidence_education"])
+        med = areas[0]
+        self.assertEqual(med["modules"][0]["id"], "screening_tool")   # частое — первым
+        self.assertIn("cochrane_search", med["exclusive"])
+        self.assertIn("cochrane_search", [m["id"] for m in med["modules"]])
+        self.assertNotIn("gc_content", [m["id"] for m in med["modules"]])  # не все модули
+
+    def test_area_add_remove(self):
+        r = self.app.post_area_add("evidence_medicine", {"module": "heatmap"})
+        med = next(a for a in r["areas"] if a["id"] == "evidence_medicine")
+        self.assertIn("heatmap", med["added"])
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_area_add("evidence_medicine", {"module": "cochrane_search"})  # эксклюзив нельзя
+        self.assertEqual(cm.exception.code, 400)
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_area_add("nope", {"module": "heatmap"})
+        self.assertEqual(cm.exception.code, 404)
+        r2 = self.app.post_area_remove("evidence_medicine", {"module": "heatmap"})
+        med2 = next(a for a in r2["areas"] if a["id"] == "evidence_medicine")
+        self.assertNotIn("heatmap", med2["added"])
+
+
 class TestLLMProfiles(Tmp):
     """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
 

@@ -1,0 +1,81 @@
+/* litagent web — области систематических обзоров: карточки первого уровня, упорядоченный
+   поднабор модулей внутри области, эксклюзивы области и персональное добавление из каталога.
+   Часть общего фронта: глобальные функции/переменные других файлов static/js доступны
+   (порядок подключения задан в index.html). Правится руками, без сборщиков. */
+/* ---------- области обзоров ---------- */
+let curArea = null;
+async function fetchAreas() {
+  const d = await api("/api/areas");
+  window.AREAS_DATA = d.areas;
+  return d.areas;
+}
+function renderAreas() {
+  const areas = window.AREAS_DATA || [];
+  $("#areas-cards").innerHTML = areas.map(a => `<div class="card area-card" data-area="${esc(a.id)}" style="cursor:pointer;border-top:3px solid ${a.color}">
+    <div class="mod-head"><span class="mod-ico" style="color:${a.color}">${MOD_ICONS[a.icon] || MOD_ICONS.tool}</span>
+      <div><div class="ct">${esc(a.title)}</div><div class="mod-cat">${a.modules.length} модулей · ${a.exclusive.length} эксклюзивных</div></div></div>
+    <div class="cm">${esc(a.description)}</div></div>`).join("");
+  $$("#areas-cards [data-area]").forEach(c => c.onclick = () => openArea(c.dataset.area));
+}
+async function openArea(id) {
+  let areas;
+  try { areas = await fetchAreas(); } catch (e) { toast(e.message, "bad"); return; }
+  const a = areas.find(x => x.id === id);
+  if (!a) { toast("Область не найдена.", "bad"); return; }
+  curArea = a;
+  ["#mod-areas", "#modules-catalog", "#mod-builder", "#mod-shop", "#mod-mine", "#module-view"].forEach(s => $(s).style.display = "none");
+  $("#mod-area-view").style.display = "";
+  $$("#mod-area-seg button").forEach(b => b.classList.toggle("active", b.dataset.modarea === "areas"));
+  $("#area-title").textContent = a.title;
+  $("#area-desc").textContent = a.description;
+  $("#area-picker").style.display = "none";
+  renderAreaModules(a);
+  if (location.hash !== "#modules/area:" + id) history.replaceState(null, "", "#modules/area:" + id);
+}
+function renderAreaModules(a) {
+  $("#area-modules").innerHTML = a.modules.map((m, i) => {
+    const isEx = a.exclusive.includes(m.id), isAdd = a.added.includes(m.id);
+    return `<div class="card">
+      <div class="mod-head"><span class="mod-ico">${MOD_ICONS[m.icon] || MOD_ICONS.tool}</span>
+        <div><div class="ct"><span class="ord">${i + 1}</span>${esc(m.title)}</div>
+        <div class="mod-cat">${esc(m.category_title || "")}${isEx ? ' · <span class="st info">эксклюзив области</span>' : ""}${isAdd ? ' · <span class="st ok">добавлен вами</span>' : ""}</div></div></div>
+      <div class="cm">${esc(m.description || "")}</div>
+      <div class="actions" style="margin-top:auto;padding-top:12px">
+        <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
+        ${isAdd ? `<button class="btn small danger" data-area-rm="${esc(m.id)}">Убрать</button>` : ""}
+      </div></div>`;
+  }).join("");
+  $$("#area-modules [data-open-mod]").forEach(b => b.onclick = () => showPage("modules", b.dataset.openMod));
+  $$("#area-modules [data-area-rm]").forEach(b => b.onclick = async () => {
+    try {
+      await api("/api/areas/" + curArea.id + "/remove", {method: "POST", body: JSON.stringify({module: b.dataset.areaRm})});
+      const areas = await fetchAreas(); curArea = areas.find(x => x.id === curArea.id);
+      renderAreaModules(curArea); toast("Модуль убран из области.", "ok");
+    } catch (e) { toast(e.message, "bad"); }
+  });
+}
+$("#area-back").onclick = () => { setModArea("areas"); history.replaceState(null, "", "#modules"); };
+$("#area-add-open").onclick = () => {
+  const p = $("#area-picker");
+  p.style.display = p.style.display === "none" ? "" : "none";
+  if (p.style.display !== "none") renderPicker();
+};
+$("#area-pick-q").addEventListener("input", renderPicker);
+function renderPicker() {
+  if (!curArea) return;
+  const q = $("#area-pick-q").value.trim().toLowerCase();
+  const have = new Set(curArea.modules.map(m => m.id));
+  const list = (modData.modules || []).filter(m => !m.user && !have.has(m.id) &&
+    (!q || (m.title + " " + m.description).toLowerCase().includes(q)));
+  $("#area-pick-list").innerHTML = list.map(m => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
+    <span style="flex:1;min-width:0;font-size:13px">${esc(m.title)} <span class="hint">${esc(m.category_title || "")}</span></span>
+    <button class="btn small" data-area-add="${esc(m.id)}">＋ в область</button></div>`).join("")
+    || '<div class="hint">Нечего добавлять — всё уже в области.</div>';
+  $$("#area-pick-list [data-area-add]").forEach(b => b.onclick = async () => {
+    try {
+      await api("/api/areas/" + curArea.id + "/add", {method: "POST", body: JSON.stringify({module: b.dataset.areaAdd})});
+      const areas = await fetchAreas(); curArea = areas.find(x => x.id === curArea.id);
+      renderAreaModules(curArea); renderPicker(); toast("Модуль добавлен в область.", "ok");
+    } catch (e) { toast(e.message, "bad"); }
+  });
+}

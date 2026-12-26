@@ -503,6 +503,19 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
         uid, _, is_admin = _who(request)
         return Response(W(request).get_shop_page(sid, uid, is_admin), media_type="text/html; charset=utf-8")
 
+    # --- области систематических обзоров
+    @api.get("/api/areas")
+    def areas_get(request: Request):
+        return W(request).get_areas()
+
+    @api.post("/api/areas/{area}/add")
+    def area_add(request: Request, area: str, data: dict = Depends(json_body)):
+        return W(request).post_area_add(area, data)
+
+    @api.post("/api/areas/{area}/remove")
+    def area_remove(request: Request, area: str, data: dict = Depends(json_body)):
+        return W(request).post_area_remove(area, data)
+
     @api.post("/api/library/citations")
     def citations(request: Request, data: dict = Depends(json_body)):
         return W(request).post_citations(data)

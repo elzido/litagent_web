@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поиск Cochrane/PubMed — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input,textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13.5px var(--mono);padding:8px 10px}
+textarea{height:64px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:4px 10px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+pre{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:10px;font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 4px}
+.row b{font-size:13px}
+.hint{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Поиск Cochrane/PubMed: методологические фильтры</h1>
+<p>PICO → запросы для PubMed и Cochrane CENTRAL с фильтрами Cochrane (RCT / систематические обзоры). Эксклюзив области «Доказательная медицина».</p></header>
+<main>
+  <div class="card">
+    <div class="grid2">
+      <div><label class="f">P — популяция (термины через ; или ,)</label><textarea id="p" placeholder="asthma; children"></textarea></div>
+      <div><label class="f">I — вмешательство</label><textarea id="i" placeholder="inhaled corticosteroids; budesonide"></textarea></div>
+      <div><label class="f">C — сравнение (необязательно)</label><textarea id="c" placeholder="placebo"></textarea></div>
+      <div><label class="f">O — исход (необязательно)</label><textarea id="o" placeholder="exacerbations"></textarea></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">Тип исследований</label><select id="design">
+        <option value="rct">RCT (высокочувствительный фильтр Cochrane)</option>
+        <option value="sr">Систематические обзоры / мета-анализы</option>
+        <option value="any">Без фильтра дизайна</option></select></div>
+      <div><label class="f">Базы</label><select id="db">
+        <option value="both">PubMed + CENTRAL</option><option value="pubmed">Только PubMed</option><option value="central">Только CENTRAL</option></select></div>
+    </div>
+    <button id="build">Собрать запросы</button>
+  </div>
+  <div class="card" id="out" style="display:none">
+    <div id="pmwrap"><div class="row"><b>PubMed</b><button class="sm" data-copy="pm">копировать</button></div><pre id="pm"></pre></div>
+    <div id="ctwrap"><div class="row"><b>Cochrane CENTRAL</b><button class="sm" data-copy="ct">копировать</button></div><pre id="ct"></pre></div>
+    <p class="hint">Фильтр RCT — высокочувствительная стратегия Cochrane (HSSS); фильтр обзоров — по publication type и title/abstract.
+      Термины PICO объединяются ИЛИ внутри блока и И между блоками; в PubMed добавляются [tiab]/[mh], в CENTRAL — title/abstract keyword.</p>
+  </div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const terms=v=>String(v||'').split(/[;,\n]/).map(s=>s.trim()).filter(Boolean);
+const RCT_FILTER='(randomized controlled trial[pt] OR randomized[tiab] OR placebo[tiab] OR randomly[tiab] OR trial[ti] OR groups[tiab]) NOT (animals[mh] NOT humans[mh])';
+const SR_FILTER='(systematic review[tiab] OR meta-analysis[pt] OR meta-analysis[tiab] OR pooled analysis[tiab] OR cochrane database[tiab])';
+function block(ts,tag){return '('+ts.map(t=>/\s/.test(t)?'"'+t+'"'+tag:t+tag).join(' OR ')+')';}
+function build(){
+  const P=terms($('#p').value),I=terms($('#i').value),C=terms($('#c').value),O=terms($('#o').value);
+  if(!P.length&&!I.length){alert('Заполните хотя бы P или I');return;}
+  const design=$('#design').value,db=$('#db').value;
+  const pmBlocks=[],ctBlocks=[];
+  if(P.length){pmBlocks.push(block(P,'[tiab]'));ctBlocks.push(block(P,''));}
+  if(I.length){pmBlocks.push(block(I,'[tiab]'));ctBlocks.push(block(I,''));}
+  if(C.length){pmBlocks.push(block(C,'[tiab]'));ctBlocks.push(block(C,''));}
+  if(O.length){pmBlocks.push(block(O,'[tiab]'));ctBlocks.push(block(O,''));}
+  if(design==='rct')pmBlocks.push(RCT_FILTER);
+  if(design==='sr')pmBlocks.push(SR_FILTER);
+  const pm=pmBlocks.join(' AND ');
+  const ct=ctBlocks.join(' AND ')+(design==='rct'?' AND (randomized OR placebo OR trial OR "controlled trial")':'')+(design==='sr'?' AND ("systematic review" OR "meta-analysis")':'');
+  $('#pm').textContent=pm;$('#ct').textContent=ct;
+  $('#pmwrap').style.display=(db==='central')?'none':'';
+  $('#ctwrap').style.display=(db==='pubmed')?'none':'';
+  $('#out').style.display='';
+}
+$('#build').onclick=build;
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+  navigator.clipboard.writeText($('#'+b.dataset.copy).textContent).then(()=>{b.textContent='скопировано';setTimeout(()=>b.textContent='копировать',1500);});
+});
+</script>
+</body>
+</html>

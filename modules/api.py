@@ -54,13 +54,29 @@ def _read_manifest(d: Path) -> dict | None:
         # расширяемость: модуль может задать свой цвет-индикатор и тэги для группировки в «сотах»
         "color": str(m.get("color") or "")[:24],
         "tags": [str(t)[:40] for t in (m.get("tags") or []) if isinstance(t, str)][:8],
+        # эксклюзив области: в общий каталог не попадает, виден только внутри своей области
+        "exclusive": bool(m.get("exclusive")),
+        "areas": [str(a)[:40] for a in (m.get("areas") or []) if isinstance(a, str)][:4],
         "free": True,
     }
 
 
 def list_modules() -> list[dict]:
-    """Каталог: все модули с корректным манифестом, в порядке категорий, внутри — по названию."""
+    """Каталог: все не-эксклюзивные модули с корректным манифестом, в порядке категорий, внутри — по названию."""
     order = {c: i for i, c in enumerate(CATEGORIES)}
+    out = []
+    for d in sorted(MODULES_DIR.iterdir()):
+        if not d.is_dir() or d.name.startswith((".", "_")):
+            continue
+        m = _read_manifest(d)
+        if m and not m["exclusive"]:
+            out.append(m)
+    out.sort(key=lambda m: (order[m["category"]], m["title"].casefold()))
+    return out
+
+
+def all_modules() -> list[dict]:
+    """Все модули включая эксклюзивы областей (для резолва областей)."""
     out = []
     for d in sorted(MODULES_DIR.iterdir()):
         if not d.is_dir() or d.name.startswith((".", "_")):
@@ -68,7 +84,24 @@ def list_modules() -> list[dict]:
         m = _read_manifest(d)
         if m:
             out.append(m)
-    out.sort(key=lambda m: (order[m["category"]], m["title"].casefold()))
+    return out
+
+
+def areas_payload(added: dict | None = None) -> list[dict]:
+    """Области обзоров: упорядоченный поднабор модулей + эксклюзивы + добавленные аккаунтом."""
+    from .areas import AREAS
+    by_id = {m["id"]: m for m in all_modules()}
+    added = added or {}
+    out = []
+    for aid, a in AREAS.items():
+        excl = [m["id"] for m in by_id.values() if m["exclusive"] and aid in m["areas"]]
+        default = [i for i in a["modules"] if i in by_id]
+        extra = [i for i in (added.get(aid) or []) if i in by_id and i not in default and i not in excl]
+        ids = default + excl + extra
+        out.append({"id": aid, "title": a["title"], "description": a["description"],
+                    "icon": a["icon"], "color": a["color"],
+                    "modules": [by_id[i] for i in ids],
+                    "default": default, "exclusive": excl, "added": extra})
     return out
 
 

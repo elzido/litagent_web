@@ -36,15 +36,22 @@ async function loadModules(arg){
       my.modules.forEach(m=>modData.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
         category_title:((modData.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
     }catch(e){/* без аккаунта свои модули тоже есть; ошибка не ломает каталог */}
+    try{const ar=await api("/api/areas");
+      (ar.areas||[]).forEach(a=>(a.modules||[]).forEach(m=>{
+        if(!modData.modules.some(x=>x.id===m.id))modData.modules.push(m);
+      }));
+      window.AREAS_DATA=ar.areas;
+    }catch(e){}
   }
   if(arg){
-    if(["catalog","builder","shop","mine"].includes(arg)){setModArea(arg);return;}
+    if(["areas","catalog","builder","shop","mine"].includes(arg)){setModArea(arg);return;}
+    if(arg.startsWith("area:")){openArea(arg.slice(5));return;}
     if(arg.startsWith("u_")){openUserModule(arg,"/api/my/modules/"+arg+"/page","мой модуль");return;}
     if(arg.startsWith("s_")){openUserModule(arg,"/api/shop/"+arg.slice(2)+"/page","магазин");return;}
     if(!modData.modules.some(m=>m.id===arg)){toast("Модуль не найден: "+arg,"bad");showPage("modules");return;}
     openModule(arg);return;
   }
-  setModArea("catalog");
+  setModArea("areas");
   frameGo("about:blank");
   renderModCats();renderModules();
 }
@@ -267,16 +274,19 @@ function openModule(id){
   if(location.hash!=="#modules/"+id)history.replaceState(null,"","#modules/"+id);
 }
 /* области страницы модулей: каталог / конструктор / магазин / мои */
-let modArea="catalog";
+let modArea="areas";
 function setModArea(a){
   modArea=a;
   $$("#mod-area-seg button").forEach(b=>b.classList.toggle("active",b.dataset.modarea===a));
-  $("#mod-area-seg .pill").style.transform=`translateX(${["catalog","builder","shop","mine"].indexOf(a)*100}%)`;
+  $("#mod-area-seg .pill").style.transform=`translateX(${["areas","catalog","builder","shop","mine"].indexOf(a)*100}%)`;
+  $("#mod-areas").style.display=a==="areas"?"":"none";
+  $("#mod-area-view").style.display="none";
   $("#modules-catalog").style.display=a==="catalog"?"":"none";
   $("#mod-builder").style.display=a==="builder"?"":"none";
   $("#mod-shop").style.display=a==="shop"?"":"none";
   $("#mod-mine").style.display=a==="mine"?"":"none";
   $("#module-view").style.display="none";
+  if(a==="areas")renderAreas();
   if(a==="builder")initBuilder();
   if(a==="shop")renderShop();
   if(a==="mine")renderMine();

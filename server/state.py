@@ -31,6 +31,7 @@ RUN_ID_RE = re.compile(r"^\d{8}-\d{6}$")
 MAX_BODY = 2 * 1024 * 1024
 
 from .argv import build_search_argv, web_search_params
+from .areas import AreasDomain
 from .chat import ChatDomain
 from .config_web import ConfigDomain, _env_defaults, _user_cfg
 from .graph import GraphDomain
@@ -40,7 +41,7 @@ from .runs import RunsDomain
 from .usermodules import UserModulesDomain
 
 
-class WebApp(ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain, UserModulesDomain):
+class WebApp(AreasDomain, ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain, UserModulesDomain):
     """Состояние и логика веб-API: ядро (конфиг, задачи, квоты) + доменные миксины."""
     def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None,
                  base_config_path: str | Path | None = None):

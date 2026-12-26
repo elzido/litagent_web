@@ -31,6 +31,8 @@ FastAPI + uvicorn (`requirements.txt`). Фронтенд — один файл `
 - `core/store.py` — библиотека: index.json, pdf/<источник>/, xml/, supp/, runs/.
 - `modules/` — реестр `api.py` сканирует папки; модуль = `<id>/manifest.json` + `index.html`
   (самодостаточный HTML+CSS+JS). Рубрики: prisma|search|quality|meta|tests|epi|assoc|desc|power|pval|plots|protocol|bio|other.
+  `modules/areas.py` — области обзоров (упорядоченный поднабор + эксклюзивы `exclusive:true` вне каталога);
+  персональные добавления аккаунта — `areas.json` (server/areas.py).
 - Один воркер/реплика на каталог данных: задачи в памяти процесса, индекс не для параллельных записей.
 
 ## Правила работы

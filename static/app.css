@@ -670,7 +670,11 @@ body:has(#page-search.active) #main{padding-bottom:14px}
   .tbl-wrap .rt{font-size:13px}
 }
 /* ---------- конструктор и магазин модулей ---------- */
-#mod-area-seg .pill{width:calc(25% - 3px)}
+#mod-area-seg .pill{width:calc(20% - 3px)}
+.area-card{transition:border-color .18s var(--ease),transform .18s var(--ease)}
+.area-card:hover{transform:translateY(-2px)}
+.ord{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent);font:700 11px var(--mono);margin-right:7px;vertical-align:2px}
 textarea.code{font:12.5px/1.55 var(--mono);min-height:180px}
 .b-in input,.b-in select{width:100%}
 #mod-builder .grid.g4{grid-template-columns:repeat(4,1fr)}

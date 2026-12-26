@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дизайн-эффект опросов — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13.5px var(--mono);padding:8px 10px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:1fr}}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:140px}
+.res b{display:block;font-size:20px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.formula{font:12.5px var(--mono);color:var(--muted);background:var(--panel2);border-radius:8px;padding:9px 12px;margin-top:10px;white-space:pre-wrap}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+</style>
+</head>
+<body>
+<header><h1>Дизайн-эффект опросов: веса, DEFF, effective n</h1>
+<p>Учёт кластеризации и взвешивания при пулинге опросных данных. Эксклюзив области «Социология и социальная политика».</p></header>
+<main>
+  <div class="card">
+    <div class="grid3">
+      <div><label class="f">n (наблюдений)</label><input id="n" type="number" value="1200"></div>
+      <div><label class="f">Средний размер кластера m (ПСР/регион/школа)</label><input id="m" type="number" value="20"></div>
+      <div><label class="f">ICC (внутрикластерная корреляция)</label><input id="icc" type="number" step="0.005" value="0.02"></div>
+      <div><label class="f">CV весов (коэф. вариации, 0 если без весов)</label><input id="cv" type="number" step="0.05" value="0.3"></div>
+      <div><label class="f">Тип оценки</label><select id="kind"><option value="prop">Доля p</option><option value="mean">Среднее</option></select></div>
+      <div><label class="f">p (для доли) или среднее</label><input id="est" type="number" step="0.01" value="0.42"></div>
+      <div><label class="f">SD (только для среднего)</label><input id="sd" type="number" step="0.1" value="1.5"></div>
+    </div>
+    <button id="run">Рассчитать</button>
+    <div class="formula">DEFF_кластер = 1 + (m − 1)·ICC
+DEFF_веса   = 1 + CV²
+DEFF        = DEFF_кластер · DEFF_веса
+n_eff       = n / DEFF;   SE_дизайн = SE_простой · √DEFF</div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function compute(){
+  const n=+$('#n').value,m=+$('#m').value,icc=+$('#icc').value,cv=+$('#cv').value;
+  if(!(n>0&&m>=1&&icc>=0&&icc<=1&&cv>=0))throw new Error('Проверьте n>0, m≥1, 0≤ICC≤1, CV≥0.');
+  const dc=1+(m-1)*icc, dw=1+cv*cv, deff=dc*dw;
+  const neff=n/deff, infl=Math.sqrt(deff);
+  const kind=$('#kind').value, est=+$('#est').value;
+  let se0,ci;
+  if(kind==='prop'){
+    if(!(est>=0&&est<=1))throw new Error('Доля p должна быть в [0,1].');
+    se0=Math.sqrt(est*(1-est)/n);
+  }else{
+    const sd=+$('#sd').value;if(!(sd>0))throw new Error('SD>0 для среднего.');
+    se0=sd/Math.sqrt(n);
+  }
+  const se=se0*infl;
+  ci=[est-1.96*se,est+1.96*se];
+  return {dc,dw,deff,neff,infl,se0,se,ci,est,kind};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    const r=compute();
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${r.deff.toFixed(3)}</b><span>DEFF итоговый</span></div>
+      <div class="res"><b>${r.dc.toFixed(3)}</b><span>DEFF кластеризации</span></div>
+      <div class="res"><b>${r.dw.toFixed(3)}</b><span>DEFF весов</span></div>
+      <div class="res"><b>${r.neff.toFixed(0)}</b><span>эффективный n</span></div>
+      <div class="res"><b>${r.infl.toFixed(3)}</b><span>множитель SE (√DEFF)</span></div></div>
+      <div class="big" style="margin-top:12px">
+      <div class="res"><b>${r.se0.toFixed(4)}</b><span>SE простой (без дизайна)</span></div>
+      <div class="res"><b>${r.se.toFixed(4)}</b><span>SE с учётом дизайна</span></div>
+      <div class="res"><b>[${r.ci[0].toFixed(3)}; ${r.ci[1].toFixed(3)}]</b><span>95% CI ${r.kind==='prop'?'доли':'среднего'}</span></div></div>
+      <p class="hint">При пулинге опросных исследований в мета-анализе используйте n_eff или SE с учётом дизайна,
+      иначе веса исследований будут занижены (слишком узкие CI). Сообщайте DEFF, ICC, m и CV весов в извлечённых данных.</p>`;
+  }catch(e){out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+</script>
+</body>
+</html>

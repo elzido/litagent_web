@@ -1732,6 +1732,30 @@ title/abstract · аналог Rayyan · всё локально ↔ title/abstr
 Не похоже на проект скрининга: ↔ Does not look like a screening project:
 Не распознано ни одной записи. Поддерживаются RIS, PubMed .nbib/MEDLINE, CSV/TSV. ↔ No records recognized. RIS, PubMed .nbib/MEDLINE, CSV/TSV are supported.
 Нет записей для экспорта. ↔ No records to export.
+Области обзоров ↔ Review areas
+Области систематических обзоров ↔ Systematic review areas
+Выберите область — внутри упорядоченный по частоте использования набор модулей и эксклюзивные инструменты области. ↔ Pick an area — inside is a frequency-ordered set of modules plus the area's exclusive tools.
+← Все области ↔ ← All areas
+＋ Добавить из каталога ↔ ＋ Add from catalog
+Добавить модуль из общего каталога в область ↔ Add a module from the general catalog into the area
+Найти модуль… ↔ Find a module…
+＋ в область ↔ ＋ to area
+Нечего добавлять — всё уже в области. ↔ Nothing to add — everything is already in the area.
+Модуль добавлен в область. ↔ Module added to the area.
+Модуль убран из области. ↔ Module removed from the area.
+эксклюзив области ↔ area exclusive
+добавлен вами ↔ added by you
+Убрать ↔ Remove
+Область не найдена. ↔ Area not found.
+{} модулей · {} эксклюзивных ↔ {} modules · {} exclusive
+Доказательная медицина ↔ Evidence-based medicine
+Доказательная психология ↔ Evidence-based psychology
+Социология и социальная политика ↔ Sociology and social policy
+Доказательное образование ↔ Evidence-based education
+Поиск Cochrane/PubMed: методологические фильтры ↔ Cochrane/PubMed search: methodological filters
+Анализ шкал: реверс-пункты, α, ω, item-total ↔ Scale analysis: reverse items, α, ω, item-total
+Дизайн-эффект опросов: веса, DEFF, effective n ↔ Survey design effect: weights, DEFF, effective n
+Кластерные RCT: ICC, design effect, корректировка g ↔ Cluster RCTs: ICC, design effect, g adjustment
 Нет записей. ↔ No records.
 Перенесите числа в модуль «Генератор PRISMA-диаграммы» (каталог модулей). Записи «возможно» требуют скрининга полного текста. ↔ Transfer these numbers into the "PRISMA diagram generator" module (catalog). "Maybe" records need full-text screening.
 Переранжировать ↔ Re-rank

@@ -1,0 +1,74 @@
+"""Области систематических обзоров: карточки первого уровня вкладки «Модули».
+
+Внутри области — поднабор модулей в научном порядке (сначала то, что делается чаще).
+Эксклюзивные модули области (exclusive в манифесте) в общий каталог не попадают.
+Аккаунт может дополнительно добавить модули из общего каталога внутрь области.
+"""
+from __future__ import annotations
+
+# порядок = частота использования в типичном обзоре области
+AREAS = {
+    "evidence_medicine": {
+        "title": "Доказательная медицина",
+        "description": "Обзоры вмешательств и диагностических тестов в стиле Cochrane: RCT и нерандомизированные "
+                       "исследования, пулинг эффектов, GRADE, клиническая значимость.",
+        "icon": "check", "color": "#e08585",
+        "modules": [
+            "screening_tool", "reference_dedup", "prisma_flow", "rob2", "robins_i",
+            "effect_size", "forest_plot", "funnel_plot", "sensitivity_analysis", "grade_evidence",
+            "nnt", "relative_risk", "odds_ratio", "mantel_haenszel", "diagnostic_accuracy",
+            "quadas_2", "sroc_curve", "proportion_meta", "effect_convert", "se_sd_converter",
+            "sample_size", "power_analysis", "picos_builder", "search_builder", "search_translator",
+            "extraction_template", "synthesis_matrix", "prospero_formatter", "citation_generator",
+            "amstar_2", "kaplan_meier", "labbe_plot", "p_curve",
+        ],
+    },
+    "evidence_psychology": {
+        "title": "Доказательная психология",
+        "description": "Обзоры психотерапии и психометрики: размеры эффекта d/g, надёжность шкал (α, ω, ICC), "
+                       "корреляции и регрессии, publication bias, мощность.",
+        "icon": "stars", "color": "#b48fe0",
+        "modules": [
+            "screening_tool", "reference_dedup", "prisma_flow", "effect_size", "cronbach_alpha",
+            "icc", "cohens_kappa", "rob2", "robins_i", "forest_plot",
+            "funnel_plot", "p_curve", "sensitivity_analysis", "grade_evidence", "pearson_correlation",
+            "correlation_matrix", "linear_regression", "ttest", "anova", "mann_whitney",
+            "kruskal_wallis", "power_analysis", "sample_size", "confidence_interval", "descriptive_stats",
+            "picos_builder", "search_builder", "extraction_template", "synthesis_matrix", "prospero_formatter",
+            "citation_generator", "fdr", "p_value_to_ci",
+        ],
+    },
+    "evidence_sociology": {
+        "title": "Социология и социальная политика",
+        "description": "Обзоры социальных вмешательств и опросных исследований (Campbell-стиль): доли и OR/RR, "
+                       "веса и дизайн-эффект опросов, нерандомизированные оценки, GRADE.",
+        "icon": "flow", "color": "#8fb8e8",
+        "modules": [
+            "screening_tool", "reference_dedup", "prisma_flow", "inclusion_exclusion", "robins_i",
+            "robins_e", "nos_scale", "effect_size", "proportion_meta", "forest_plot",
+            "funnel_plot", "sensitivity_analysis", "grade_evidence", "odds_ratio", "relative_risk",
+            "chi_square", "fishers_exact", "mantel_haenszel", "linear_regression", "pearson_correlation",
+            "icc", "cronbach_alpha", "descriptive_stats", "confidence_interval", "sample_size",
+            "power_analysis", "search_builder", "search_translator", "picos_builder", "extraction_template",
+            "synthesis_matrix", "citation_generator", "prisma_scr_checklist", "topic_map", "topic_groups",
+        ],
+    },
+    "evidence_education": {
+        "title": "Доказательное образование",
+        "description": "Обзоры педагогических вмешательств: кластерные RCT (классы/школы), ICC и дизайн-эффект, "
+                       "корректировка эффектов, надёжность измерений, мощность.",
+        "icon": "grade", "color": "#8fd18f",
+        "modules": [
+            "screening_tool", "reference_dedup", "prisma_flow", "rob2", "robins_i",
+            "effect_size", "forest_plot", "funnel_plot", "sensitivity_analysis", "grade_evidence",
+            "icc", "cronbach_alpha", "ttest", "anova", "linear_regression",
+            "pearson_correlation", "descriptive_stats", "confidence_interval", "power_analysis", "sample_size",
+            "se_sd_converter", "effect_convert", "picos_builder", "search_builder", "extraction_template",
+            "synthesis_matrix", "citation_generator", "prisma_scr_checklist", "topic_map",
+        ],
+    },
+}
+
+
+def area_ids() -> list[str]:
+    return list(AREAS)

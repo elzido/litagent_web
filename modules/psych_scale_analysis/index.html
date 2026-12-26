@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ шкал — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--ok:#59c26e;--bad:#e25b5b;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:960px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13px var(--mono);padding:8px 10px}
+textarea{height:120px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:1fr}}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:140px}
+.res b{display:block;font-size:20px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px}
+td.num{font-family:var(--mono)}
+.warn{color:var(--bad)}.okc{color:var(--ok)}
+.hint{color:var(--muted);font-size:12px}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><h1>Анализ шкал: реверс-пункты, α, ω, item-total</h1>
+<p>Психометрика для обзоров доказательной психологии. Эксклюзив области «Доказательная психология».</p></header>
+<main>
+  <div class="card">
+    <label class="f">Матрица ответов: строка = респондент, столбцы = пункты (пробел/запятая/таб)</label>
+    <textarea id="data" placeholder="5 4 3 2 5&#10;4 5 2 3 4&#10;..."></textarea>
+    <div class="grid3">
+      <div><label class="f">Реверс-пункты (номера через запятую, 1-based)</label><input id="rev" placeholder="2, 4"></div>
+      <div><label class="f">Минимум шкалы</label><input id="mn" type="number" value="1"></div>
+      <div><label class="f">Максимум шкалы</label><input id="mx" type="number" value="5"></div>
+    </div>
+    <button id="run">Рассчитать</button>
+    <p class="hint">Реверс: x' = min + max − x. α — внутренняя согласованность; ω — надёжность однофакторной модели;
+      item-total — корреляция пункта с суммой остальных (норма ≥ 0.3).</p>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));};
+const varr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1);};
+function corr(a,b){const ma=mean(a),mb=mean(b);let num=0,da=0,db=0;
+  for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;num+=x*y;da+=x*x;db+=y*y;}
+  return num/Math.sqrt(da*db||1e-12);}
+function alpha(cols){const k=cols.length;if(k<2)return NaN;
+  const tot=cols[0].map((_,i)=>cols.reduce((s,c)=>s+c[i],0));
+  return k/(k-1)*(1-cols.reduce((s,c)=>s+varr(c),0)/varr(tot));}
+function firstFactor(R){const k=R.length;let v=Array(k).fill(1/Math.sqrt(k));
+  for(let it=0;it<300;it++){const w=R.map(row=>row.reduce((s,x,j)=>s+x*v[j],0));
+    const n=Math.sqrt(w.reduce((s,x)=>s+x*x,0)||1e-12);v=w.map(x=>x/n);}
+  const ev=v.reduce((s,x,i)=>s+x*R[i].reduce((t,y,j)=>t+y*v[j],0),0);
+  return v.map(x=>x*Math.sqrt(Math.max(ev,0)));}
+function omega(cols){const k=cols.length;const R=cols.map(a=>cols.map(b=>corr(a,b)));
+  const lam=firstFactor(R);const sl=lam.reduce((s,x)=>s+x,0);
+  const theta=lam.reduce((s,l)=>s+Math.max(1-l*l,0.001),0);
+  return sl*sl/(sl*sl+theta);}
+function compute(){
+  const rows=$('#data').value.trim().split(/\n+/).map(l=>l.trim().split(/[\s,;\t]+/).filter(Boolean).map(Number));
+  if(rows.length<3)throw new Error('Нужно минимум 3 респондента (строки).');
+  const k=rows[0].length;
+  if(k<2)throw new Error('Нужно минимум 2 пункта (столбца).');
+  if(rows.some(r=>r.length!==k||r.some(x=>!isFinite(x))))throw new Error('Матрица неровная или есть не-числа.');
+  const mn=+$('#mn').value,mx=+$('#mx').value;
+  const rev=new Set($('#rev').value.split(/[,\s]+/).filter(Boolean).map(Number));
+  const cols=Array.from({length:k},(_,j)=>rows.map(r=>rev.has(j+1)?mn+mx-r[j]:r[j]));
+  const tot=cols[0].map((_,i)=>cols.reduce((s,c)=>s+c[i],0));
+  const a=alpha(cols),w=omega(cols);
+  const items=cols.map((c,j)=>{
+    const rest=tot.map((t,i)=>t-c[i]);
+    const without=cols.filter((_,q)=>q!==j);
+    return {j:j+1,rev:rev.has(j+1),mean:mean(c),sd:sd(c),it:corr(c,rest),aDel:alpha(without)};
+  });
+  return {n:rows.length,k,a,w,items};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    const r=compute();
+    const cls=v=>v>=0.8?'okc':v>=0.7?'':'warn';
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b class="${cls(r.a)}">${r.a.toFixed(3)}</b><span>α Кронбаха</span></div>
+      <div class="res"><b class="${cls(r.w)}">${r.w.toFixed(3)}</b><span>ω Макдональда</span></div>
+      <div class="res"><b>${r.n}</b><span>респондентов</span></div>
+      <div class="res"><b>${r.k}</b><span>пунктов</span></div></div>
+      <table><thead><tr><th>Пункт</th><th>Реверс</th><th>Среднее</th><th>SD</th><th>Item-total</th><th>α без пункта</th></tr></thead><tbody>
+      ${r.items.map(it=>`<tr><td class="num">${it.j}</td><td>${it.rev?'да':'—'}</td>
+        <td class="num">${it.mean.toFixed(2)}</td><td class="num">${it.sd.toFixed(2)}</td>
+        <td class="num ${it.it<0.3?'warn':''}">${it.it.toFixed(3)}</td>
+        <td class="num">${isFinite(it.aDel)?it.aDel.toFixed(3):'—'}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="hint ${r.a<0.7?'warn':''}">${r.a<0.6?'Надёжность низкая (α<0.6): пересмотрите пункты.':r.a<0.7?'Надёжность приемлемая для исследований, но ниже 0.7 — осторожно.':'Надёжность хорошая (α≥0.7).'}
+      ${r.items.some(it=>it.it<0.3?' Есть пункты с item-total &lt; 0.3 — кандидаты на исключение.':''}</p>`;
+  }catch(e){out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+</script>
+</body>
+</html>

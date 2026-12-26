@@ -275,11 +275,30 @@
 
     <!-- ================= МОДУЛИ ================= -->
     <section class="page" id="page-modules">
-      <div class="seg" id="mod-area-seg" style="width:460px;max-width:100%;margin:0 0 16px"><div class="pill"></div>
-        <button type="button" data-modarea="catalog" class="active">Каталог</button>
+      <div class="seg" id="mod-area-seg" style="width:560px;max-width:100%;margin:0 0 16px"><div class="pill"></div>
+        <button type="button" data-modarea="areas" class="active">Области обзоров</button>
+        <button type="button" data-modarea="catalog">Каталог</button>
         <button type="button" data-modarea="builder">Конструктор</button>
         <button type="button" data-modarea="shop">Магазин</button>
         <button type="button" data-modarea="mine">Мои модули</button>
+      </div>
+      <div id="mod-areas">
+        <header style="margin-bottom:14px"><h1>Области систематических обзоров</h1>
+          <p class="sub">Выберите область — внутри упорядоченный по частоте использования набор модулей и эксклюзивные инструменты области.</p></header>
+        <div class="cards" id="areas-cards"></div>
+      </div>
+      <div id="mod-area-view" style="display:none">
+        <div class="toolbar" style="margin-bottom:10px">
+          <button class="btn small ghost" id="area-back">← Все области</button>
+          <button class="btn small" id="area-add-open">＋ Добавить из каталога</button>
+        </div>
+        <header style="margin-bottom:12px"><h1 id="area-title"></h1><p class="sub" id="area-desc"></p></header>
+        <div class="panel" id="area-picker" style="display:none">
+          <h2>Добавить модуль из общего каталога в область</h2>
+          <input type="text" id="area-pick-q" placeholder="Найти модуль…">
+          <div id="area-pick-list" style="margin-top:10px"></div>
+        </div>
+        <div class="cards mod-cards" id="area-modules"></div>
       </div>
       <div id="mod-builder" style="display:none">
         <div class="panel"><h2>Новый модуль</h2>
@@ -668,6 +687,7 @@
 <script src="/static/js/library.js"></script>
 <script src="/static/js/runs.js"></script>
 <script src="/static/js/modules.js"></script>
+<script src="/static/js/areas.js"></script>
 <script src="/static/js/builder.js"></script>
 <script src="/static/js/shop.js"></script>
 <script src="/static/js/config.js"></script>
