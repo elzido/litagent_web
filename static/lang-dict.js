@@ -1754,6 +1754,8 @@ title/abstract · аналог Rayyan · всё локально ↔ title/abstr
 Доказательная психология ↔ Evidence-based psychology
 Социология и социальная политика ↔ Sociology and social policy
 Доказательное образование ↔ Evidence-based education
+Прикладные исследования в области ИИ ↔ Applied AI research
+Метрики ИИ: CI accuracy/precision/recall/F1 + McNemar ↔ AI metrics: CI for accuracy/precision/recall/F1 + McNemar
 Поиск Cochrane/PubMed: методологические фильтры ↔ Cochrane/PubMed search: methodological filters
 Анализ шкал: реверс-пункты, α, ω, item-total ↔ Scale analysis: reverse items, α, ω, item-total
 Дизайн-эффект опросов: веса, DEFF, effective n ↔ Survey design effect: weights, DEFF, effective n

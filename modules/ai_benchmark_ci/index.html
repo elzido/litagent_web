@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Метрики ИИ: CI + McNemar — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:960px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13.5px var(--mono);padding:8px 10px}
+input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid4,.grid3{grid-template-columns:1fr 1fr}}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px}td.num{font-family:var(--mono)}
+.formula{font:12.5px var(--mono);color:var(--muted);background:var(--panel2);border-radius:8px;padding:9px 12px;margin-top:10px;white-space:pre-wrap}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+h3{margin:0 0 6px;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Метрики ИИ: CI accuracy/precision/recall/F1 + McNemar</h1>
+<p>Доверительные интервалы метрик и парное сравнение моделей для обзоров прикладного ИИ. Эксклюзив области «Прикладные исследования в области ИИ».</p></header>
+<main>
+  <div class="card">
+    <h3>Матрица ошибок (одна модель)</h3>
+    <div class="grid4">
+      <div><label class="f">TP</label><input id="tp" type="number" value="80"></div>
+      <div><label class="f">FP</label><input id="fp" type="number" value="10"></div>
+      <div><label class="f">FN</label><input id="fn" type="number" value="15"></div>
+      <div><label class="f">TN</label><input id="tn" type="number" value="95"></div>
+    </div>
+    <div class="formula">Wilson CI для доли; F1 = 2TP/(2TP+FP+FN), CI — дельта-метод по мультиномиальной ковариации.</div>
+  </div>
+  <div class="card">
+    <h3>Парное сравнение двух моделей (одна выборка)</h3>
+    <div class="grid3">
+      <div><label class="f">b: модель1 верна, модель2 ошиблась</label><input id="b" type="number" value="20"></div>
+      <div><label class="f">c: модель2 верна, модель1 ошиблась</label><input id="c" type="number" value="5"></div>
+      <div><label class="f">n (размер выборки)</label><input id="np" type="number" value="100"></div>
+    </div>
+    <div class="formula">McNemar χ² = (|b−c|−1)²/(b+c);  разница accuracy = (b−c)/n;  SE = √((b+c)−(b−c)²/n)/n.</div>
+    <button id="run">Рассчитать</button>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// точная erf через приближение Abramowitz–Stegun 7.1.26
+function erfAS(x){const s=x<0?-1:1;x=Math.abs(x);
+  const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;}
+const Phi=z=>0.5*(1+erfAS(z/Math.SQRT2));
+function wilson(k,n,z=1.96){if(n<=0)return [NaN,NaN];
+  const p=k/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));
+  return [(c-m)/d,(c+m)/d];}
+function f1ci(tp,fp,fn,tn){const n=tp+fp+fn+tn,D=2*tp+fp+fn;
+  if(D<=0||n<=0)return {f1:NaN,lo:NaN,hi:NaN};
+  const f1=2*tp/D;
+  const ga=2*(fp+fn)/(D*D), gb=-2*tp/(D*D), gc=-2*tp/(D*D);
+  const v=(x)=>x*(n-x)/(n*n), cov=(x,y)=>-x*y/(n*n);
+  const se2=ga*ga*v(tp)+gb*gb*v(fp)+gc*gc*v(fn)+2*ga*gb*cov(tp,fp)+2*ga*gc*cov(tp,fn)+2*gb*gc*cov(fp,fn);
+  const se=Math.sqrt(Math.max(se2,0));
+  return {f1,lo:Math.max(0,f1-1.96*se),hi:Math.min(1,f1+1.96*se)};}
+function compute(){
+  const tp=+$('#tp').value,fp=+$('#fp').value,fn=+$('#fn').value,tn=+$('#tn').value;
+  const b=+$('#b').value,c=+$('#c').value,np=+$('#np').value;
+  if([tp,fp,fn,tn].some(x=>!isFinite(x)||x<0))throw new Error('TP/FP/FN/TN ≥ 0.');
+  const n=tp+fp+fn+tn;
+  if(n<=0)throw new Error('Матрица ошибок пуста.');
+  const acc=(tp+tn)/n, prec=tp/(tp+fp||1), rec=tp/(tp+fn||1);
+  const accCI=wilson(tp+tn,n), precCI=wilson(tp,tp+fp), recCI=wilson(tp,tp+fn);
+  const f=f1ci(tp,fp,fn,tn);
+  let mc=null;
+  if(b+c>0&&np>0){
+    const chi2=Math.pow(Math.abs(b-c)-1,2)/(b+c);
+    const p=2*(1-Phi(Math.sqrt(chi2)));
+    const diff=(b-c)/np, se=Math.sqrt(Math.max((b+c)-(b-c)*(b-c)/np,0))/np;
+    mc={chi2,p,diff,lo:diff-1.96*se,hi:diff+1.96*se};
+  }
+  return {n,acc,prec,rec,accCI,precCI,recCI,f1:f.f1,f1CI:[f.lo,f.hi],mc};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    const r=compute();
+    const pct=x=>(100*x).toFixed(1)+'%';
+    const ci=c=>`[${pct(c[0])}; ${pct(c[1])}]`;
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${pct(r.acc)}</b><span>accuracy · CI ${ci(r.accCI)}</span></div>
+      <div class="res"><b>${pct(r.prec)}</b><span>precision · CI ${ci(r.precCI)}</span></div>
+      <div class="res"><b>${pct(r.rec)}</b><span>recall · CI ${ci(r.recCI)}</span></div>
+      <div class="res"><b>${pct(r.f1)}</b><span>F1 · CI ${ci(r.f1CI)}</span></div></div>
+      ${r.mc?`<div class="big" style="margin-top:12px">
+      <div class="res"><b>${r.mc.chi2.toFixed(3)}</b><span>McNemar χ² (1 df)</span></div>
+      <div class="res"><b>${r.mc.p<0.001?'&lt;0.001':r.mc.p.toFixed(4)}</b><span>p (парное сравнение)</span></div>
+      <div class="res"><b>${pct(r.mc.diff)}</b><span>разница accuracy · CI [${pct(r.mc.lo)}; ${pct(r.mc.hi)}]</span></div></div>
+      <p class="hint">${r.mc.p<0.05?'Различие моделей статистически значимо (парный тест).':'Различие моделей не значимо на этой выборке.'}</p>`:''}
+      <p class="hint">В обзорах бенчмарков приводите метрики с CI, а не только точечные значения; для сравнения моделей на одной
+      выборке используйте парный тест (McNemar), а не независимые t-тесты.</p>`;
+  }catch(e){out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+</script>
+</body>
+</html>

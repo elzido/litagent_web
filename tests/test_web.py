@@ -1297,19 +1297,22 @@ class TestAreas(Tmp):
         self.assertNotIn("cochrane_search", ids)
         self.assertNotIn("psych_scale_analysis", ids)
         self.assertNotIn("survey_design_effect", ids)
-        self.assertNotIn("cluster_rct_adjust", ids)
+        self.assertNotIn("ai_benchmark_ci", ids)
         allids = {m["id"] for m in mapi.all_modules()}
         self.assertIn("cochrane_search", allids)
 
     def test_areas_payload_order_and_exclusive(self):
         areas = self.app.get_areas()["areas"]
         self.assertEqual([a["id"] for a in areas],
-                         ["evidence_medicine", "evidence_psychology", "evidence_sociology", "evidence_education"])
+                         ["evidence_medicine", "evidence_psychology", "evidence_sociology", "applied_ai"])
         med = areas[0]
         self.assertEqual(med["modules"][0]["id"], "screening_tool")   # частое — первым
         self.assertIn("cochrane_search", med["exclusive"])
         self.assertIn("cochrane_search", [m["id"] for m in med["modules"]])
         self.assertNotIn("gc_content", [m["id"] for m in med["modules"]])  # не все модули
+        ai = areas[3]
+        self.assertIn("ai_benchmark_ci", ai["exclusive"])
+        self.assertIn("mcnemar", [m["id"] for m in ai["modules"]])
 
     def test_area_add_remove(self):
         r = self.app.post_area_add("evidence_medicine", {"module": "heatmap"})

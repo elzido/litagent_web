@@ -53,18 +53,21 @@ AREAS = {
             "synthesis_matrix", "citation_generator", "prisma_scr_checklist", "topic_map", "topic_groups",
         ],
     },
-    "evidence_education": {
-        "title": "Доказательное образование",
-        "description": "Обзоры педагогических вмешательств: кластерные RCT (классы/школы), ICC и дизайн-эффект, "
-                       "корректировка эффектов, надёжность измерений, мощность.",
-        "icon": "grade", "color": "#8fd18f",
+    "applied_ai": {
+        "title": "Прикладные исследования в области ИИ",
+        "description": "Обзоры прикладных ИИ-исследований и бенчмарков: скрининг и scoping-чеклисты, согласие разметки "
+                       "(κ, ICC), доверительные интервалы метрик (accuracy/precision/recall/F1), парные сравнения моделей "
+                       "(McNemar), мета-анализ производительности, графики и карты тем.",
+        "icon": "calc", "color": "#7fd4c1",
         "modules": [
-            "screening_tool", "reference_dedup", "prisma_flow", "rob2", "robins_i",
-            "effect_size", "forest_plot", "funnel_plot", "sensitivity_analysis", "grade_evidence",
-            "icc", "cronbach_alpha", "ttest", "anova", "linear_regression",
-            "pearson_correlation", "descriptive_stats", "confidence_interval", "power_analysis", "sample_size",
-            "se_sd_converter", "effect_convert", "picos_builder", "search_builder", "extraction_template",
-            "synthesis_matrix", "citation_generator", "prisma_scr_checklist", "topic_map",
+            "screening_tool", "reference_dedup", "prisma_flow", "prisma_scr_checklist", "search_builder",
+            "search_translator", "cohens_kappa", "icc", "descriptive_stats", "confidence_interval",
+            "statistical_test_selector", "mcnemar", "ttest", "mann_whitney", "kruskal_wallis",
+            "anova", "pearson_correlation", "correlation_matrix", "linear_regression", "effect_size",
+            "forest_plot", "funnel_plot", "sensitivity_analysis", "fdr", "p_value",
+            "p_value_to_ci", "bayes_factor", "power_analysis", "sample_size", "heatmap",
+            "bubble_plot", "dotplot", "topic_map", "topic_groups", "extraction_template",
+            "synthesis_matrix", "citation_generator",
         ],
     },
 }
