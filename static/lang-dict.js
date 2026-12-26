@@ -4630,4 +4630,67 @@ CV весов (коэф. вариации, 0 если без весов) ↔ Wei
 Итог (случайная ↔ Overall (random
 Итог (фиксированная ↔ Overall (fixed
 Итог (вручную ↔ Overall (manual
-Метод приближённый ↔ The method is approximate`;
+Метод приближённый ↔ The method is approximate
+Версия ↔ Version
+Вставьте ↔ Paste
+Группы применены ↔ Groups applied
+Диалог ↔ Dialog
+Конфиг сохранён ↔ Config saved
+Модуль не найден ↔ Module not found
+Ничего не нашлось. ↔ Nothing found.
+Ошибка запроса ↔ Request error
+Параметры — в настройках. ↔ Parameters — in settings.
+Предложить темы ↔ Suggest topics
+Раунд ↔ Round
+Сайт удалён. ↔ Site deleted.
+Сводка запуска ↔ Run summary
+Связей не предложено. ↔ No links suggested.
+Темы мини-языка, по одной на строку ↔ Mini-language topics, one per line
+Удалено ↔ Deleted
+Фильтр: название, автор ↔ Filter: title, author
+Цель по ↔ Target
+аноним ↔ anonymous
+без папок ↔ no folders
+без пресета ↔ no preset
+в область ↔ to area
+версия ↔ version
+взято ↔ fetched
+запросов ↔ queries
+известна ↔ known
+качаю ↔ downloading
+кольцо ↔ ring
+конструктор ↔ builder
+модулей ↔ modules
+не задан ↔ not set
+не найдены ↔ not found
+отмечено ↔ marked
+ошибок ↔ errors
+повторов ↔ retries
+подпись ↔ signature
+показано ↔ shown
+показаны первые ↔ showing first
+проверяю ↔ checking
+ровно ↔ exactly
+ручной ↔ manual
+связей ↔ links
+скачай ↔ download
+скачан ↔ downloaded
+скачано ↔ downloaded
+скачать ↔ download
+скачать всё ↔ download all
+сохранена. ↔ saved.
+сохранён ↔ saved
+список ↔ list
+строго ↔ strict
+только ↔ only
+только найти ↔ find only
+только с ↔ only with
+узлов ↔ nodes
+умолчание ↔ default
+уникальных ↔ unique
+цель по ↔ target
+число ↔ number
+читаю ↔ reading
+исследований ↔ studies
+тем ↔ topics
+тег ↔ tag`;
