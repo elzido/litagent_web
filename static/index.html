@@ -275,12 +275,12 @@
 
     <!-- ================= МОДУЛИ ================= -->
     <section class="page" id="page-modules">
-      <div class="seg" id="mod-area-seg" style="width:560px;max-width:100%;margin:0 0 16px"><div class="pill"></div>
-        <button type="button" data-modarea="areas" class="active">Области обзоров</button>
+      <div class="seg" id="mod-area-seg" style="width:100%;max-width:640px;margin:0 0 16px"><div class="pill"></div>
+        <button type="button" data-modarea="areas" class="active">Области</button>
         <button type="button" data-modarea="catalog">Каталог</button>
         <button type="button" data-modarea="builder">Конструктор</button>
         <button type="button" data-modarea="shop">Магазин</button>
-        <button type="button" data-modarea="mine">Мои модули</button>
+        <button type="button" data-modarea="mine">Мои</button>
       </div>
       <div id="mod-areas">
         <header style="margin-bottom:14px"><h1>Области систематических обзоров</h1>
@@ -298,7 +298,16 @@
           <input type="text" id="area-pick-q" placeholder="Найти модуль…">
           <div id="area-pick-list" style="margin-top:10px"></div>
         </div>
+        <div class="seg" id="area-view-seg" style="width:230px;margin:6px 0 14px"><div class="pill"></div>
+          <button type="button" data-areaview="cards" class="active">Карточки</button>
+          <button type="button" data-areaview="honey">Соты</button>
+        </div>
         <div class="cards mod-cards" id="area-modules"></div>
+        <div id="area-honey" style="display:none">
+          <div id="area-honey-world"></div>
+          <span class="hint honey-hint">свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть</span>
+        </div>
+        <div class="g-legend" id="area-honey-legend"></div>
       </div>
       <div id="mod-builder" style="display:none">
         <div class="panel"><h2>Новый модуль</h2>

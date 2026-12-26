@@ -232,8 +232,9 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
             from modules import api as mapi
             page = en_module(module_id, page.decode("utf-8"),
                              (mapi.MODULES_DIR / module_id / "index.html").stat().st_mtime).encode("utf-8")
-            page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script>'
-                                            b'<script src="/static/js/module-i18n.js"></script></body>', 1)
+            # в <head>: переводчик определяется ДО inline-скрипта модуля → превью сразу на EN
+            page = page.replace(b"</head>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script>'
+                                           b'<script src="/static/js/module-i18n.js"></script></head>', 1)
         return Response(page, media_type="text/html; charset=utf-8")
 
     # --- служебное

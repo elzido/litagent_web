@@ -94,10 +94,19 @@ function catColor(cat){
 }
 function modColor(m){return m.color||catColor(m.category);}   // манифест может задать свой color
 function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
-function renderHoney(list){
-  const wrap=$("#mod-honey"), world=$("#honey-world");
-  H.cells=[];
-  const legend=$("#honey-legend");
+/* соты: два контекста — каталог и область; HC — активный */
+const HA={tx:0,ty:0,k:1,pointers:new Map(),pinch:0,moved:0,pan:null,bound:false,cells:[],snapRaf:0,inertiaRaf:0,zoomTimer:0,downCell:null,ww:800,wh:600,focus:null,vx:0,vy:0,lastT:0,lastP:null};
+let HC=null;
+function honeyCtx(key){
+  return key==="area"
+    ? {wrap:$("#area-honey"),world:$("#area-honey-world"),legend:$("#area-honey-legend"),S:HA}
+    : {wrap:$("#mod-honey"),world:$("#honey-world"),legend:$("#honey-legend"),S:H};
+}
+function renderHoney(list,key){
+  HC=honeyCtx(key||"catalog");
+  const wrap=HC.wrap, world=HC.world;
+  HC.S.cells=[];
+  const legend=HC.legend;
   if(!list.length){world.innerHTML='<div class="empty" style="position:absolute;left:0;top:40%;width:100%">Ничего не нашлось.</div>';if(legend)legend.innerHTML="";return;}
   const sx=112, sy=96, cols=6;
   let html="";
@@ -107,13 +116,13 @@ function renderHoney(list){
       <span class="honey-ico" style="background:${hexA(c,0.16)};border-color:${hexA(c,0.55)};color:${c}">${MOD_ICONS[m.icon]||MOD_ICONS.tool}</span>
       <span class="honey-label">${esc(m.title)}</span></button>`;});
   world.innerHTML=html;
-  H.cells=[...world.querySelectorAll("[data-honey]")].map(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  HC.S.cells=[...world.querySelectorAll("[data-honey]")].map(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top);
     return {id:el.dataset.honey,x,y,cx:x+50,cy:y+48,el};});
   const rows=Math.ceil(list.length/cols);
-  H.ww=cols*sx+sx/2+100; H.wh=rows*sy+120;
-  const mid=H.cells[Math.floor(H.cells.length/2)]||H.cells[0];
-  H.k=honeyKMin()+0.6*(3-honeyKMin());
-  H.tx=wrap.clientWidth/2-mid.cx*H.k; H.ty=wrap.clientHeight/2-mid.cy*H.k;
+  HC.S.ww=cols*sx+sx/2+100; HC.S.wh=rows*sy+120;
+  const mid=HC.S.cells[Math.floor(HC.S.cells.length/2)]||HC.S.cells[0];
+  HC.S.k=honeyKMin()+0.6*(3-honeyKMin());
+  HC.S.tx=wrap.clientWidth/2-mid.cx*HC.S.k; HC.S.ty=wrap.clientHeight/2-mid.cy*HC.S.k;
   honeySetFocus(mid);
   if(legend){
     const by={}; list.forEach(m=>{(by[m.category]=by[m.category]||{n:0,t:m.category_title}).n++;});
@@ -122,27 +131,27 @@ function renderHoney(list){
   honeyApply(); honeyBind();
 }
 function honeyKMin(){
-  const wrap=$("#mod-honey");
-  return Math.max(wrap.clientWidth/H.ww, wrap.clientHeight/H.wh, 0.4);
+  const wrap=HC.wrap;
+  return Math.max(wrap.clientWidth/HC.S.ww, wrap.clientHeight/HC.S.wh, 0.4);
 }
 function honeyBounds(){
-  const wrap=$("#mod-honey"); const W=wrap.clientWidth, Hh=wrap.clientHeight;
-  H.k=Math.min(3,Math.max(honeyKMin(),H.k));
+  const wrap=HC.wrap; const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  HC.S.k=Math.min(3,Math.max(honeyKMin(),HC.S.k));
   // диапазон, в котором ЛЮБУЮ ячейку можно довести до центра (крайние ряды досягаемы)
-  H.tx=Math.min(W/2-50*H.k, Math.max(W/2-(H.ww-50)*H.k, H.tx));
-  H.ty=Math.min(Hh/2-48*H.k, Math.max(Hh/2-(H.wh-48)*H.k, H.ty));
+  HC.S.tx=Math.min(W/2-50*HC.S.k, Math.max(W/2-(HC.S.ww-50)*HC.S.k, HC.S.tx));
+  HC.S.ty=Math.min(Hh/2-48*HC.S.k, Math.max(Hh/2-(HC.S.wh-48)*HC.S.k, HC.S.ty));
 }
 function honeyApply(){
   honeyBounds();
-  const wrap=$("#mod-honey");
-  $("#honey-world").style.transform=`translate(${H.tx}px,${H.ty}px) scale(${H.k})`;
+  const wrap=HC.wrap;
+  HC.world.style.transform=`translate(${HC.S.tx}px,${HC.S.ty}px) scale(${HC.S.k})`;
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
   // сила фокуса от положения в диапазоне зума: на максимальном отдалении (kMin) = 0 → блюра нет, все равномерны
   const kMin=honeyKMin();
-  const fs=Math.min(1,Math.max(0,(H.k-kMin)/Math.max(0.001,3-kMin))*1.4);
+  const fs=Math.min(1,Math.max(0,(HC.S.k-kMin)/Math.max(0.001,3-kMin))*1.4);
   const R=Math.min(W,Hh)*0.42;
-  H.cells.forEach(c=>{
-    const sx=H.tx+c.cx*H.k, sy=H.ty+c.cy*H.k;
+  HC.S.cells.forEach(c=>{
+    const sx=HC.S.tx+c.cx*HC.S.k, sy=HC.S.ty+c.cy*HC.S.k;
     const d=Math.hypot(sx-W/2, sy-Hh/2);
     const f=Math.min(1,Math.max(0,1-d/R));
     const s=1+fs*(0.55*f-0.25);
@@ -155,94 +164,94 @@ function honeyApply(){
     ico.style.opacity=(1-0.35*(1-f)*fs).toFixed(2);
     lab.style.opacity="1"; lab.style.filter="none";
     /* размер подписи на экране не зависит от зума: компенсируем масштаб мира и фокуса */
-    lab.style.fontSize=Math.min(40,Math.max(4,10/(H.k*s))).toFixed(2)+"px";
-    lab.style.maxWidth=Math.min(400,Math.max(40,92/(H.k*s))).toFixed(0)+"px";
-    lab.style.display=(H.k>=0.6||f>0.5)?"":"none";   // в сильном отдалении — только подписи у центра
+    lab.style.fontSize=Math.min(40,Math.max(4,10/(HC.S.k*s))).toFixed(2)+"px";
+    lab.style.maxWidth=Math.min(400,Math.max(40,92/(HC.S.k*s))).toFixed(0)+"px";
+    lab.style.display=(HC.S.k>=0.6||f>0.5)?"":"none";   // в сильном отдалении — только подписи у центра
   });
 }
 function honeyZoom(f){                                  // зум от центра окна контейнера (щипок/по умолчанию)
-  const wrap=$("#mod-honey"); honeyZoomAt(wrap.clientWidth/2, wrap.clientHeight/2, f);
+  const wrap=HC.wrap; honeyZoomAt(wrap.clientWidth/2, wrap.clientHeight/2, f);
 }
 function honeyZoomAt(sx,sy,f){                          // зум в сторону курсора/пальца
-  const nk=Math.min(3,Math.max(honeyKMin(),H.k*f));
-  H.tx=sx-(sx-H.tx)*(nk/H.k); H.ty=sy-(sy-H.ty)*(nk/H.k); H.k=nk; honeyApply();
+  const nk=Math.min(3,Math.max(honeyKMin(),HC.S.k*f));
+  HC.S.tx=sx-(sx-HC.S.tx)*(nk/HC.S.k); HC.S.ty=sy-(sy-HC.S.ty)*(nk/HC.S.k); HC.S.k=nk; honeyApply();
 }
 function honeyCenterOn(c){
-  const wrap=$("#mod-honey"); const W=wrap.clientWidth, Hh=wrap.clientHeight;
-  const tx0=H.tx,ty0=H.ty, tx1=W/2-c.cx*H.k, ty1=Hh/2-c.cy*H.k, t0=performance.now();
-  cancelAnimationFrame(H.snapRaf);
+  const wrap=HC.wrap; const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const tx0=HC.S.tx,ty0=HC.S.ty, tx1=W/2-c.cx*HC.S.k, ty1=Hh/2-c.cy*HC.S.k, t0=performance.now();
+  cancelAnimationFrame(HC.S.snapRaf);
   const step=t=>{const p=Math.min(1,(t-t0)/140), e=1-Math.pow(1-p,3);
-    H.tx=tx0+(tx1-tx0)*e; H.ty=ty0+(ty1-ty0)*e; honeyApply();
-    if(p<1)H.snapRaf=requestAnimationFrame(step);};
-  H.snapRaf=requestAnimationFrame(step);
+    HC.S.tx=tx0+(tx1-tx0)*e; HC.S.ty=ty0+(ty1-ty0)*e; honeyApply();
+    if(p<1)HC.S.snapRaf=requestAnimationFrame(step);};
+  HC.S.snapRaf=requestAnimationFrame(step);
 }
 function honeyFocus(c){
   honeySetFocus(c);
   honeyCenterOn(c);
 }
 function honeySnap(){
-  const wrap=$("#mod-honey"); if(!H.cells.length)return;
+  const wrap=HC.wrap; if(!HC.S.cells.length)return;
   if(!honeyShouldSnap()){honeySetFocus(null);return;}   // в обзоре (сильное отдаление) не центрируем
   const W=wrap.clientWidth, Hh=wrap.clientHeight;
   let best=null,bd=1e9;
-  H.cells.forEach(c=>{const d=Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2); if(d<bd){bd=d;best=c;}});
+  HC.S.cells.forEach(c=>{const d=Math.hypot(HC.S.tx+c.cx*HC.S.k-W/2, HC.S.ty+c.cy*HC.S.k-Hh/2); if(d<bd){bd=d;best=c;}});
   if(best){honeySetFocus(best);honeyCenterOn(best);}
 }
 function honeyAmbient(color){
-  $("#mod-honey").style.setProperty("--honey-tint", hexA(color||"#e2b04a",0.12));
+  HC.wrap.style.setProperty("--honey-tint", hexA(color||"#e2b04a",0.12));
 }
 function honeySetFocus(c){
-  H.focus=c?c.id:null;
-  H.cells.forEach(x=>x.el.classList.toggle("focused",!!c&&x.id===c.id));
+  HC.S.focus=c?c.id:null;
+  HC.S.cells.forEach(x=>x.el.classList.toggle("focused",!!c&&x.id===c.id));
   if(c){const m=((modData&&modData.modules)||[]).find(m=>m.id===c.id); honeyAmbient(m?modColor(m):null);}
 }
 function honeyInertia(){
-  cancelAnimationFrame(H.inertiaRaf);
+  cancelAnimationFrame(HC.S.inertiaRaf);
   const step=()=>{
-    H.vx*=0.90; H.vy*=0.90;
-    H.tx+=H.vx; H.ty+=H.vy; honeyApply();
-    if(Math.abs(H.vx)>0.6||Math.abs(H.vy)>0.6){H.inertiaRaf=requestAnimationFrame(step);}
+    HC.S.vx*=0.90; HC.S.vy*=0.90;
+    HC.S.tx+=HC.S.vx; HC.S.ty+=HC.S.vy; honeyApply();
+    if(Math.abs(HC.S.vx)>0.6||Math.abs(HC.S.vy)>0.6){HC.S.inertiaRaf=requestAnimationFrame(step);}
     else if(honeyShouldSnap())honeySnap();else honeySetFocus(null);
   };
-  H.inertiaRaf=requestAnimationFrame(step);
+  HC.S.inertiaRaf=requestAnimationFrame(step);
 }
-function honeyShouldSnap(){const kMin=honeyKMin();return H.k>kMin+0.2*(3-kMin);}
+function honeyShouldSnap(){const kMin=honeyKMin();return HC.S.k>kMin+0.2*(3-kMin);}
 function honeyZoomSettle(){
-  clearTimeout(H.zoomTimer);
-  if(honeyShouldSnap())H.zoomTimer=setTimeout(()=>honeySnap(),100);   // после зума центрируем соту (только в режиме фокуса)
+  clearTimeout(HC.S.zoomTimer);
+  if(honeyShouldSnap())HC.S.zoomTimer=setTimeout(()=>honeySnap(),100);   // после зума центрируем соту (только в режиме фокуса)
   else honeySetFocus(null);
 }
 function honeyBind(){
-  if(H.bound)return; H.bound=true;
-  const wrap=$("#mod-honey");
+  if(HC.S.bound)return; HC.S.bound=true;
+  const wrap=HC.wrap;
   const pos=e=>{const b=wrap.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
-  wrap.addEventListener("pointerdown",e=>{cancelAnimationFrame(H.snapRaf);cancelAnimationFrame(H.inertiaRaf);clearTimeout(H.zoomTimer);
+  wrap.addEventListener("pointerdown",e=>{cancelAnimationFrame(HC.S.snapRaf);cancelAnimationFrame(HC.S.inertiaRaf);clearTimeout(HC.S.zoomTimer);
     wrap.setPointerCapture(e.pointerId);const p=pos(e);
-    H.pointers.set(e.pointerId,p); H.moved=0; H.downCell=e.target.closest("[data-honey]");
-    H.vx=0;H.vy=0;H.lastT=performance.now();H.lastP=p;
-    if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];H.pinch=Math.hypot(a.x-b.x,a.y-b.y);H.pan=null;return;}
-    H.pan={x:p.x,y:p.y,tx:H.tx,ty:H.ty}; wrap.classList.add("dragging");});
+    HC.S.pointers.set(e.pointerId,p); HC.S.moved=0; HC.S.downCell=e.target.closest("[data-honey]");
+    HC.S.vx=0;HC.S.vy=0;HC.S.lastT=performance.now();HC.S.lastP=p;
+    if(HC.S.pointers.size===2){const [a,b]=[...HC.S.pointers.values()];HC.S.pinch=Math.hypot(a.x-b.x,a.y-b.y);HC.S.pan=null;return;}
+    HC.S.pan={x:p.x,y:p.y,tx:HC.S.tx,ty:HC.S.ty}; wrap.classList.add("dragging");});
   wrap.addEventListener("pointermove",e=>{const p=pos(e);
-    if(H.pointers.has(e.pointerId))H.pointers.set(e.pointerId,p);
-    if(H.pointers.size===2){const [a,b]=[...H.pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(H.pinch)honeyZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/H.pinch);H.pinch=d;H.moved=99;honeyZoomSettle();return;}
-    if(H.pan){const dx=p.x-H.pan.x,dy=p.y-H.pan.y;H.moved=Math.max(H.moved,Math.abs(dx)+Math.abs(dy));
-      const now=performance.now(), dt=Math.max(1,now-H.lastT);
-      H.vx=0.6*H.vx+0.4*((p.x-H.lastP.x)/dt*16); H.vy=0.6*H.vy+0.4*((p.y-H.lastP.y)/dt*16);
-      H.lastT=now;H.lastP=p;
-      H.tx=H.pan.tx+dx;H.ty=H.pan.ty+dy;honeyApply();}});
-  const up=e=>{H.pointers.delete(e.pointerId);H.pinch=0;wrap.classList.remove("dragging");
-    const wasPan=H.pan; H.pan=null;
-    if(wasPan&&H.moved<6&&H.downCell){
-      const id=H.downCell.dataset.honey; const c=H.cells.find(x=>x.id===id);
+    if(HC.S.pointers.has(e.pointerId))HC.S.pointers.set(e.pointerId,p);
+    if(HC.S.pointers.size===2){const [a,b]=[...HC.S.pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(HC.S.pinch)honeyZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/HC.S.pinch);HC.S.pinch=d;HC.S.moved=99;honeyZoomSettle();return;}
+    if(HC.S.pan){const dx=p.x-HC.S.pan.x,dy=p.y-HC.S.pan.y;HC.S.moved=Math.max(HC.S.moved,Math.abs(dx)+Math.abs(dy));
+      const now=performance.now(), dt=Math.max(1,now-HC.S.lastT);
+      HC.S.vx=0.6*HC.S.vx+0.4*((p.x-HC.S.lastP.x)/dt*16); HC.S.vy=0.6*HC.S.vy+0.4*((p.y-HC.S.lastP.y)/dt*16);
+      HC.S.lastT=now;HC.S.lastP=p;
+      HC.S.tx=HC.S.pan.tx+dx;HC.S.ty=HC.S.pan.ty+dy;honeyApply();}});
+  const up=e=>{HC.S.pointers.delete(e.pointerId);HC.S.pinch=0;wrap.classList.remove("dragging");
+    const wasPan=HC.S.pan; HC.S.pan=null;
+    if(wasPan&&HC.S.moved<6&&HC.S.downCell){
+      const id=HC.S.downCell.dataset.honey; const c=HC.S.cells.find(x=>x.id===id);
       const W=wrap.clientWidth,Hh=wrap.clientHeight;
-      const d=c?Math.hypot(H.tx+c.cx*H.k-W/2, H.ty+c.cy*H.k-Hh/2):1e9;
+      const d=c?Math.hypot(HC.S.tx+c.cx*HC.S.k-W/2, HC.S.ty+c.cy*HC.S.k-Hh/2):1e9;
       if(!honeyShouldSnap()){ showPage("modules",id); }   // в обзоре тап сразу открывает
       else if(c&&d<30){ showPage("modules",id); }        // тап по центральной (резкой) — открыть
       else if(c){ honeyFocus(c); }                  // тап по размытой — выбрать и довести в центр
     }
     else if(wasPan){ honeyInertia(); }
-    H.downCell=null; H.moved=0;};
+    HC.S.downCell=null; HC.S.moved=0;};
   wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
   wrap.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);honeyZoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0012));honeyZoomSettle();},{passive:false});
 }
@@ -266,13 +275,16 @@ function applyDefaultViews(){
 function openModule(id){
   const m=modData&&modData.modules.find(x=>x.id===id);
   if(m&&m.user){openUserModule(id,"/api/my/modules/"+id+"/page","мой модуль");return;}
-  $("#modules-catalog").style.display="none";$("#module-view").style.display="";
+  modReturn=($("#mod-area-view").style.display!=="none"&&curArea)?{area:curArea.id}:{catalog:true};
+  $("#modules-catalog").style.display="none";$("#mod-areas").style.display="none";$("#mod-area-view").style.display="none";
+  $("#module-view").style.display="";
   $("#mod-view-title").textContent=m?m.title:"";
   $("#mod-newtab").href="/modules/"+encodeURIComponent(id)+(window.langQs?langQs():"");
   $("#mod-frame").removeAttribute("sandbox");   // встроенные модули доверенные, им нужен same-origin
   frameGo("/modules/"+encodeURIComponent(id)+(window.langQs?langQs():""));
   if(location.hash!=="#modules/"+id)history.replaceState(null,"","#modules/"+id);
 }
+let modReturn=null;
 /* области страницы модулей: каталог / конструктор / магазин / мои */
 let modArea="areas";
 function setModArea(a){
@@ -314,4 +326,4 @@ function showModInfo(id){
 }
 $("#mod-info-close").onclick=()=>{$("#mod-info").style.display="none";};
 $("#mod-info").addEventListener("click",e=>{if(e.target.id==="mod-info")$("#mod-info").style.display="none";});
-$("#mod-back").onclick=()=>showPage("modules");
+$("#mod-back").onclick=()=>{ if(modReturn&&modReturn.area)openArea(modReturn.area); else setModArea("catalog"); };

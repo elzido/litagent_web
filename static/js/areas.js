@@ -33,9 +33,19 @@ async function openArea(id) {
   if (location.hash !== "#modules/area:" + id) history.replaceState(null, "", "#modules/area:" + id);
 }
 function renderAreaModules(a) {
+  if (areaView === "honey") {
+    $("#area-modules").style.display = "none";
+    $("#area-honey").style.display = "";
+    $("#area-honey-legend").style.display = "";
+    renderHoney(a.modules, "area");
+    return;
+  }
+  $("#area-honey").style.display = "none";
+  $("#area-honey-legend").style.display = "none";
+  $("#area-modules").style.display = "";
   $("#area-modules").innerHTML = a.modules.map((m, i) => {
     const isEx = a.exclusive.includes(m.id), isAdd = a.added.includes(m.id);
-    return `<div class="card">
+    return `<div class="card" data-area-open="${esc(m.id)}" style="cursor:pointer">
       <div class="mod-head"><span class="mod-ico">${MOD_ICONS[m.icon] || MOD_ICONS.tool}</span>
         <div><div class="ct"><span class="ord">${i + 1}</span>${esc(m.title)}</div>
         <div class="mod-cat">${esc(m.category_title || "")}${isEx ? ' · <span class="st info">эксклюзив области</span>' : ""}${isAdd ? ' · <span class="st ok">добавлен вами</span>' : ""}</div></div></div>
@@ -45,15 +55,27 @@ function renderAreaModules(a) {
         ${isAdd ? `<button class="btn small danger" data-area-rm="${esc(m.id)}">Убрать</button>` : ""}
       </div></div>`;
   }).join("");
-  $$("#area-modules [data-open-mod]").forEach(b => b.onclick = () => showPage("modules", b.dataset.openMod));
-  $$("#area-modules [data-area-rm]").forEach(b => b.onclick = async () => {
+  $$("#area-modules [data-area-open]").forEach(c => c.onclick = e => {
+    if (e.target.closest("[data-area-rm]")) return;
+    showPage("modules", c.dataset.areaOpen);
+  });
+  $$("#area-modules [data-area-rm]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
     try {
       await api("/api/areas/" + curArea.id + "/remove", {method: "POST", body: JSON.stringify({module: b.dataset.areaRm})});
       const areas = await fetchAreas(); curArea = areas.find(x => x.id === curArea.id);
       renderAreaModules(curArea); toast("Модуль убран из области.", "ok");
-    } catch (e) { toast(e.message, "bad"); }
+    } catch (err) { toast(err.message, "bad"); }
   });
 }
+let areaView = "cards";
+function setAreaView(v) {
+  areaView = v;
+  $("#area-view-seg").classList.toggle("right", v === "honey");
+  $$("#area-view-seg button").forEach(b => b.classList.toggle("active", b.dataset.areaview === v));
+  if (curArea) renderAreaModules(curArea);
+}
+$$("#area-view-seg button").forEach(b => b.onclick = () => setAreaView(b.dataset.areaview));
 $("#area-back").onclick = () => { setModArea("areas"); history.replaceState(null, "", "#modules"); };
 $("#area-add-open").onclick = () => {
   const p = $("#area-picker");

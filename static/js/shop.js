@@ -50,7 +50,10 @@ async function shopModerate(sid, action) {
 $("#shop-refresh").onclick = renderShop;
 /* ---------- запуск пользовательского модуля: sandbox + мост данных ---------- */
 function openUserModule(key, src, label) {
+  modReturn = ($("#mod-area-view").style.display !== "none" && curArea) ? {area: curArea.id} : {catalog: true};
   $("#modules-catalog").style.display = "none";
+  $("#mod-areas").style.display = "none";
+  $("#mod-area-view").style.display = "none";
   $("#module-view").style.display = "";
   $("#mod-view-title").textContent = label + " · " + key;
   $("#mod-newtab").href = src;

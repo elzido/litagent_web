@@ -1733,6 +1733,8 @@ title/abstract · аналог Rayyan · всё локально ↔ title/abstr
 Не распознано ни одной записи. Поддерживаются RIS, PubMed .nbib/MEDLINE, CSV/TSV. ↔ No records recognized. RIS, PubMed .nbib/MEDLINE, CSV/TSV are supported.
 Нет записей для экспорта. ↔ No records to export.
 Области обзоров ↔ Review areas
+Области ↔ Areas
+Мои ↔ Mine
 Области систематических обзоров ↔ Systematic review areas
 Выберите область — внутри упорядоченный по частоте использования набор модулей и эксклюзивные инструменты области. ↔ Pick an area — inside is a frequency-ordered set of modules plus the area's exclusive tools.
 ← Все области ↔ ← All areas

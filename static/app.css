@@ -384,15 +384,15 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   overscroll-behavior:contain;scrollbar-width:thin}
 .selbar{bottom:max(18px,env(safe-area-inset-bottom))}
 /* ---------- каталог модулей: «соты» (как Apple Watch) ---------- */
-#mod-honey{position:relative;overflow:hidden;height:calc(100vh - 300px);min-height:440px;
+#mod-honey,#area-honey{position:relative;overflow:hidden;height:calc(100vh - 300px);min-height:440px;
   border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:grab;
   user-select:none;-webkit-user-select:none;
   background-image:radial-gradient(620px 340px at 50% 42%,var(--honey-tint,transparent),transparent 70%),
     radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:auto,22px 22px;background-color:var(--bg0)}
-#mod-honey *{user-select:none;-webkit-user-select:none}
-#mod-honey.dragging{cursor:grabbing}
-#honey-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mod-honey *,#area-honey *{user-select:none;-webkit-user-select:none}
+#mod-honey.dragging,#area-honey.dragging{cursor:grabbing}
+#honey-world,#area-honey-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .honey-cell{position:absolute;width:100px;display:flex;flex-direction:column;align-items:center;gap:6px;
   background:none;border:none;cursor:pointer;padding:0;transform-origin:50% 50%;will-change:transform,filter}
 .honey-ico{width:64px;height:64px;border-radius:50%;background:var(--bg2);border:1px solid var(--line2);
@@ -492,6 +492,7 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   .graph-wrap{height:calc(100vh - 300px);min-height:340px}
   #g-panel{width:100%;max-width:none;top:0;bottom:0;height:auto;border-left:none;border-top:1px solid var(--line)}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
+  #area-honey{height:calc(100vh - 300px);min-height:360px}
   /* модуль на телефоне: название сверху, функциональные кнопки под iframe */
   #module-view{display:flex;flex-direction:column;gap:10px}
   #module-view .mod-head{display:contents!important}
@@ -671,6 +672,14 @@ body:has(#page-search.active) #main{padding-bottom:14px}
 }
 /* ---------- конструктор и магазин модулей ---------- */
 #mod-area-seg .pill{width:calc(20% - 3px)}
+#mod-area-seg button{font-size:12.5px;padding:7px 6px}
+/* области: горизонтальная лента высоких вертикальных карточек, скролл справа-налево, вплотную */
+#areas-cards{display:flex;flex-direction:row;align-items:flex-end;gap:0;overflow-x:auto;direction:rtl;
+  height:calc(100vh - 250px);min-height:400px;padding:0;grid-template-columns:none}
+#areas-cards .area-card{direction:ltr;flex:0 0 250px;height:100%;min-height:360px;margin:0;border-radius:0;
+  border-left:1px solid var(--line);display:flex;flex-direction:column}
+#areas-cards .area-card:first-child{border-left:none}
+#areas-cards .area-card .cm{flex:1}
 .area-card{transition:border-color .18s var(--ease),transform .18s var(--ease)}
 .area-card:hover{transform:translateY(-2px)}
 .ord{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);
