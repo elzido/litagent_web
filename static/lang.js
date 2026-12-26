@@ -67,7 +67,15 @@ var EXACT = {}, WILD = [], FRAGS = [];   /* ru -> en; [regex, ru, en]; [ruRe, ru
   for (var z = 0; z < FRAGS.length; z++) FRAGS[z].push(FRAGS[z][3] ? FRAGS[z][3].charAt(0) : '');   /* [4] — первый символ зонда */
 })();
 
-function lang() { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; } }
+function lang() {
+  /* язык версии сайта: путь /eng или /ru главнее, затем ?lang=, затем сохранённый выбор */
+  var p = location.pathname;
+  if (/^\/eng(\/|$)/.test(p)) return 'en';
+  if (/^\/ru(\/|$)/.test(p)) return 'ru';
+  var m = /[?&]lang=(ru|en)/.exec(location.search);
+  if (m) return m[1];
+  try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
+}
 window.langQs = function () { return '?lang=' + (lang() === 'en' ? 'en' : 'ru'); };
 
 function chipFragments(text) {
@@ -173,6 +181,16 @@ var obs = new MutationObserver(function (recs) {
 
 function setLang(v) {
   try { localStorage.setItem(KEY, v); } catch (e) { }
+  /* черновик сообщения не теряем при переходе между языковыми версиями */
+  try {
+    var inp = document.getElementById('chat-input');
+    if (inp && inp.value) sessionStorage.setItem('litagent_draft', inp.value);
+  } catch (e) { }
+  var path = v === 'en' ? '/eng' : '/ru';
+  if (location.pathname !== path && location.pathname !== path + '/') {
+    location.href = path + location.hash;      // отдельная версия сайта: перезагрузка с новым путём
+    return;
+  }
   restore();
   document.documentElement.lang = v;
   if (v === 'en') applyAll();
@@ -213,7 +231,24 @@ function init() {
   document.documentElement.lang = lang();
   injectBtn();
   applyAll();
+  fixTopLinks();
+  restoreDraft();
   obs.observe(document, { childList: true, characterData: true, subtree: true });
+}
+/* внутри iframe модуля: ссылки на главную ведут на языковую версию родителя, а не на корень */
+function fixTopLinks() {
+  if (window.top === window.self) return;
+  var base = '/';
+  try { base = window.top.location.pathname; } catch (e) { return; }
+  var as = document.querySelectorAll('a[href^="/#"]');
+  for (var i = 0; i < as.length; i++) as[i].setAttribute('href', base + as[i].getAttribute('href').slice(1));
+}
+function restoreDraft() {
+  try {
+    var d = sessionStorage.getItem('litagent_draft');
+    var inp = document.getElementById('chat-input');
+    if (d && inp && !inp.value) { inp.value = d; sessionStorage.removeItem('litagent_draft'); }
+  } catch (e) { }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();

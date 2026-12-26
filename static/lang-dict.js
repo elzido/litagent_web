@@ -168,7 +168,6 @@ URL файла доп. материалов (вручную) ↔ URL of a supp.-
 Запусков ещё не было. ↔ There have been no runs yet.
 Отчёты из runs/: запросы, ошибки, статистика и все найденные записи. ↔ Reports from runs/: queries, errors, statistics and all found records.
 Найденные статьи ↔ Found papers
-Найденные статьи — выборочное скачивание ↔ Found papers — selective download
 Удалить все запуски ↔ Delete all runs
 Удалить этот запуск ↔ Delete this run
 удалить запуск ↔ delete run
@@ -205,7 +204,6 @@ HTTP-запросов ↔ HTTP requests
 Открытая копия или ссылка на PDF известна ↔ Open copy or PDF link is known
 Открытая копия не найдена — скачивание может не удаться ↔ Open copy not found — download may fail
 PDF возможен ↔ PDF likely
-Скачать выбранное ↔ Download selected
 Запуск был прерван (Ctrl+C / отмена) — сохранены параметры и то, что успело скачаться ↔ The run was interrupted (Ctrl+C / cancel) — parameters and whatever was downloaded are saved
 Запуск завершился с ошибкой — подробности в консоли выше. ↔ The run finished with an error — details in the console above.
 Каталог бесплатных браузерных инструментов для систематических обзоров. Работают прямо в браузере, ничего не отправляют на сервер — данные остаются на вашем компьютере. ↔ A catalog of free browser tools for systematic reviews. They run right in the browser and send nothing to a server — your data stays on your computer.
@@ -221,18 +219,16 @@ PDF возможен ↔ PDF likely
 Модуль — это папка внутри ↔ A module is a folder inside
 с двумя файлами: ↔ with two files:
 (сам инструмент: HTML+CSS+JS без внешних зависимостей). Положите папку рядом с существующими — каталог подхватит её сам, перезапуск сервера не нужен. ↔ (the tool itself: HTML+CSS+JS, no external dependencies). Put the folder next to the existing ones — the catalog picks it up automatically, no server restart needed.
-Запрос из модуля ↔ Query from the module
+Запрос из модуля ↔ Request from a module
 Файл пресетов ↔ Presets file
 Сохраните запрос из формы поиска (поле «Сохранить как пресет») ↔ Save a query from the search form (the "Save as preset" field)
 Пресет удалён. ↔ Preset deleted.
 Удалить пресет? ↔ Delete preset?
 будет удалён из файла. ↔ will be deleted from the file.
-Файл ↔ File
 Темы из файла ↔ Topics from file
 источников ↔ sources
 своих ↔ custom
 запрещённые политикой ↔ forbidden by policy
-Свои сайты не добавлены. ↔ No custom sites have been added.
 Новый сайт для поиска ↔ New site for search
 + Добавить сайт ↔ + Add site
 Название статьи * ↔ Article title *
@@ -304,7 +300,6 @@ API-ключ (если нужен) ↔ API key (if needed)
 Доступные базы: {} ↔ Available databases: {}
 Пауза {} с · правка: ↔ delay {} s · edit:
 пауза {} с · правка: ↔ delay {} s · edit:
-из ↔ from
 без ключа ↔ no key
 ключ: $ ↔ key: $
 Недоступные агенту (политика) ↔ Unavailable to the agent (policy)
@@ -314,7 +309,6 @@ API-ключ (если нужен) ↔ API key (if needed)
 Не задан контактный e-mail — реальные запросы не отправятся. Укажите его в ↔ No contact e-mail set — real requests won't be sent. Set it in
 конфиге ↔ the config
 Все бесплатные. OpenAlex и CORE без ключа пропускаются. Переменные окружения перекрывают файл. ↔ All free. OpenAlex and CORE are skipped without a key. Environment variables override the file.
-Ключи API ↔ API keys
 обязателен для OpenAlex ↔ required for OpenAlex
 обязателен для CORE ↔ required for CORE
 GigaChat: готовый ключ (запасной) ↔ GigaChat: ready-made key (fallback)
@@ -362,8 +356,6 @@ PDF: {} ↔ PDFs: {}
 Скачивание из запуска {} ↔ Downloading from run {}
 Все найденные статьи ↔ All found papers
 Найдено {} статей ↔ {} papers found
-Готово ↔ Done
-Только с PDF ↔ PDFs only
 Проверка запущена ↔ Check started
 Пресет запущен ↔ Preset started
 Параметры запуска подставлены в настройки и сообщение поиска ↔ Run parameters filled into the search settings and message
@@ -382,7 +374,6 @@ pubmed_pmc — OA-PDF через официальный OA Web Service ↔ pubme
 folders_by_source — pdf/<источник>/ ↔ folders_by_source — pdf/<source>/
 PubMed ищет и в PMC ↔ PubMed also searches PMC
 10 запросов/с вместо 3 ↔ 10 req/s instead of 3
-без ключа часто 429 ↔ often 429 without a key
 127.0.0.1 — только этот компьютер ↔ 127.0.0.1 — this computer only
 HTTP-кэш, с ↔ HTTP cache, s
 Найдено записей ↔ Records found
@@ -392,13 +383,10 @@ HTTP-кэш, с ↔ HTTP cache, s
 Пропускать статьи без открытой копии ↔ Skip papers without an open copy
 Скачать также доп. материалы (приложения, данные, медиа) в supp/ ↔ Also download supplementary materials (attachments, data, media) into supp/
 Вместе со статьёй скачать доп. материалы (приложения, данные) ↔ With the article, download supplementary materials (attachments, data)
-Авто (LLM) ↔ Auto (LLM)
-Значение OA ↔ OA value
 Аннотация ↔ Abstract
 Доп. материалы статей ↔ Article supplementary materials
 Полный отчёт ↔ Full report
 Скачивание заняло {} с ↔ Download took {} s
-Уникальных записей: {} ↔ Unique records: {}
 Страница: {} ↔ Page: {}
 Проверка источников и LLM ↔ Checking sources and the LLM
 Скачивание из запуска {}: все статьи ↔ Download from run {}: all papers
@@ -423,7 +411,6 @@ HTTP-кэш, с ↔ HTTP cache, s
 Лог пуст ↔ The log is empty
 Статей: {} ↔ Articles: {}
 Запусков: {} ↔ Runs: {}
-Файлов: {} ↔ Files: {}
 Размер: {} ↔ Size: {}
 Тегов: {} ↔ Tags: {}
 Обновлено: {} ↔ Updated: {}
@@ -502,7 +489,6 @@ results / data.items / пусто — весь ответ ↔ results / data.ite
 Итог ↔ Overall / result
 Итог: {} ↔ Overall: {}
 — не оценено — ↔ — not assessed —
-Значение ↔ Value
 Величина ↔ Magnitude
 Группа ↔ Group
 Среднее ↔ Mean
@@ -1059,9 +1045,9 @@ x → z-оценка и перцентиль ↔ x → z-score and percentile
 Пары ↔ pairs
 Объект ↔ object
 Эксперт ↔ rater
-Пункты ↔ items
+Пункты ↔ Items
 Респонденты ↔ respondents
-Раздел ↔ section
+Раздел ↔ Section
 Дизайн ↔ Design
 Экспозиция ↔ Exposure
 Вмешательство ↔ Intervention
@@ -1085,12 +1071,11 @@ x → z-оценка и перцентиль ↔ x → z-score and percentile
 Профиль ↔ Profile
 Ключевые слова ↔ Keywords
 Ранг ↔ Rank
-Точка ↔ point
+Точка ↔ Point
 Метка ↔ label
 Серия ↔ series
 Шкала ↔ scale
 Ось ↔ axis
-Легенда ↔ legend
 Подпись ↔ caption
 Раскрытие ↔ disclosure
 Свернуть ↔ collapse
@@ -1107,7 +1092,6 @@ x → z-оценка и перцентиль ↔ x → z-score and percentile
 Пересечение ↔ intersection
 Область ↔ region
 Множество ↔ set
-Элемент ↔ element
 Многословный ↔ multi-word
 Однострочный ↔ single-line
 Разделитель ↔ separator
@@ -1181,7 +1165,6 @@ df внутри ↔ within df
 Пересчитать ↔ recalculate
 Обновить ↔ update
 Всего записей ↔ total records
-Найдено: {} ↔ Found: {}
 Оставлено: {} ↔ Kept: {}
 Исключено: {} ↔ Excluded: {}
 Включено: {} ↔ Included: {}
@@ -1193,7 +1176,6 @@ df внутри ↔ within df
 Дубликаты ↔ duplicates
 Дубликаты: {} ↔ duplicates: {}
 Проект сохранён ↔ Project saved
-Журнал ↔ journal
 Том ↔ volume
 Выпуск ↔ issue
 Страницы ↔ pages
@@ -1318,7 +1300,6 @@ Smith 2019 (когорта, хирургия vs консервативно) ↔ 
 риск смещений в нерандомизированных исследованиях вмешательств ↔ bias in non-randomized intervention studies
 домены: {} ↔ domains: {}
 ИТОГ = max(суждения доменов), порядок: Низкий < Умеренный < Серьёзный < Критический. «Нет информации»: если все домены НИ — итог НИ; иначе худший среди оценённых доменов с пометкой о числе НИ. ↔ OVERALL = max(domain judgments), order: Low < Moderate < Serious < Critical. "No information": if all domains are NI — the overall is NI; otherwise the worst among judged domains, annotated with the number of NI.
-Добавьте хотя бы одно исследование. ↔ Add at least one study.
 2. Отбор участников ↔ 2. Bias in selection of participants
 3. Классификация экспозиции ↔ 3. Bias in classification of exposures
 4. Отклонения от намеченной экспозиции ↔ 4. Bias due to deviations from intended exposures
@@ -1550,7 +1531,6 @@ RoB 2: рандомизированные исследования — litagent 
 Исключить ↔ Exclude
 Исследований этого типа пока нет. Нажмите «Добавить исследование» или «Пример». ↔ No studies of this type yet. Press "Add study" or "Example".
 Качественные ↔ Qualitative
-Когортные ↔ Cohort
 Конгруэнтны ли философская позиция исследования и его методология? ↔ Is there congruity between the stated philosophical perspective and the research methodology?
 Надёжно ли измерялись исходы (валидные инструменты, согласованность оценщиков)? ↔ Were outcomes measured reliably (valid instruments, rater agreement)?
 Объективны ли критерии оценки состояния (стандартизированные, валидные)? ↔ Were criteria for identifying the condition objective and standardized?
@@ -1571,7 +1551,6 @@ RoB 2: рандомизированные исследования — litagent 
 Представлены ли голоса участников (цитаты, достаточная репрезентация)? ↔ Are the voices of participants (statements from those contributing data) represented?
 Примечания и обоснование (необязательно): ключевые ограничения, решение команды… ↔ Notes and justification (optional): key limitations, team decision…
 Серии случаев ↔ Case series
-Случай-контроль ↔ Case-control study
 Соблюдена ли этика (одобрение комитета, информированное согласие)? ↔ Were ethics approval and informed consent stated?
 Соответствует ли методология интерпретации результатов? ↔ Is the interpretation of results consistent with the methodology?
 Соответствует ли методология исследовательскому вопросу? ↔ Is there congruity between the research methodology and the research question?
@@ -1590,7 +1569,6 @@ RoB 2: рандомизированные исследования — litagent 
 1. Участие в исследовании ↔ 1. Study participation
 2. Выбытие участников ↔ 2. Study attrition
 3. Измерение прогностического фактора ↔ 3. Prognostic factor measurement
-4. Измерение исхода ↔ 4. Outcome measurement
 6. Статистический анализ и отчётность ↔ 6. Statistical analysis and reporting
 QUIPS: прогностические исследования ↔ QUIPS: prognostic studies
 QUIPS: прогностические исследования — litagent ↔ QUIPS: prognostic studies — litagent
@@ -1635,7 +1613,6 @@ QUIPS: прогностические исследования — litagent ↔ 
 Итог = худший домен (авто) ↔ Overall = worst domain (auto)
 Итог = худший домен ↔ Overall = worst domain
 (Р/П) ↔ (R/A)
-Оценены не все домены ( ↔ Not all domains assessed (
 ): авто-суждения и итог предварительные. ↔ ): auto judgments and overall are preliminary.
 Примечания и обоснование суждений (необязательно): фактор, исход, ключевые конфаундеры… ↔ Notes and justification of judgments (optional): factor, outcome, key confounders…
 6 доменов QUIPS ↔ 6 QUIPS domains
@@ -1732,7 +1709,6 @@ regs
 ClinicalTrials.gov,0
 reasons
 Wrong population,0
-Не та популяция ↔ Wrong population
 screening_tool leftovers:
 title/abstract · аналог Rayyan · всё локально ↔ title/abstract · a Rayyan alternative · all local
 «Возможно» (нужен полный текст): ↔ "Maybe" (needs full text):
@@ -1878,7 +1854,6 @@ n (контроль) ↔ n (control)
 РКИ, когортное, случай-контроль, поперечное ↔ RCT, cohort, case-control, cross-sectional
 Селект ↔ Select
 Стандартный набор для старта: Автор/год, Страна, Дизайн, Популяция, Вмешательство, Компаратор, Исход, n, Эффект, SE/ДИ, Risk of bias, Примечания. ↔ A standard starting set: Author/year, Country, Design, Population, Intervention, Comparator, Outcome, n, Effect, SE/CI, Risk of bias, Notes.
-Страна ↔ Country
 Текст ↔ Text
 Форма готова к экспорту: CSV-шаблон откроется в Excel, JSON можно импортировать обратно. ↔ The form is export-ready: the CSV template opens in Excel; JSON can be imported back.
 Число ↔ Number
@@ -1959,7 +1934,6 @@ litagent (мини-язык темы) ↔ litagent (topic mini-language)
 review, editorials, животные — через запятую ↔ review, editorials, animals — comma-separated
 Блок ↔ Block
 OR ↔ OR
-В поиск litagent → ↔ To litagent search →
 Заполните хотя бы один блок ↔ Fill at least one block
 Один блок = одно понятие. Синонимы внутри блока (через запятую или с новой строки) объединяются через ↔ One block = one concept. Synonyms inside a block (comma or newline separated) are joined via
 Префикс «mesh:» перед термином в блоке даёт [MeSH Terms] в PubMed. Проверяйте строку в самой базе: синтаксис и покрытие тегов у баз различаются. ↔ The "mesh:" prefix produces [MeSH Terms] in PubMed. Verify the string in the database itself: syntax and tag coverage differ.
@@ -2088,8 +2062,6 @@ PICOS+ → таблица критериев для протокола ↔ PICOS
 Заполните поля статьи слева ↔ Fill the article fields on the left
 причина ↔ reason
 — без названия — ↔ — untitled —
-Найдено другими методами ↔ Identified from other methods
-Скрининг ↔ Screening
 
 + Добавить строку ↔ + Add row
 Активный контроль другим классом препаратов ↔ Active control with another drug class
@@ -2126,9 +2098,6 @@ PICOS+ → таблица критериев для протокола ↔ PICOS
 Транслятор поисковых запросов — litagent ↔ Query translator — litagent
 дубликатов убрано ↔ duplicates removed
 найдено ↔ found
-авто ↔ auto
-причина ↔ reason
-Записей пока нет. ↔ No records yet.
 CSV, RIS, BibTeX, текст ↔ CSV, RIS, BibTeX, text
 
 CI95 разности средних (m₁−m₂) ↔ CI95 of the mean difference (m₁−m₂)
@@ -2236,7 +2205,6 @@ ANOVA: ↔ ANOVA:
 SS между ↔ SS between
 SS внутри ↔ SS within
 F = MS между / MS внутри ↔ F = MS between / MS within
-Таблица групп и SS ↔ Groups and SS table
 SS между = ↔ SS between =
 · SS внутри = ↔ · SS within =
 
@@ -2312,7 +2280,6 @@ pe (случайное согласие) = ↔ pe (chance agreement) =
 Клетка (i,j) — сколько объектов эксперт 1 отнёс к категории i, а эксперт 2 — к j. Категорий может быть больше двух (порядок одинаковый у обоих экспертов). ↔ Cell (i,j) = how many objects rater 1 put in category i and rater 2 in category j. More than two categories are allowed (same order for both raters).
 Матрица пуста. ↔ The matrix is empty.
 Матрица согласия: строки = эксперт 1, столбцы = эксперт 2 ↔ Agreement matrix: rows = rater 1, columns = rater 2
-Нужно минимум 2 категории. ↔ At least 2 categories are required.
 незначительное (slight) ↔ slight
 почти идеальное (almost perfect) ↔ almost perfect
 слабое (fair) ↔ fair
@@ -2350,7 +2317,6 @@ SE среднего ↔ SE of the mean
 ДИ среднего (t, df ↔ Mean CI (t, df
 ДИ дисперсии: (n−1)s²/χ² — [ ↔ Variance CI: (n−1)s²/χ² — [
 разброс и точность оценки ↔ spread and estimate precision
-95% ДИ среднего ↔ 95% mean CI
 Выбросов по правилу 1.5·IQR нет (границы: [ ↔ No 1.5·IQR outliers (fences: [
 Выбросы (за пределами [Q1 − 1.5·IQR; Q3 + 1.5·IQR] = [ ↔ Outliers (outside [Q1 − 1.5·IQR; Q3 + 1.5·IQR] = [
 Q(p): h = (n−1)p, Q = x[⌊h⌋] + (h−⌊h⌋)·(x[⌊h⌋+1] − x[⌊h⌋]) (тип 7) ↔ Q(p): h = (n−1)p, Q = x[⌊h⌋] + (h−⌊h⌋)·(x[⌊h⌋+1] − x[⌊h⌋]) (type 7)
@@ -2414,7 +2380,6 @@ t-тест для двух независимых выборок (Уэлч пр�
 Предсказать исход ↔ Predict an outcome
 Предсказание непрерывного исхода — линейная регрессия (OLS). ↔ Predicting a continuous outcome — linear regression (OLS).
 Проверьте: несколько независимых групп,近似... ↔ (unused)
-Рекомендация ↔ Recommendation
 Связь двух бинарных признаков в таблице сопряжённости. ↔ Association of two binary features in a contingency table.
 Связь/корреляция ↔ Association/correlation
 Сравнение времени до события между группами с цензурированием. ↔ Comparing time-to-event between groups with censoring.
@@ -2423,7 +2388,6 @@ t-тест для двух независимых выборок (Уэлч пр�
 Счётный исход и предикторы; проверьте сверхрассеяние. ↔ Count outcome with predictors; check overdispersion.
 Счётные исходы в двух группах. ↔ Count outcomes in two groups.
 Тип данных ↔ Data type
-Задача ↔ Task
 Число групп ↔ Number of groups
 Парность (те же объекты в разных условиях?) ↔ Pairing (same subjects under different conditions?)
 Парные/повторные ↔ Paired/repeated
@@ -2434,9 +2398,6 @@ t-тест для двух независимых выборок (Уэлч пр�
 подходящий тест ↔ recommended test
 Открыть калькулятор ↔ Open calculator
 Вопросы о данных и задаче ↔ Questions about data and task
-Рекомендация с обоснованием ↔ Recommendation with rationale
-Предпосылки и оговорки ↔ Assumptions and caveats
-Визард: тип данных, задача (сравнение/связь/предсказание), число групп, парность и нормальность → рекомендация теста с обоснованием, предпосылками и ссылкой на нужный модуль-калькулятор. ↔ Wizard: data type, task (compare/associate/predict), number of groups, pairing and normality → a test recommendation with rationale, assumptions and a link to the matching calculator module.
 
 Несколько независимых групп без нормальности. ↔ Several independent groups without normality.
 Несколько независимых групп,приблизительная нормальность и равенство дисперсий. ↔ Several independent groups, approximate normality and equal variances.
@@ -2501,7 +2462,6 @@ p = 0.5 даёт максимальный (консервативный) раз�
 необходимый n ↔ required n
 пусто = бесконечная популяция ↔ empty = infinite population
 Оценка среднего: n = (z·SD/E)² ↔ Mean estimate: n = (z·SD/E)²
-Расчёт необходимого размера выборки для оценки среднего и доли (с поправкой на конечную популяцию), а также для сравнения двух средних и двух долей. Уровни доверия 90/95/99%, мощность 80/90%. Округление вверх, формулы и предупреждения. ↔ Required sample size for estimating a mean and a proportion (finite population correction), and for comparing two means or two proportions. Confidence levels 90/95/99%, power 80/90%. Ceiling rounding, formulas and warnings.
 SD σ (общая) ↔ SD σ (common)
 n для мощности ≥ ↔ n for power ≥
 n пар ↔ n pairs
@@ -2518,11 +2478,8 @@ post-hoc и prospective · нормальное приближение ↔ post-
 мощность при n = ↔ power at n =
 на группу ↔ per group
 пар ↔ pairs
-Честная оговорка о приближении ↔ Honest approximation caveat
 t-тест: Δ, σ, n, α ↔ t-test: Δ, σ, n, α
 Корреляция: r, n, α ↔ Correlation: r, n, α
-Мощность двухвыборочного t-теста и корреляции при заданном n (нормальное приближение), подбор n под целевую мощность бисекцией, кривая мощность-vs-n. ↔ Power of the two-sample t-test and correlation for a given n (normal approximation), solving n for a target power by bisection, power-vs-n curve.
-Мощность ↔ Power
 Распределение нормальное? ↔ Is the distribution normal?
 Сравнение ↔ Comparison
 Связь ↔ Association
@@ -2547,7 +2504,6 @@ a — исход при экспозиции; b — без исхода при �
 Заполните таблицу слева — OR, 95% ДИ и p появятся здесь. ↔ Fill the table on the left — OR, 95% CI and p appear here.
 Исход есть ↔ Outcome present
 Исхода нет ↔ Outcome absent
-Отношение шансов ↔ Odds ratio
 (с поправкой Холдейна) ↔ (Haldane-corrected)
 Схема таблицы 2×2 (числа наблюдений): ↔ 2×2 table layout (observed counts):
 двустороннее p ↔ two-sided p
@@ -2571,7 +2527,6 @@ d: нет исхода без экспозиции ↔ d: no outcome without exp
 Экспозиция = вмешательство/фактор риска. При нулевых клетках применяется поправка +0.5 (будет помечено). ↔ Exposure = intervention/risk factor. Zero cells get a +0.5 correction (flagged).
 разность рисков ( ↔ risk difference (
 таблица 2×2 · RR и разность рисков ↔ 2×2 table · RR and risk difference
-Относительный риск ↔ Relative risk
 ARR = CER − EER ↔ ARR = CER − EER
 CER: риск в контроле (0–1) ↔ CER: control risk (0–1)
 EER: риск при вмешательстве (0–1) ↔ EER: risk under intervention (0–1)
@@ -2606,14 +2561,11 @@ TP: истинно положительные ↔ TP: true positives
 Таблица пуста. ↔ The table is empty.
 F1 ↔ F1
 Уровень 95% (Вульф/…) ↔ 95% level (Woolf/…)
-Чувствительность (Se) ↔ Sensitivity (Se)
-Специфичность (Sp) ↔ Specificity (Sp)
 Accuracy ↔ Accuracy
 Превент-тест ↔ Pre-test
 Пост-тест ↔ Post-test
 предтестовая ↔ pre-test
 посттестовая ↔ post-test
-Посттестовая вероятность ↔ Post-test probability
 После теста ↔ After the test
 До теста ↔ Before the test
 сдвиг вероятности ↔ probability shift
@@ -2768,7 +2720,6 @@ SE(ln оценки) ↔ SE (ln) of the estimate
 например: 25 ↔ e.g. 25
 пересчёт мер разброса · t-распределение ↔ spread-measure conversion · t-distribution
 полуширина 95% ДИ ↔ 95% CI half-width
-SE ⟷ SD ⟷ CI ⟷ дисперсия ⟷ SE ⟷ SD ⟷ CI ↔ variance
 SE ⟷ SD ⟷ CI ⟷ дисперсия — litagent ⟷ SE ⟷ SD ⟷ CI ↔ variance — litagent
 . Пороги условны и зависят от предметной области. ↔ . Thresholds are conventions and depend on the field.
 SD обеих групп должны быть больше нуля. ↔ Both group SDs must be greater than zero.
@@ -2795,8 +2746,6 @@ f² потеряла знак (из r²) ↔ f² lost its sign (from r²)
 Знак方向 ↔ (unused)
 r и d направлены, OR/logOR симметричны вокруг 1/exp(0). ↔ r and d carry direction; OR/logOR are symmetric around 1/exp(0).
 
-Отношение ↔ Ratio
-Эффект ↔ Effect
 (лог-шкала) ↔ (log scale)
 (без подгруппы) ↔ (no subgroup)
 (подгруппа необязательна). ↔ (subgroup optional).
@@ -2856,7 +2805,6 @@ SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16] (Hozo et al., 2005; пр�
 Метод выбирается автоматически по доступным данным и n; проверка асимметрии предупреждает, когда нормальное приближение сомнительно. Ничего не отправляется на сервер. ↔ The method is chosen automatically by available data and n; a skewness check warns when the normal approximation is doubtful. Nothing is sent to a server.
 Нет групп с корректными данными. ↔ No groups with valid data.
 Один пересчёт ↔ Single conversion
-Пакетный режим ↔ Batch mode
 Одна строка — одна группа. Формат: ↔ One row per group. Format:
 название; n; медиана; min; max; q1; q3 ↔ name; n; median; min; max; q1; q3
 пустые ячейки пропускайте (нужен хотя бы диапазон или IQR). Первая строка может быть заголовком. ↔ skip empty cells (a range or IQR is required). The first line may be a header.
@@ -2887,11 +2835,9 @@ SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16] (Hozo et al., 2005; пр�
 Размер точки ∝ вес (1/SE²). ↔ Point size ∝ weight (1/SE²).
 Строки: исследование; события_Т; n_Т; события_К; n_К ↔ Rows: study; events_T; n_T; events_C; n_C
 Строки: x; y; размер; метка ↔ Rows: x; y; size; label
-Метка ↔ Label
 Размер ↔ Size
 Радиус ∝ √размер ↔ Radius ∝ √size
 Введите точки слева. ↔ Enter points on the left.
-Область ↔ Region
 Только A∩B и т.д. ↔ Only intersections
 Множества ↔ Sets
 Множество A ↔ Set A
@@ -2911,7 +2857,6 @@ A∩B только ↔ A∩B only
 A∩C только ↔ A∩C only
 B∩C только ↔ B∩C only
 A∩B∩C ↔ A∩B∩C
-Тепловая карта ↔ Heatmap
 Матрица значений ↔ Value matrix
 Подписи строк (первая колонка) ↔ Row labels (first column)
 Подписи столбцов (первая строка) ↔ Column labels (first row)
@@ -2919,7 +2864,6 @@ A∩B∩C ↔ A∩B∩C
 Минимум шкалы ↔ Scale minimum
 Максимум шкалы ↔ Scale maximum
 Цвет: нейтральная ⇄ красная ↔ Color: neutral ⇄ red
-авто ↔ auto
 Введите матрицу слева. ↔ Enter the matrix on the left.
 ячеек ↔ cells
 min ↔ min
@@ -2938,12 +2882,10 @@ p или −log10(p) ↔ p or −log10(p)
 значимые ↔ significant
 границы: lo; hi ↔ bounds: lo; hi
 Строки: исследование; эффект; lo; hi; подпись ↔ Rows: study; effect; lo; hi; label
-Исследование ↔ Study
 Точка без усов ↔ Point without whiskers
 Ромб: pooled ↔ Diamond: pooled
 линия нуля ↔ zero line
 линия единицы ↔ unit line
-Введите исследования слева. ↔ Enter studies on the left.
 AUC по точкам ↔ AUC by points
 Точки исследований ↔ Study points
 Se/Sp по строкам TP; FP; FN; TN ↔ Se/Sp from TP; FP; FN; TN rows
@@ -2953,10 +2895,7 @@ SROC ↔ SROC
 время; статус; группа ↔ time; status; group
 событие ↔ event
 цензор ↔ censored
-Кривая ↔ Curve
 выживание ↔ survival
-Группа ↔ Group
-Медиана ↔ Median
 не достигнута ↔ not reached
 Log-rank ↔ Log-rank
 χ² ↔ χ²
@@ -2964,7 +2903,6 @@ p (log-rank) ↔ p (log-rank)
 время ↔ time
 риск ↔ risk
 Строки: время; статус (1=событие, 0=цензор); группа ↔ Rows: time; status (1=event, 0=censored); group
-Выживаемость ↔ Survival
 Введите наблюдения слева. ↔ Enter observations on the left.
 События ↔ Events
  censoring ↔ цензурирование
@@ -3042,22 +2980,16 @@ p ≥ 1/e: граница неинформативна (BF01 ≥ 1) — данн
 умеренное за H0 ↔ moderate for H0
 умеренное за H1 ↔ moderate for H1
 Исследование; x; n ↔ Study; x; n
-Мета-анализ долей ↔ Meta-analysis of proportions
 Объединённая доля ↔ Pooled proportion
 Логит-шкала ↔ Logit scale
-исследование; x; n ↔ study; x; n
 При x=0 или x=n +0.5 поправка ↔ +0.5 correction for x=0 or x=n
 Доля (p) ↔ Proportion (p)
 Объединённая оценка DL ↔ DL pooled estimate
 Строки: название; эффект; SE; подгруппа ↔ Rows: name; effect; SE; subgroup
-Пункты ↔ Items
-Пункт ↔ Item
-Раздел ↔ Section
 Элемент данных ↔ Data item
 Абзац «Методы» ↔ Methods paragraph
 Итог: ромб ↔ Pooled: diamond
 Подпись оси X ↔ X-axis label
-Строки: x; y; размер; метка ↔ Rows: x; y; size; label
 Таблица: x; y; size; label ↔ Table: x; y; size; label
 Строки: имя; x; y; размер ↔ Rows: name; x; y; size
 Метка точки ↔ Point label
@@ -3071,7 +3003,6 @@ p ≥ 1/e: граница неинформативна (BF01 ≥ 1) — данн
 первая строка — имена переменных (необязательно) ↔ first row = variable names (optional)
 Показывать p-значения ↔ Show p-values
 Матрица корреляций — litagent ↔ Correlation matrix — litagent
-Попарные r Пирсона ↔ Pairwise Pearson r
 попарные r ↔ pairwise r
 Тепловая карта r ↔ r heatmap
 значимые p ↔ significant p
@@ -3127,7 +3058,6 @@ min шкалы ↔ scale min
 max размер: ↔ max size:
 r = rMax · √(размер / maxРазмер) ↔ r = rMax · √(size / maxSize)
 r ∝ √размер ↔ r ∝ √size
-Строки: x; y; размер; метка ↔ Rows: x; y; size; label
 Вставьте пузырьки слева — график появится здесь. ↔ Paste bubbles on the left — the chart appears here.
 График не построен ↔ Chart not rendered
 максимальный размер ↔ maximum size
@@ -3136,9 +3066,6 @@ r ∝ √размер ↔ r ∝ √size
 Л'Abbé — отношение рисков между группами ↔ L'Abbé — risk between groups
 Введите исследования слева — график L'Abbé появится здесь. ↔ Enter studies on the left — the L'Abbé plot appears here.
 График не готов. ↔ The plot is not ready.
-Введите исследования слева. ↔ Enter studies on the left.
-Риск в контроле ↔ Risk (control)
-Риск при вмешательстве ↔ Risk (intervention)
 Риск выше в группе вмешательства ↔ Risk higher under intervention
 Риск выше в контроле ↔ Risk higher in control
 Разность рисков ↔ Risk difference
@@ -3147,7 +3074,6 @@ r ∝ √размер ↔ r ∝ √size
 Введите исследования слева — точки появятся здесь. ↔ Enter studies on the left — points appear here.
 dot plot эффектов ↔ effects dot plot
 исследование; эффект; lo; hi ↔ study; effect; lo; hi
-Строки: исследование; эффект; lo; hi ↔ Rows: study; effect; lo; hi
 Введите эффекты исследований — точки появятся здесь. ↔ Enter study effects — points appear here.
 Плоский режим ↔ Flat mode
 Вертикальная шкала ↔ Vertical scale
@@ -3156,7 +3082,6 @@ dot plot эффектов ↔ effects dot plot
 Кривые не построены. ↔ The curves could not be rendered.
 Группы (A/B): ↔ Groups (A/B):
 Время ↔ Time
-Статус ↔ Status
 Наблюдения ↔ Observations
 Строка: время; статус (1=событие, 0=цензор); группа (необязательно) ↔ Line: time; status (1=event, 0=censored); group (optional)
 риск-таблица ↔ risk table
@@ -3263,7 +3188,6 @@ GC ↔ GC
 Самокомплементарен ↔ Self-complementary
 Нейтральная последовательность ↔ Neutral sequence
 Пояснение методов ↔ Method explanation
-Температура отжига праймеров (Tm) ↔ Primer melting temperature (Tm)
 Правило Уоллеса: Tm = 2·(A+T) + 4·(G+C), для ≤13 нт ↔ Wallace rule: Tm = 2·(A+T) + 4·(G+C), for ≤13 nt
 SantaLucia 1998: 10 nearest-neighbor параметров ↔ SantaLucia 1998: 10 nearest-neighbor parameters
 Инициация по терминальным G·C и A·T ↔ Initiation from terminal G·C and A·T
@@ -3283,11 +3207,9 @@ NT ↔ NT
 Размер библиотеки ↔ Library size
 Библиотеки ↔ Libraries
 Сумма TPM по образцу ↔ TPM sum per sample
-Нормализация RNA-seq (CPM/TPM/FPKM) ↔ RNA-seq normalization (CPM/TPM/FPKM)
 Первая колонка — имя гена (необязательно) ↔ First column — gene name (optional)
 Длины в kb: 1 = 1000 п.н. ↔ Lengths in kb: 1 = 1000 bp
 Формулы ↔ Formulas
-Метод ↔ Method
 Матрица counts: гены × образцы, первая колонка — имя ↔ Count matrix: genes × samples, first column = name
 CPM = count/библиотека·1e6 ↔ CPM = count/library·1e6
 TPM по rate = count/длина_kb ↔ TPM via rate = count/length_kb
@@ -3295,7 +3217,6 @@ FPKM = count/(библиотека/1e6·длина_kb) ↔ FPKM = count/(library
 Колонка длины гена (kb) или общая длина ↔ Gene-length column (kb) or shared length
 Размеры библиотек по образцам ↔ Per-sample library sizes
 Переключатель CPM/TPM/FPKM, CSV-экспорт ↔ CPM/TPM/FPKM switch, CSV export
-Log2 Fold Change ↔ Log2 Fold Change
 
 (Йейтс: (|O−E|−0.5)²/E) ↔ (Yates: (|O−E|−0.5)²/E)
 (с поправкой на непрерывность) ↔ (with continuity correction)
@@ -3342,10 +3263,7 @@ RR и 95% ДИ ↔ RR and 95% CI
 SD и SE ↔ SD and SE
 SD → SE, дисперсия, полуширина 95% ДИ ↔ SD → SE, variance, 95% CI half-width
 SE (стандартная ошибка среднего) ↔ SE (standard error of the mean)
-SE ⟷ SD ⟷ CI ⟷ дисперсия ⟷ SE ⟷ SD ⟷ CI ↔ variance
-SE ⟷ SD ⟷ CI ⟷ дисперсия — litagent ⟷ SE ⟷ SD ⟷ CI ↔ variance — litagent
 SVG scatter + тренд ↔ SVG scatter + trend
-SVG scatter + линия ↔ SVG scatter + line
 SantaLucia J., PNAS 1998;95:1460–1465. Для длинных праймеров и буферов с Mg²⁺/dNTP точность ограничена: солевая поправка учитывает только Na+. ↔ SantaLucia J., PNAS 1998;95:1460–1465. For long primers and buffers with Mg²⁺/dNTP accuracy is limited: the salt correction accounts for Na+ only.
 Tm · Уоллес (только ≤13 нт) ↔ Tm · Wallace (≤13 nt only)
 Tm · самокомп. (Ct без /4) ↔ Tm · self-complementary (Ct without /4)
@@ -3386,14 +3304,10 @@ z_p = Φ⁻¹(1 − p/2), SE = |оценка|/z_p ↔ z_p = Φ⁻¹(1 − p/2), 
 Границы |FC| ↔ |FC| bounds
 Столбцы: первая — подписи строк ↔ First column: row labels
 Значения в ячейках ↔ Values in cells
-Точка ↔ Point
-Подпись ↔ Label
 Мощность (1−β) ↔ Power (1−β)
 Разность (Δ) ↔ Difference (Δ)
 Двусторонний α ↔ Two-sided α
 Размер n ↔ Size n
-мощность при n = ↔ power at n =
-Целевая мощность ↔ Target power
 Решётка ↔ Grid
 Разброс ↔ Scatter
 Данные не отправляются ↔ No data is sent
@@ -3556,14 +3470,8 @@ x; y; размер; метка ↔ x; y; size; label
 экстремальное за H0 ↔ extreme for H0
 экстремальное свидетельство за H1 ↔ extreme evidence for H1
 — соответствующие кодоны дают «X». ↔ — the corresponding codons become "X".
-Дисперсия, SD, SE ↔ Variance, SD, SE
-Тест Манна–Уитни (U) ↔ Mann–Whitney U test
-U₁ = R₁ − n₁(n₁+1)/2, U₂ = n₁n₂ − U₁ ↔ U₁ = R₁ − n₁(n₁+1)/2, U₂ = n₁n₂ − U₁
 Поправка на непрерывность (опция) ↔ Continuity correction (option)
-Предупреждение при n<20 ↔ Warning for n<20
 η² и ω² ↔ η² and ω²
-Оценка доли ↔ Proportion estimate
-Сравнение двух средних ↔ Comparing two means
 
 SE ⟷ SD ⟷ CI ⟷ дисперсия ↔ SE ↔ SD ↔ CI ↔ variance
 SE ⟷ SD ⟷ CI ⟷ дисперсия — litagent ↔ SE ↔ SD ↔ CI ↔ variance — litagent
@@ -3599,20 +3507,15 @@ Funnel plot ({} исследований) ↔ Funnel plot ({} studies)
 Матрица корреляций ({} переменных, n = {}) ↔ Correlation matrix ({} variables, n = {})
 ICC (объектов {}, экспертов {}) ↔ ICC (objects {}, raters {})
 Cohen's d / Hedges' g (n₁ = ↔ Cohen's d / Hedges' g (n₁ =
-Точный критерий Фишера · N = ↔ Fisher's exact test · N =
 Корреляция Пирсона / Спирмена (n = ↔ Pearson / Spearman correlation (n =
 α Кронбаха (n = {}, пунктов {}) ↔ Cronbach's α (n = {}, items {})
 κ Коэна ({} категорий, N = {}) ↔ Cohen's κ ({} categories, N = {})
 Таблица наблюдаемых частот ↔ Observed frequency table
 Согласие с ожидаемым распределением ↔ Goodness of fit against expected
 Таблица ожидаемых частот (в скобках — наблюдаемые) ↔ Expected frequency table (in parentheses — observed)
-Стандартная генетическая таблица: 64 кодона ↔ Standard genetic table: 64 codons
 Введите числа диссонантных пар b и c. ↔ Enter the discordant pair counts b and c.
-Название компонента ↔ Component name
 №,Раздел,Пункт,Обязательный,Выполнен,Раздел/стр.,Заметка ↔ №,Section,Item,Required,Done,Section/page,Note
 CPM = count / lib · 1e6 ↔ CPM = count / lib · 1e6
-» (принят за 0) ↔ " (taken as 0)
-: нечисловой count « ↔ : non-numeric count "
 Ген {} ↔ Gene {}
 Пример: ↔ Example:
 Итог ({} ↔ Pooled ({}
@@ -3634,7 +3537,6 @@ X: перцентиль ↔ X: percentile
 X: значение ↔ X: value
 μ (среднее) ↔ μ (mean)
 σ (SD) ↔ σ (SD)
-Режим ↔ Mode
 x → z ↔ x → z
 перцентиль → x ↔ percentile → x
 сырые данные ↔ raw data
@@ -3658,7 +3560,6 @@ x → z ↔ x → z
 Размеры библиотек (Σ counts) ↔ Library sizes (Σ counts)
 · размер библиотеки ↔ · library size
 …и ещё ↔ …and {} more
-CPM = count / lib · 1e6 ↔ CPM = count / lib · 1e6
 TPM = rate / Σrate_образца · 1e6, rate = count / length_kb ↔ TPM = rate / Σrate_sample · 1e6, rate = count / length_kb
 FPKM = count / (lib / 1e6 · length_kb) ↔ FPKM = count / (lib / 1e6 · length_kb)
 lib — размер библиотеки ↔ lib — library size
@@ -3688,13 +3589,9 @@ U₁ = R₁ − n₁(n₁+1)/2, U₂ = n₁n₂ − U₁ σ = √(n₁n₂/12 ·
 OR_MH = Σ(aᵢdᵢ/nᵢ) / Σ(bᵢcᵢ/nᵢ) SE(ln OR) по Робинсу–Бреслоу–Гринланд ↔ OR_MH = Σ(aᵢdᵢ/nᵢ) / Σ(bᵢcᵢ/nᵢ); SE(ln OR) per Robins–Breslow–Greenland
 a = исход+экспозиция, b = без исхода+экспозиция, c = исход без экспозиции, d = нет исхода без экспозиции. Стратификация контролирует конфаундинг (например, возраст). ↔ a = outcome+exposure, b = no outcome+exposure, c = outcome without exposure, d = no outcome without exposure. Stratification controls confounding (e.g. age).
 Мантеля–Хензель: ↔ Mantel–Haenszel:
-страт ↔ strata
 χ² = (|b−c|−1)²/(b+c) точное p = 2·Σ C(n,k)·0.5ⁿ по k ≤ min(b,c) ↔ χ² = (|b−c|−1)²/(b+c); exact p = 2·Σ C(n,k)·0.5ⁿ over k ≤ min(b,c)
 P(таблица) = C(a+b,a)·C(c+d,c)/C(N,a+c) (гипергеометрическое) p дву = Σ P(таблиц) по всем таблицам с P ≤ P наблюдаемой OR = ad/bc ↔ P(table) = C(a+b,a)·C(c+d,c)/C(N,a+c) (hypergeometric); two-sided p = Σ P(tables) over all tables with P ≤ P(observed); OR = ad/bc
 R = rMax · √(размер / maxРазмер) площадь пузыря ∝ размеру ↔ r = rMax · √(size / maxSize); bubble area ∝ size
-SE(ln оценки) ↔ SE (ln) of the estimate
-SE оценки ↔ SE of the estimate
-p близко к 1: оценка SE неустойчива, результат ненадёжен. ↔ p is close to 1: the SE estimate is unstable, the result unreliable.
 SeSp… ↔ (n/a)
 intercept Эггера (SE ↔ Egger intercept (SE
 R… ↔ (n/a)
@@ -3720,7 +3617,6 @@ odds = p/(1−p) odds после = odds × LR p после = odds/(1+odds) ↔ o
 после теста (LR = ↔ after the test (LR =
 п.п. ↔ pp
 =0?'+':'' ↔ (n/a)
-Точный критерий Фишера · N = ↔ Fisher's exact test · N =
 CI95 = (m₁−m₂) ± t_crit·se t_crit = (бисекция по pT2) * одностороннее p — в сторону наблюдаемой разности ↔ CI95 = (m₁−m₂) ± t_crit·se; t_crit by bisection on pT2; * one-sided p in the direction of the observed difference
 Wald: p̂ ± z·√(p̂(1−p̂)/n) Wilson: (p̂ + z²/2n ± z·√(p̂(1−p̂)/n + z²/4n²))/(1 + z²/n) Clopper–Pearson: lower = B⁻¹(α/2; x, n−x+1), upper = B⁻¹(1−α/2; x+1, n−x) при x=0 lower=0; при x=n upper=1; z = Φ⁻¹(1−α/2) ↔ Wald: p̂ ± z·√(p̂(1−p̂)/n) Wilson: (p̂ + z²/2n ± z·√(p̂(1−p̂)/n + z²/4n²))/(1 + z²/n) Clopper–Pearson: lower = B⁻¹(α/2; x, n−x+1), upper = B⁻¹(1−α/2; x+1, n−x) for x=0 lower=0; for x=n upper=1; z = Φ⁻¹(1−α/2)
 Двустороннее p — в обе стороны ↔ (n/a)
@@ -3755,7 +3651,6 @@ SE(ln OR) по Робинсу–Бреслоу–Гринланд ↔ SE(ln OR) 
 σ = √(n₁n₂/12 · ((N+1) − Σ(t³−t)/(N(N−1)))) z = (U − n₁n₂/2)/σ ↔ σ = √(n₁n₂/12 · ((N+1) − Σ(t³−t)/(N(N−1)))) z = (U − n₁n₂/2)/σ
 * одностороннее p — в сторону наблюдаемой разности ↔ * one-sided p in the direction of the observed difference
 (бисекция по pT2) ↔ (bisection on pT2)
-ρ = Пирсон по рангам (ties — средние ранги); p — t-приближение ↔ ρ = Pearson on ranks (ties averaged); p via t-approximation
 границы = tanh(z ± 1.96·SE) ↔ bounds = tanh(z ± 1.96·SE)
 t = r·√(n−2)/√(1−r²); ДИ: z = atanh(r), SE = 1/√(n−3) ↔ t = r·√(n−2)/√(1−r²); CI: z = atanh(r), SE = 1/√(n−3)
 площадь пузыря ∝ размеру ↔ bubble area ∝ size
@@ -3778,17 +3673,10 @@ R = 1.987 кал/(моль·К), Ct — моль/л ↔ R = 1.987 cal/(mol·K), 
 моль/л ↔ mol/l
 или просто строки: год; название; DOI ↔ or plain lines: year; title; DOI
 записи TY … ER ↔ TY … ER records
-SE оценки ↔ SE of the estimate
 ДИ среднего ↔ Mean CI
-Двустороннее p — в обе стороны ↔ Two-sided p — in both directions
 
-Итог появится после заполнения всех {} пунктов. ↔ The overall rating appears once all {} items are answered.
-крит. недостатков: {} · слабостей: {} · заполнено {}/16 ↔ critical flaws: {} · weaknesses: {} · answered {}/16
 Укажите n и одну из величин слева — остальные появятся здесь. ↔ Enter n and one quantity on the left — the rest appear here.
 Если в статье ДИ построен по z (1.96), а не по t, пересчёт из полуширины ДИ даст слегка заниженный SD при малых n. Уточните метод в тексте статьи. ↔ If the paper built the CI with z (1.96) instead of t, converting from the CI half-width slightly underestimates SD for small n. Check the method in the paper.
-Пересчёт мер разброса по n и одной известной величине: SD, SE, дисперсия или полуширина 95% ДИ (t-распределение). SE=SD/√n, var=SD², полуширина ДИ = t_crit(n−1)·SE; обратный пересчёт из ДИ. Показывает все величины, t-критическое и формулы. Всё считается локально. ↔ Converts spread measures given n and one known quantity: SD, SE, variance or 95% CI half-width (t-distribution). SE=SD/√n, var=SD², half-width = t_crit(n−1)·SE; inverse from a CI. Shows all quantities, t-critical and formulas. Computed locally.
-Дисперсия и стандартное отклонение по сырым данным или сводке (n, среднее, SD): выборочная и генеральная, SE, ДИ среднего (t) и ДИ дисперсии (χ²). ↔ Variance and standard deviation from raw data or a summary (n, mean, SD): sample and population, SE, mean CI (t) and variance CI (χ²).
-Диагностика публикационного смещения: funnel plot (эффект против SE, псевдо-95% область) и регрессионный тест Эггера (intercept, t, p) по стандартам мета-анализа. ↔ Publication-bias diagnostics: funnel plot (effect vs SE, pseudo-95% region) and Egger's regression test (intercept, t, p) per meta-analysis standards.
 оценка среднего/доли · сравнение двух групп ↔ mean/proportion estimation · two-group comparison
 Заполнено {} из {} полей ↔ Filled {} of {} fields
 Незаполненные поля помечены [НЕ ЗАПОЛНЕНО] — PROSPERO требует большинство из них. ↔ Missing fields are marked [NOT FILLED] — PROSPERO requires most of them.
@@ -3798,32 +3686,16 @@ SE оценки ↔ SE of the estimate
 Добавьте исследования и по каждому из 6 доменов QUIPS вынесите суждение о риске смещений. Сигнальные вопросы — подсказки (официальные формулировки QUIPS). ↔ Add studies and judge each of the 6 QUIPS domains. Signaling questions are hints (official QUIPS wording).
 Добавьте исследования и по каждому из 7 доменов вынесите суждение о риске смещений. Сигнальные вопросы — подсказки (официальные формулировки ROBINS-I / ROBINS-E). ↔ Add studies and judge each of the 7 domains. Signaling questions are hints (official ROBINS wording).
 Выберите тип исследования и добавьте работы. По каждому пункту официального чеклиста JBI (русский перевод) выберите ответ: Да / Нет / Неясно / Неприменимо. ↔ Pick the study type and add papers. For each official JBI checklist item choose: Yes / No / Unclear / Not applicable.
-Строит график L'Abbé для бинарных исходов: риск в контроле против риска при вмешательстве, диагональ y=x, точки выше/ниже окрашены, размер пузыря пропорционален точности (1/SE², опция), подписи осей и hover-подсказки. Экспорт CSV и SVG. Всё локально. ↔ Builds an L'Abbé plot for binary outcomes: control vs treatment risk, y=x diagonal, colored points, bubble size ∝ precision (1/SE², option), axis labels and tooltips. CSV and SVG export. All local.
-Логарифмическое изменение экспрессии log2FC между двумя группами: по средним (с псевдосчётом), направление up/down, SE и 95% ДИ дельта-методом при наличии SD и n. ↔ Logarithmic expression change log2FC between two groups: from means (with pseudocount), up/down direction, SE and 95% CI via the delta method given SD and n.
-Расчёт отношения шансов по таблице 2×2: OR, lnOR, стандартная ошибка SE=√(1/a+1/b+1/c+1/d), 95% ДИ, z-статистика и двустороннее p. При нулевых ячейках — поправка Холдейна (+0.5) с пометкой. ↔ Odds ratio from a 2×2 table: OR, lnOR, SE=√(1/a+1/b+1/c+1/d), 95% CI, z-statistic and two-sided p. Zero cells get Haldane's +0.5 correction, flagged.
-Стандартизованная разность средних двух групп: Cohen's d с объединённым SD, Hedges' g с поправкой на малую выборку, SE(d) и 95% ДИ, Glass's Δ по SD контрольной группы. Ввод сводных данных (n/среднее/SD) или сырых данных. Интерпретация величины эффекта (0.2/0.5/0.8). Всё считается локально. ↔ Standardized mean difference of two groups: Cohen's d with pooled SD, Hedges' g with small-sample correction, SE(d) and 95% CI, Glass's Δ from control SD. Summary (n/mean/SD) or raw input. Effect interpretation (0.2/0.5/0.8). Computed locally.
-Полная описательная статистика по сырым данным: n, сумма, среднее, медиана, min/max, квартили Q1/Q3 (тип 7), IQR, выборочные SD и дисперсия, SE, 95% ДИ среднего (t), асимметрия (adjusted Fisher–Pearson), эксцесс с поправкой, выбросы по 1.5·IQR, таблица частот. Экспорт в CSV. Всё считается локально. ↔ Full descriptive statistics of raw data: n, sum, mean, median, min/max, quartiles Q1/Q3 (type 7), IQR, sample SD and variance, SE, 95% mean CI (t), skewness (adjusted Fisher–Pearson), corrected kurtosis, 1.5·IQR outliers, frequency table. CSV export. Computed locally.
-Доверительные интервалы для среднего (n, среднее, SD или SE; t-распределение) и для доли (x успехов из n): Wald, Wilson и точный Clopper–Pearson через обратную неполную бета-функцию. Уровни 90/95/99%. Формулы, предупреждения о малых выборках и крайних долях. Всё считается локально. ↔ Confidence intervals for a mean (n, mean, SD or SE; t-distribution) and a proportion (x of n): Wald, Wilson and exact Clopper–Pearson via the inverse incomplete beta. Levels 90/95/99%. Formulas, warnings for small samples and extreme proportions. Computed locally.
 Восстанавливает приблизительный ДИ из оценки эффекта и двустороннего p-значения методом Altman–Bland: z_p=Φ⁻¹(1−p/2), SE=|оценка|/z_p, CI=оценка±z_CI·SE. Для отношений (OR/RR/HR) расчёт на лог-шкале с экспоненцированием границ. Уровни 95/99%. Всё считается локально. ↔ Recovers an approximate CI from an estimate and a two-sided p-value via Altman–Bland: z_p=Φ⁻¹(1−p/2), SE=|estimate|/z_p, CI=estimate±z_CI·SE. For ratios (OR/RR/HR) the math runs on the log scale with exponentiated bounds. Levels 95/99%. Computed locally.
 z_p из p-значения ↔ z_p from the p-value
 восстановление ДИ из оценки и p ↔ recovering the CI from estimate and p
 Например: 40 событий из 100 пациентов. Доля p̂ = x/n. ↔ For example: 40 events out of 100 patients. Proportion p̂ = x/n.
-Стандартный набор для старта: Автор/год, Страна, Дизайн, Популяция, Вмешательство, Компаратор, Исход, n, Эффект, SE/ДИ, Risk of bias, Примечания. ↔ A standard starting set: Author/year, Country, Design, Population, Intervention, Comparator, Outcome, n, Effect, SE/CI, Risk of bias, Notes.
 P-curve: ↔ P-curve:
 значимых p ↔ significant p-values
 Файл выгрузки (RIS, PubMed .nbib/MEDLINE, CSV, TSV) ↔ Export file (RIS, PubMed .nbib/MEDLINE, CSV, TSV)
-Значение по перцентилю ↔ Value from a percentile
 Перцентиль → x ↔ Percentile → x
 Пропущено строк: {} (нечисловые или разной длины). ↔ Skipped rows: {} (non-numeric or ragged).
 выборка ↔ (n/a)
-Значение SD / SE ↔ SD / SE value
-SE (стандартная ошибка) ↔ SE (standard error)
-SE (стандартная ошибка среднего) ↔ SE (standard error of the mean)
-SE среднего ↔ SE of the mean
-SD и SE ↔ SD and SE
-Дисперсия, SD, SE ↔ Variance, SD, SE
-Строки: название; эффект; SE ↔ Rows: name; effect; SE
-Размер пузыря ∝ 1/SE² (опция) ↔ Bubble size ∝ 1/SE² (option)
 » без правки кода ↔ " without touching the code
 Воронкообразный график ({} ↔ Funnel plot ({}
 Полный набор ({} ↔ Full set ({}
@@ -3831,7 +3703,6 @@ SD и SE ↔ SD and SE
 Объединённая доля ({} ↔ Pooled proportion ({}
 Матрица корреляций ({} ↔ Correlation matrix ({}
 ICC (объектов {} ↔ ICC (objects {}
-Точечный график эффектов ↔ Dot plot of study effects
 
 PRISMA и отбор исследований ↔ PRISMA & study selection
 Поиск и запросы ↔ Search & queries
@@ -3846,11 +3717,9 @@ P-значения и множественные сравнения ↔ P-values
 Графики и визуализация ↔ Charts & visualization
 Протоколы и отчётность ↔ Protocols & reporting
 Биоинформатика ↔ Bioinformatics
-Прочее ↔ Other
 ▲ свернуть ↔ ▲ collapse
 ▼ ещё ↔ ▼ more
 подробнее ↔ details
-без индекса ↔ unindexed
 цель по PDF ↔ PDF goal
 Цель по PDF ↔ PDF goal
 без PDF / ошибок ↔ no PDF / errors
@@ -3861,15 +3730,10 @@ P-значения и множественные сравнения ↔ P-values
 📎 есть ↔ 📎 present
 📎 нет ↔ 📎 none
 Доп. материалы скачаны: ↔ Supp. materials downloaded:
-У статьи есть доп. материалы (не скачаны) ↔ The article has supp. materials (not downloaded)
-Файлы на диске без записей в индексе — библиотека вернёт их при следующем обновлении (или кнопкой ниже) ↔ Files on disk without index entries — the library will return them on the next refresh (or via the button below)
 + тег ↔ + tag
 готово ↔ done
-отменено ↔ cancelled
-идёт ↔ running
 ошибка (код ↔ error (code
 выполняется ↔ in progress
-(повторов {}) ↔ ({} retries)
 мин ↔ min
 {n} мин {n} с ↔ {n} min {n} s
 {} зап. · {} ↔ {} rec. · {}
@@ -3880,12 +3744,10 @@ P-значения и множественные сравнения ↔ P-values
 без скачивания ↔ no download
 Отчётов к удалению: {}. Файлы runs/ будут удалены с диска. Статьи и индекс не затрагиваются ↔ Reports to delete: {}. Files in runs/ will be removed from disk. Articles and the index are untouched
 Отчётов к удалению: {} ↔ Reports to delete: {}
-Удалено запусков: {} ↔ Runs deleted: {}
 ← ко всем запускам ↔ ← back to all runs
 показано {} из {} ↔ showing {} of {}
 отмечено: {} ↔ checked: {}
 Шаг 3 — выберите статьи для скачивания ↔ Step 3 — choose articles to download
-Найдено {} статей — агент ничего не скачал сам. Отметьте галочками нужные и нажмите «Скачать выбранное»: файлы попадут в библиотеку. «PDF возможен» — у статьи есть открытая копия или ссылка на PDF; у остальных скачивание может не удаться. ↔ {} papers found — nothing was downloaded. Tick the ones you need and press "Download selected": the files go to the library. "PDF likely" means an open copy or PDF link is known; others may fail.
 Сайт «{}» сохранён ↔ Site "{}" saved
 Сайт «{}» обновлён ↔ Site "{}" updated
 Сайт «{}» добавлен ↔ Site "{}" added
@@ -3923,8 +3785,6 @@ litagent.toml — почта, ключи, LLM, скачивание и веб-и
 Кэш очищен: {} файлов ( ↔ Cache cleared: {} files (
 Удалено: {} записей, {} файлов ↔ Deleted: {} records, {} files
 Записей к удалению: {} ↔ Records to delete: {}
-Скачивание запущено: {} статей ↔ Download started: {} papers
-Готово: {} записей ↔ Done: {} records
 Файл: ↔ File:
 Пресет «{}» выбран — нажмите «Искать». ↔ Preset "{}" selected — press "Search".
 Пресет «{}» будет удалён из файла. ↔ Preset "{}" will be deleted from the file.
@@ -3953,7 +3813,6 @@ litagent.toml — почта, ключи, LLM, скачивание и веб-и
 Поле: ↔ Field:
 значения ↔ values
 пример записи ↔ sample record
-Пример записи из ответа ↔ Sample record from the response
 нет записей ↔ no records
 агент ничего не скачал ↔ the agent downloaded nothing
 открыть ↔ open
@@ -3963,13 +3822,11 @@ litagent.toml — почта, ключи, LLM, скачивание и веб-и
 статей (OpenAlex) ↔ articles (OpenAlex)
 записей, ↔ records,
 полей ↔ fields
-из ↔ of
 
 (список) ↔ (list)
 Дополнительные материалы ↔ Supplementary materials
 Записей к удалению: {}. Файлы PDF/XML удалятся с диска, индекс обновится. Это необратимо. ↔ Records to delete: {}. PDF/XML files will be removed from disk and the index updated. This is irreversible.
 Кэш очищен: {} файлов, {} ↔ Cache cleared: {} files, {}
-Кэш очищен: {} файлов ( ↔ Cache cleared: {} files (
 МБ) ↔ MB)
 Сайт «{}» сохранён. ↔ Site "{}" saved.
 Файлы на диске без записей в индексе — библиотек вернёт их при следующем обновлении (или кнопкой ниже) ↔ Files on disk without index entries — the library returns them on the next refresh (or via the button below)
@@ -3977,10 +3834,8 @@ litagent.toml — почта, ключи, LLM, скачивание и веб-и
 Снять выделение ↔ Clear selection
 Список пуст. ↔ The list is empty.
 Фильтр по наличию дополнительных материалов ↔ Filter by presence of supp. materials
-Удалено: {} записей, {} файлов ↔ Deleted: {} records, {} files
 Подходят только официальные API, которые отдают JSON по GET. HTML-выдачу агент не разбирает. Консольный опросник тоже на месте: ↔ Only official APIs that return JSON over GET qualify. The agent never parses HTML.
 Раунд {} · ↔ Round {} ·
-записей ↔ records
 файлов ↔ files
 файлов ( ↔ files (
 
@@ -4000,7 +3855,6 @@ litagent.toml — почта, ключи, LLM, скачивание и веб-и
 {n} с ↔ {n} s
 
 Заметки для модели: {} (меняются в конфиге) ↔ Notes for the model: {} (edited in Config)
-показано {} из {} ↔ showing {} of {}
 Официального API нет; автоматические запросы запрещены условиями, результат — CAPTCHA и бан IP. ↔ No official API; automated queries violate the terms — expect CAPTCHA and IP bans.
 Открытого поискового API не найдено; автоматизация HTML не реализуется. ↔ No open search API found; HTML scraping is not viable.
 Документированного API нет; автоматизация HTML не реализуется. ↔ No documented API; HTML scraping is not viable.
@@ -4023,13 +3877,11 @@ HTTP-запросы ↔ HTTP requests
 автоматические запросы запрещены условиями ↔ automated queries violate the terms
 бан IP ↔ IP ban
 результат — ↔ result:
-Удалено: {} ↔ Deleted: {}
 будут удалены с диска ↔ will be removed from disk
 Статьи и индекс не затрагиваются ↔ Articles and the index are untouched
 Это необратимо ↔ This is irreversible
 уточнён план ↔ plan refined
 план уточнён ↔ plan refined
-план подтверждён ↔ plan kept
 Файлы ↔ Files
 без описания ↔ no description
 будет удалён ↔ will be deleted
@@ -4037,7 +3889,6 @@ HTTP-запросы ↔ HTTP requests
 Пресетов нет ↔ No presets
 Сохраните запрос из формы поиска ↔ Save a query from the search form
 поле «Сохранить как пресет» ↔ the "Save as preset" field
-вид имя=значение, через &amp; или запятую ↔ format name=value, separated by &amp; or commas
 значение ↔ value
 через ↔ separated by
 запятую ↔ commas
@@ -4050,24 +3901,14 @@ P-значение из статистики — litagent ↔ P-value from a sta
 Всё считается локально в браузере. ↔ Everything is computed locally in the browser.
 Аналог Rayyan — всё локально в браузере. ↔ A Rayyan analog — all local in the browser.
 или ↔ or
-название ↔ name
 эффект ↔ effect
 Контроль ↔ Control
 Лечение ↔ Treatment
-Ген ↔ Gene
-Группа ↔ Group
-Образец ↔ Sample
-время ↔ time
 статус ↔ status
-событие ↔ event
-цензор ↔ censored
 группа ↔ group
 успехов ↔ successes
-Молодые ↔ Young
-Пожилые ↔ Elderly
 нт ↔ nt
 umеренное ↔ moderate
-умеренное ↔ moderate
 длина ↔ length
 образца ↔ sample
 размер библиотеки ↔ library size
@@ -4077,7 +3918,6 @@ umеренное ↔ moderate
 критерий исключения ↔ exclusion criterion
 пунктов ↔ items
 доменов ↔ domains
-оставить ↔ to keep
 экземпляр ↔ instance
 получен ↔ obtained
 или задан напрямую ↔ or given directly
@@ -4089,7 +3929,6 @@ GC% и AT%, длина и counts по основаниям для одной и�
 SE=SD/√n, var=SD², полуширина ДИ = t_crit(n−1)·SE; обратный пересчёт из ДИ. ↔ SE=SD/√n, var=SD², CI half-width = t_crit(n−1)·SE; inverse conversion from a CI.
 U1, U2, U, z с поправкой на связи, двустороннее и одностороннее p нормального приближения, опциональная поправка на непрерывность. ↔ U1, U2, U, z with tie correction, two-sided and one-sided normal-approximation p, optional continuity correction.
 z показывает, на сколько SD значение отклоняется от среднего: |z| ≤ 1 — около 68% значений, |z| ≤ 2 — около 95%, |z| ≤ 3 — около 99.7% (правило трёх сигм). ↔ z shows how many SD a value lies from the mean: |z| ≤ 1 — about 68% of values, |z| ≤ 2 — about 95%, |z| ≤ 3 — about 99.7% (three-sigma rule).
-ΔS после соли, кал/(моль·К) ↔ ΔS after salt, cal/(mol·K)
 Авто-определение типа по U/T, очистка FASTA-заголовков и пробелов, поддержка IUPAC-кодов вырожденности, состав оснований, копирование результатов. ↔ Auto type detection by U/T, FASTA-header and whitespace cleanup, IUPAC degeneracy codes, base composition, copy results.
 Восстанавливает приблизительный доверительный интервал из оценки эффекта и двустороннего p-значения методом Altman–Bland: z_p=Φ⁻¹(1−p/2), SE=|оценка|/z_p, CI=оценка±z_CI·SE. ↔ Recovers an approximate confidence interval from an effect estimate and a two-sided p-value by the Altman–Bland method: z_p=Φ⁻¹(1−p/2), SE=|estimate|/z_p, CI=estimate±z_CI·SE.
 Выберите тип исследования и добавьте работы. По каждому пункту официального чеклиста JBI (русский перевод) выберите ответ: Да / Нет / Неясно / Неприменимо. Доля «Да» считается только среди применимых пунктов («Неприменимо» исключается из знаменателя). ↔ Pick the study type and add papers. For each official JBI checklist item (Russian translation) choose: Yes / No / Unclear / Not applicable. The "Yes" share counts applicable items only ("Not applicable" is excluded from the denominator).
@@ -4180,13 +4019,10 @@ z показывает, на сколько SD значение отклоняе
 размер ≤ 0 ↔ size ≤ 0
 числа ↔ numbers
 диапазон ↔ range
-границы ↔ bounds
 график не построен ↔ chart not drawn
 больше длины последовательности ↔ exceeds the sequence length
 Инициация ↔ Initiation
 терминальный ↔ terminal
-моль/л ↔ mol/L
-Солевая поправка ↔ Salt correction
 Асимметрия ↔ Skewness
 Эксцесс ↔ Kurtosis
 Выбросы ↔ Outliers
@@ -4199,13 +4035,9 @@ z показывает, на сколько SD значение отклоняе
 ниже диагонали ↔ below the diagonal
 выше диагонали ↔ above the diagonal
 риск в контроле ↔ control risk
-события_К ↔ events_C
-события_Т ↔ events_T
 риск при вмешательстве ↔ intervention risk
 или просто строки ↔ or plain lines
-год ↔ year
 Контрольная ↔ Control
-или задан напрямую ↔ or given directly
 или общая длина ↔ or a common length
 или общее значение ↔ or a shared value
 первая строка ↔ the first row
@@ -4238,7 +4070,6 @@ E-mail ↔ E-mail
 Админ ↔ Admin
 Выйти ↔ Sign out
 Ваш профиль, квота хранилища и смена пароля. ↔ Your profile, storage quota and password change.
-Профиль ↔ Profile
 E-mail (логин) ↔ E-mail (login)
 Роль ↔ Role
 Хранилище ↔ Storage
@@ -4261,11 +4092,9 @@ E-mail (логин) ↔ E-mail (login)
 Пользователи, квоты хранилища, блокировка и сброс паролей. Глобальный конфиг (ключи/LLM) — в разделе «Конфиг». ↔ Users, storage quotas, blocking and password resets. Global config (keys/LLM) is under Config.
 Пользователи ↔ Users
 квота, МБ ↔ quota, MB
-Сохранить ↔ Save
 Блокировать ↔ Block
 Разблокировать ↔ Unblock
 Сбросить пароль ↔ Reset password
-Удалить ↔ Delete
 админ ↔ admin
 заблокирован ↔ blocked
 занято ↔ used
@@ -4313,7 +4142,6 @@ E-mail (логин) ↔ E-mail (login)
 связей: ↔ links:
 В списке ↔ In list
 Предложения LLM ↔ LLM suggestions
-Добавить ↔ Add
 Применить группы ↔ Apply groups
 Скрыть ↔ Hide
 Связь добавлена. ↔ Link added.
@@ -4367,10 +4195,8 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Напишите запрос. ↔ Write a request.
 Цель и параметры одним сообщением: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF» ↔ Goal and parameters in one message: "find papers on graph neural networks 2020–2024, OA only, download 20 PDFs"
 Темы мини-языка, по одной на строку: «graph neural networks; drug discovery | drug design; -review». Параметры — в настройках. ↔ Mini-language topics, one per line: "graph neural networks; drug discovery | drug design; -review". Parameters — in settings.
-Запрос из модуля ↔ Request from a module
 — он помещён в поле сообщения ниже. Проверьте его и отправьте. ↔ — it was placed into the message field below. Review it and send.
 Выберите статьи для скачивания ↔ Select papers to download
-Полный отчёт ↔ Full report
 Лог задачи ↔ Job log
 Загружаю отчёт… ↔ Loading report…
 Отчёт недоступен: {} ↔ Report unavailable: {}
@@ -4387,7 +4213,6 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Мои модули ↔ My modules
 Новый модуль ↔ New module
 Рубрика ↔ Category
-Описание ↔ Description
 Входы ↔ Inputs
 ＋ Вход ↔ ＋ Input
 Функция compute(v) — код JavaScript ↔ compute(v) function — JavaScript code
@@ -4397,12 +4222,10 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Откатиться ↔ Roll back
 Сохранить версию ↔ Save version
 В магазин ↔ To shop
-Открыть ↔ Open
 Установить себе ↔ Install for me
 Одобрить ↔ Approve
 Отклонить ↔ Reject
 Снять ↔ Unpublish
-Обновить ↔ Refresh
 Публикации аккаунтов; перед появлением в магазине их одобряет админ. Установка копирует модуль к вам — потом правится в конструкторе. ↔ Account publications; an admin approves them before they appear in the shop. Installing copies the module to you — editable in the builder afterwards.
 Публикаций пока нет. Опубликуйте свой модуль из редактора конструктора. ↔ No publications yet. Publish your module from the builder editor.
 Своих модулей пока нет — создайте в конструкторе или установите из магазина. ↔ No own modules yet — create one in the builder or install from the shop.
@@ -4440,6 +4263,17 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Диалог и его сообщения будут удалены из архива. Библиотека и запуски не затрагиваются. ↔ The dialog and its messages will be removed from the archive. Library and runs are not affected.
 Удалить диалог ↔ Delete dialog
 Диалог удалён. ↔ Dialog deleted.
+# Карта тем ↔ # Topic map
+Статей в библиотеке: {} · тем: {} ↔ Papers in library: {} · topics: {}
+| Тема | Статей | Доля | ↔ | Topic | Papers | Share |
+| Тема | ↔ | Topic |
+## Темы × годы ↔ ## Topics × years
+# Скрининг по темам ↔ # Screening by topics
+Всего: {} · включено: {} · исключено: {} · не решено: {} ↔ Total: {} · included: {} · excluded: {} · undecided: {}
+| Статья | Год | Решение | Причина | ↔ | Paper | Year | Decision | Reason |
+включена ↔ included
+исключена ↔ excluded
+Нет тем для экспорта. ↔ No topics to export.
 сообщ. ↔ msgs
 Полный лог ↔ Full log
 Скачанные статьи ({}) — клик откроёт библиотеку ↔ Downloaded papers ({}) — click opens the library

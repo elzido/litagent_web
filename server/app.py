@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -60,7 +60,8 @@ async def json_body(request: Request) -> dict:
 
 def _is_public(path: str) -> bool:
     """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth."""
-    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/module-mobile.css", "/api/modules")
+    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/module-mobile.css", "/api/modules",
+                     "/ru", "/ru/", "/eng", "/eng/", "/en", "/en/")
             or path.startswith("/modules/") or path.startswith("/api/auth/") or path.startswith("/static/"))
 
 
@@ -172,6 +173,19 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def index():
         return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
 
+    # языковые версии сайта: язык задаётся путём (/ru, /eng), /en — алиас
+    @api.get("/ru", include_in_schema=False)
+    @api.get("/ru/", include_in_schema=False)
+    @api.get("/eng", include_in_schema=False)
+    @api.get("/eng/", include_in_schema=False)
+    def index_lang():
+        return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
+
+    @api.get("/en", include_in_schema=False)
+    @api.get("/en/", include_in_schema=False)
+    def index_en_alias():
+        return RedirectResponse("/eng", status_code=302)
+
     @api.get("/lang.js", include_in_schema=False)
     def lang_js():
         return Response((STATIC_DIR / "lang.js").read_bytes(), media_type="application/javascript; charset=utf-8")
@@ -209,8 +223,9 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
         # общая мобильная адаптация вёрстки модуля
         if b"</head>" in page:
             page = page.replace(b"</head>", b'<link rel="stylesheet" href="/module-mobile.css"></head>', 1)
-        if request.query_params.get("lang") == "en":       # EN: подключаем переводчик прямо на странице модуля
-            page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script></body>', 1)
+        if request.query_params.get("lang") == "en":       # EN: переводчик UI + экспорт результатов на EN
+            page = page.replace(b"</body>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script>'
+                                            b'<script src="/static/js/module-i18n.js"></script></body>', 1)
         return Response(page, media_type="text/html; charset=utf-8")
 
     # --- служебное

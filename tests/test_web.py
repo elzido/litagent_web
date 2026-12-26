@@ -1103,6 +1103,34 @@ class TestGraph(Tmp):
         self.assertEqual(r["topics"][0]["include"], [a, b])
 
 
+class TestI18nRoutes(TestHttp):
+    """Языковые версии /ru и /eng публичные; /en — алиас; модули получают переводчик экспорта при lang=en."""
+
+    def test_lang_versions(self):
+        for p in ("/ru", "/eng", "/ru/", "/eng/"):
+            status, ctype, body = self.get(p)
+            self.assertEqual(status, 200, p)
+            self.assertIn("text/html", ctype)
+            self.assertIn(b"chat-input", body)
+
+    def test_en_alias_redirects(self):
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            opener.open(self.url("/en"), timeout=10)
+        self.assertEqual(cm.exception.code, 302)
+        self.assertEqual(cm.exception.headers.get("Location"), "/eng")
+
+    def test_module_export_translator_injected(self):
+        _, _, en = self.get("/modules/picos_builder?lang=en")
+        self.assertIn(b"module-i18n.js", en)
+        self.assertIn(b"lang-dict.js", en)
+        _, _, ru = self.get("/modules/picos_builder")
+        self.assertNotIn(b"module-i18n.js", ru)
+
+
 class TestChat(Tmp):
     """Диалог поиска: история, запрос с параметрами, фиксация отчёта."""
 

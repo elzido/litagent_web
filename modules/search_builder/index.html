@@ -173,7 +173,7 @@ $('#send').onclick=()=>{
   const q=build('litagent');
   if(!q){toast('Заполните хотя бы один блок');return;}
   try{localStorage.setItem('litagent_picos_query',q);}catch(e){}
-  top.location.href='/#search';
+  top.location.href=top.location.pathname+'#search';
 };
 $('#exclude').addEventListener('input',refresh);
 const init=load();

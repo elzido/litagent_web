@@ -137,7 +137,7 @@ $('#send').onclick=()=>{
   const q=$('#query').textContent;
   if(!q||q==='—'){toast('Заполните хотя бы P и I');return;}
   try{localStorage.setItem('litagent_picos_query',q);}catch(e){}
-  top.location.href='/#search';
+  top.location.href=top.location.pathname+'#search';
 };
 buildBlocks();fill(load());refresh();
 $('#question').addEventListener('input',refresh);
