@@ -26,6 +26,23 @@ CATEGORIES = {
     "other": "Прочее",
 }
 
+CATEGORIES_EN = {
+    "prisma": "PRISMA & study selection",
+    "search": "Search & queries",
+    "quality": "Quality & risk of bias",
+    "meta": "Meta-analysis",
+    "tests": "Statistical tests",
+    "epi": "Epidemiology & 2×2 tables",
+    "assoc": "Correlation, regression, reliability",
+    "desc": "Descriptive statistics & CI",
+    "power": "Power & sample size",
+    "pval": "p-values & multiple comparisons",
+    "plots": "Plots & visualization",
+    "protocol": "Protocols & reporting",
+    "bio": "Bioinformatics",
+    "other": "Other",
+}
+
 
 class ModuleError(Exception):
     """Модуль не найден или недоступен."""
@@ -54,6 +71,8 @@ def _read_manifest(d: Path) -> dict | None:
         # расширяемость: модуль может задать свой цвет-индикатор и тэги для группировки в «сотах»
         "color": str(m.get("color") or "")[:24],
         "tags": [str(t)[:40] for t in (m.get("tags") or []) if isinstance(t, str)][:8],
+        "title_en": str(m.get("title_en") or "")[:120],
+        "description_en": str(m.get("description_en") or "")[:500],
         # эксклюзив области: в общий каталог не попадает, виден только внутри своей области
         "exclusive": bool(m.get("exclusive")),
         "areas": [str(a)[:40] for a in (m.get("areas") or []) if isinstance(a, str)][:4],
@@ -61,7 +80,20 @@ def _read_manifest(d: Path) -> dict | None:
     }
 
 
-def list_modules() -> list[dict]:
+def _localize(m: dict, lang: str) -> dict:
+    """Для lang=en подставляем английские название/описание/рубрику (если заданы)."""
+    if lang != "en":
+        return m
+    out = dict(m)
+    if out.get("title_en"):
+        out["title"] = out["title_en"]
+    if out.get("description_en"):
+        out["description"] = out["description_en"]
+    out["category_title"] = CATEGORIES_EN.get(out.get("category"), out.get("category_title"))
+    return out
+
+
+def list_modules(lang: str = "ru") -> list[dict]:
     """Каталог: все не-эксклюзивные модули с корректным манифестом, в порядке категорий, внутри — по названию."""
     order = {c: i for i, c in enumerate(CATEGORIES)}
     out = []
@@ -70,7 +102,7 @@ def list_modules() -> list[dict]:
             continue
         m = _read_manifest(d)
         if m and not m["exclusive"]:
-            out.append(m)
+            out.append(_localize(m, lang))
     out.sort(key=lambda m: (order[m["category"]], m["title"].casefold()))
     return out
 
@@ -87,7 +119,15 @@ def all_modules() -> list[dict]:
     return out
 
 
-def areas_payload(added: dict | None = None) -> list[dict]:
+def categories(lang: str = "ru") -> list[dict]:
+    """Категории с числом модулей — для чипов-счётчиков каталога."""
+    mods = list_modules(lang)
+    names = CATEGORIES_EN if lang == "en" else CATEGORIES
+    return [{"id": c, "title": names[c], "count": sum(1 for m in mods if m["category"] == c)}
+            for c in CATEGORIES]
+
+
+def areas_payload(added: dict | None = None, lang: str = "ru") -> list[dict]:
     """Области обзоров: упорядоченный поднабор модулей + эксклюзивы + добавленные аккаунтом."""
     from .areas import AREAS
     by_id = {m["id"]: m for m in all_modules()}
@@ -98,18 +138,13 @@ def areas_payload(added: dict | None = None) -> list[dict]:
         default = [i for i in a["modules"] if i in by_id]
         extra = [i for i in (added.get(aid) or []) if i in by_id and i not in default and i not in excl]
         ids = default + excl + extra
-        out.append({"id": aid, "title": a["title"], "description": a["description"],
+        title = a.get("title_en") if lang == "en" and a.get("title_en") else a["title"]
+        desc = a.get("description_en") if lang == "en" and a.get("description_en") else a["description"]
+        out.append({"id": aid, "title": title, "description": desc,
                     "icon": a["icon"], "color": a["color"],
-                    "modules": [by_id[i] for i in ids],
+                    "modules": [_localize(by_id[i], lang) for i in ids],
                     "default": default, "exclusive": excl, "added": extra})
     return out
-
-
-def categories() -> list[dict]:
-    """Категории с числом модулей — для чипов-счётчиков каталога."""
-    mods = list_modules()
-    return [{"id": c, "title": t, "count": sum(1 for m in mods if m["category"] == c)}
-            for c, t in CATEGORIES.items()]
 
 
 def get_module(module_id: str) -> dict:

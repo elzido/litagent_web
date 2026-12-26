@@ -205,8 +205,8 @@ class WebApp(AreasDomain, ChatDomain, GraphDomain, LibraryDomain, RunsDomain, Pr
         return {"job": self.jobs.cancel(jid, self._uid()).summary()}
 
     # --- модули (каталог инструментов)
-    def get_modules(self) -> dict:
-        return {"modules": modules.list_modules(), "categories": modules.categories()}
+    def get_modules(self, lang: str = "ru") -> dict:
+        return {"modules": modules.list_modules(lang), "categories": modules.categories(lang)}
 
     def get_module_page(self, module_id: str) -> bytes:
         try:

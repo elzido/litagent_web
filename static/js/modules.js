@@ -31,12 +31,12 @@ function frameGo(url){
 }
 async function loadModules(arg){
   if(!modData){
-    modData=await api("/api/modules");
+    modData=await api("/api/modules"+(window.langQs?langQs():""));
     try{const my=await api("/api/my/modules");
       my.modules.forEach(m=>modData.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
         category_title:((modData.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
     }catch(e){/* без аккаунта свои модули тоже есть; ошибка не ломает каталог */}
-    try{const ar=await api("/api/areas");
+    try{const ar=await api("/api/areas"+(window.langQs?langQs():""));
       (ar.areas||[]).forEach(a=>(a.modules||[]).forEach(m=>{
         if(!modData.modules.some(x=>x.id===m.id))modData.modules.push(m);
       }));
@@ -67,7 +67,7 @@ function modFiltered(){
 }
 function renderModules(){
   const list=modFiltered();
-  $("#mod-count").textContent=`модулей: ${list.length}`;
+  $("#mod-count").textContent=(window.LITAGENT_LANG&&LITAGENT_LANG()==='en'?"modules: ":"модулей: ")+list.length;
   if(modView==="honey"){ $("#mod-list").style.display="none"; $("#mod-honey").style.display=""; $("#honey-legend").style.display=""; $("#mod-cats").style.display="none"; renderHoney(list); return; }
   $("#mod-list").style.display=""; $("#mod-honey").style.display="none"; $("#honey-legend").style.display="none"; $("#mod-cats").style.display="";
   if(!list.length){$("#mod-list").innerHTML='<div class="empty" style="grid-column:1/-1">Ничего не нашлось — измените запрос или категорию.</div>';return;}
@@ -79,9 +79,9 @@ function renderModules(){
     ${(m.tags||[]).length?`<div class="mod-tags">${m.tags.slice(0,6).map(t=>`<button type="button" class="mtag" data-modtag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
     <div class="actions" style="margin-top:auto;padding-top:12px">
       <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
-      <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="Полное описание">ℹ Описание</button>
-      <span class="st mute" title="версия модуля">v${esc(m.version)}</span>
-      <span class="st ok" style="margin-left:auto">бесплатно</span></div></div>`).join("");
+      <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="Полное описание">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?"ℹ Description":"ℹ Описание"}</button>
+      <span class="st mute" title="${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'module version':'версия модуля'}">v${esc(m.version)}</span>
+      <span class="st ok" style="margin-left:auto">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'free':'бесплатно'}</span></div></div>`).join("");
 }
 /* ---------- «соты» модулей (как Apple Watch: фокус в центре, пан/зум, доводка) ---------- */
 let modView="cards";

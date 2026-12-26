@@ -232,6 +232,15 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
             from modules import api as mapi
             page = en_module(module_id, page.decode("utf-8"),
                              (mapi.MODULES_DIR / module_id / "index.html").stat().st_mtime).encode("utf-8")
+            # заголовок/описание модуля из манифеста — на EN (RU-строки в <title>/<h1>/<p>)
+            try:
+                info = mapi.get_module(module_id)
+                if info.get("title_en") and info.get("title"):
+                    page = page.replace(info["title"].encode(), info["title_en"].encode())
+                if info.get("description_en") and info.get("description"):
+                    page = page.replace(info["description"].encode(), info["description_en"].encode())
+            except Exception:  # noqa: BLE001
+                pass
             # в <head>: переводчик определяется ДО inline-скрипта модуля → превью сразу на EN
             page = page.replace(b"</head>", b'<script src="/lang-dict.js"></script><script src="/lang.js"></script>'
                                            b'<script src="/static/js/module-i18n.js"></script></head>', 1)
@@ -515,7 +524,7 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     # --- области систематических обзоров
     @api.get("/api/areas")
     def areas_get(request: Request):
-        return W(request).get_areas()
+        return W(request).get_areas("en" if request.query_params.get("lang") == "en" else "ru")
 
     @api.post("/api/areas/{area}/add")
     def area_add(request: Request, area: str, data: dict = Depends(json_body)):
@@ -573,7 +582,7 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     # --- модули (каталог инструментов, публичный)
     @api.get("/api/modules")
     def modules_get(request: Request):
-        return request.app.state.web.get_modules()
+        return request.app.state.web.get_modules("en" if request.query_params.get("lang") == "en" else "ru")
 
     # --- пресеты
     @api.get("/api/presets")

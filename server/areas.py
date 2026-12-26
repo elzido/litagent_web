@@ -26,8 +26,8 @@ class AreasDomain:
         tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(tmp, self._areas_file())
 
-    def get_areas(self) -> dict:
-        return {"areas": modules.api.areas_payload(self._load_added())}
+    def get_areas(self, lang: str = "ru") -> dict:
+        return {"areas": modules.api.areas_payload(self._load_added(), lang)}
 
     def post_area_add(self, area: str, data: dict) -> dict:
         from modules.areas import AREAS

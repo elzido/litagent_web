@@ -5,7 +5,7 @@
 /* ---------- области обзоров ---------- */
 let curArea = null;
 async function fetchAreas() {
-  const d = await api("/api/areas");
+  const d = await api("/api/areas" + (window.langQs ? langQs() : ""));
   window.AREAS_DATA = d.areas;
   return d.areas;
 }
