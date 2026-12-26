@@ -4693,4 +4693,560 @@ CV весов (коэф. вариации, 0 если без весов) ↔ Wei
 читаю ↔ reading
 исследований ↔ studies
 тем ↔ topics
-тег ↔ tag`;
+тег ↔ tag
+Встречаются и U, и T — последовательность трактуется как ДНК (U комплементируется как T). ↔ Both U and T occur — the sequence is treated as DNA (U is complemented as T).
+Выборочный SD равен нулю: z-оценки не определены. ↔ Sample SD is zero: z-scores are undefined.
+Групп пока нет. ↔ No groups yet.
+Заполните хотя бы P и I ↔ Fill in at least P and I
+Заполните хотя бы P или I ↔ Fill in at least P or I
+Импорт не удался: ↔ Import failed:
+Исключить из группы ↔ Exclude from group
+Концентрация Na+ должна быть больше 0 (солевая поправка требует ln([Na+])). ↔ Na+ concentration must be > 0 (the salt correction needs ln([Na+])).
+Корреляция r ↔ Correlation r
+Кривые значимо различаются. ↔ The curves differ significantly.
+Надёжность приемлемая для исследований, но ниже 0.7 — осторожно. ↔ Reliability is acceptable for research but below 0.7 — be careful.
+Надёжность хорошая (α≥0.7). ↔ Reliability is good (α≥0.7).
+Незначимо (ns) ↔ Not significant (ns)
+Нужно минимум 2 пункта (столбца). ↔ Need at least 2 items (columns).
+Нужно минимум 3 респондента (строки). ↔ Need at least 3 respondents (rows).
+Нулевая дисперсия одной из переменных. ↔ Zero variance in one of the variables.
+Нулевой SD в одной из групп: проверка равенства дисперсий и интерпретация затруднены. ↔ Zero SD in one group: the equal-variance check and interpretation are difficult.
+Обоснование: ↔ Rationale:
+Отбор источников ↔ Source selection
+Перцентиль должен лежать строго между 0 и 100. ↔ The percentile must lie strictly between 0 and 100.
+Причина исключения (можно пусто): ↔ Reason for exclusion (optional):
+Самокомплементарный: Tm (Ct без /4) = ↔ Self-complementary: Tm (Ct without /4) =
+Удалить группу ↔ Delete group
+Укажите x, μ и σ (σ должно быть больше нуля). ↔ Enter x, μ and σ (σ must be greater than zero).
+Укажите μ и σ (σ должно быть больше нуля). ↔ Enter μ and σ (σ must be greater than zero).
+Эффект (95% ДИ) ↔ Effect (95% CI)
+Эффект (OR/RR/MD) ↔ Effect (OR/RR/MD)
+большой (|d| ≥ 0.8) ↔ large (|d| ≥ 0.8)
+умеренное (moderate) ↔ moderate
+малый (0.2 ≤ |d| < 0.5) ↔ small (0.2 ≤ |d| < 0.5)
+пренебрежимо малый (|d| < 0.2) ↔ negligible (|d| < 0.2)
+средний (0.5 ≤ |d| < 0.8) ↔ medium (0.5 ≤ |d| < 0.8)
+не определён (ДИ ARR пересекает 0) ↔ undefined (the ARR CI crosses 0)
+Обсудить ↔ Discuss
+Доза ↔ Dose
+Сумма ↔ Sum
+копировать ↔ copy
+скопировано ↔ copied
+по правилу ↔ by rule
+вручную ↔ manually
+База A ↔ Database A
+База B ↔ Database B
+База C ↔ Database C
+Группа A ↔ Group A
+Группа B ↔ Group B
+Группа C ↔ Group C
+Группа D ↔ Group D
+Лечение A ↔ Treatment A
+Лечение B ↔ Treatment B
+взрослые ↔ adults
+взрослые, сердечная недостаточность ↔ adults, heart failure
+стандартная терапия ↔ standard therapy
+Подростки с ↔ Adolescents with
+Взрослые ↔ Adults
+Взрослые с ↔ Adults with
+Кто изучается ↔ Who is studied
+Что оценивается ↔ What is assessed
+Что измеряем ↔ What is measured
+С чем сравниваем ↔ Compared with
+Какие дизайны включаем ↔ Which designs to include
+Population — популяция ↔ Population
+Comparison — сравнение ↔ Comparison
+Outcome — исходы ↔ Outcomes
+Study design — дизайн исследований ↔ Study design
+Черновик запроса ↔ Draft query
+Критерии PICOS ↔ PICOS criteria
+не та популяция ↔ wrong population
+Всего: ↔ Total:
+дубликаты (n = ↔ duplicates (n =
+отчётов: n = ↔ reports: n =
+отчётов: ↔ reports:
+Регистры (n = ↔ Registers (n =
+Базы данных (n = ↔ Databases (n =
+нет records ↔ no records
+нет fields ↔ no fields
+ожидается {topics:[...]} или массив групп ↔ expected {topics:[...]} or an array of groups
+нет названия. ↔ no name.
+нет исхода без экспозиции ↔ no outcome without exposure
+· Высокий: ↔ · High:
+· Неясно: ↔ · Unclear:
+· включено: ↔ · included:
+· исключено: ↔ · excluded:
+· не решено: ↔ · undecided:
+· поправка Йейтса ↔ · Yates correction
+· тем: ↔ · topics:
+· из ↔ · from
+б. г. ↔ n/a
+Включение: ↔ Included:
+Итог: ↔ Overall:
+Поле « ↔ Field "
+Праймер: ↔ Primer:
+У группы № ↔ Group #
+Удалить группу « ↔ Delete group "
+»? Статьи и связи не затрагиваются. ↔ "? Papers and links are unaffected.
+Свой итог исключений не равен сумме причин ( ↔ Custom exclusion total does not match the sum of reasons (
+Неравные группы: r и f² пересчитаны с поправкой a = (n₁+n₂)²/(n₁·n₂) = ↔ Unequal groups: r and f² recalculated with correction a = (n₁+n₂)²/(n₁·n₂) =
+% полуразмаха). Пересчёт по нормальному распределению может быть ненадёжен — рассмотрите методы для скошенных данных или исключите группу из пулинга. ↔ % half-range). Normal-distribution conversion may be unreliable — consider methods for skewed data or exclude the group from pooling.
+): χ²-приближение ненадёжно. Для 2×2 используйте точный критерий Фишера, иначе — объедините категории. ↔ ): the χ² approximation is unreliable. For 2×2 use Fisher's exact test, otherwise merge categories.
+* По возможности укажите число записей из каждой базы и регистра отдельно, а не только общий итог. ↔ * Where possible, report records from each database and register separately, not only the total.
+кал/(моль·К); ΔS после соли: ↔ cal/(mol·K); ΔS after salt:
+Асимметрия требует ↔ Skewness requires
+Биномиальный тест ↔ Binomial test
+Были ли все важные конфаундеры учтены при дизайне или анализе (например, рандомизация невозможна — использованы стратификация, регрессия ↔ Were all important confounders addressed in design or analysis (e.g., randomization impossible — stratification, regression used
+Были ли участники проанализированы в тех группах, в которые они были рандомизированы (анализ ↔ Were participants analyzed in the groups they were randomized to (analysis
+Было ли наблюдение ↔ Was the observation
+В каждой группе нужно целое ↔ Each group needs an integer
+Включено после скрининга ↔ Included after screening
+Внутригрупповая дисперсия нулевая ↔ Within-group variance is zero
+Возможно» (нужен полный текст ↔ Likely" (full text needed)
+Время до события с цензурированием ↔ Time-to-event with censoring
+Все значения одинаковы ↔ All values are identical
+Все пункты выполнены, кроме сообщения о финансировании включённых исследований ↔ All items met except reporting funding of included studies
+Всего участников ↔ Total participants
+Выбытие участников ↔ Participant attrition
+Вырожденное согласие ↔ Degenerate agreement
+Вырожденные данные ↔ Degenerate data
+Вырожденные страты ↔ Degenerate strata
+Групп дублей ↔ Duplicate groups
+ДИ включает ↔ CI includes
+ДИ для ↔ CI for
+ДИ доли ↔ Proportion CI
+ДИ не включает ↔ CI excludes
+ДИ узкие; оснований для понижения нет. ↔ CIs are narrow; no grounds to downgrade.
+ДИ, асимметрия и эксцесс не определены. ↔ CI, skewness and kurtosis are undefined.
+Да (укажите период в примечании ↔ Yes (specify the period in the note
+Да, с независимой валидацией (например, несколько врачей, регистр ↔ Yes, with independent validation (e.g., several physicians, a registry
+Данные об изменениях экспозиции во времени отсутствуют. ↔ No data on exposure changes over time.
+Двустороннее ↔ Two-sided
+Дисперсия (выборочная ↔ Variance (sample
+Для отношений ↔ For ratios
+Для теста Эггера нужно ↔ Egger's test needs
+Должно выполняться ↔ Must hold
+Доли нормированы к сумме ↔ Shares normalized to the sum
+Доля отказов ↔ Refusal rate
+Допустимая ошибка ↔ Margin of error
+Достаточна ли доля участия ↔ Is the participation rate sufficient
+Дублей удалено ↔ Duplicates removed
+Заметка (что сделано, что осталось ↔ Note (what is done, what remains)
+Записей загружено ↔ Records loaded
+Заполните корректную таблицу ↔ Fill in a valid table
+Заполните корректные ↔ Enter valid
+Заполните корректные данные для расчёта ↔ Enter valid data to compute
+Заполните корректные оценку и ↔ Enter valid estimate and
+Извлечение данных ↔ Data extraction
+Измерение прогностического фактора ↔ Prognostic factor measurement
+Импорт не удался ↔ Import failed
+Ингибиторы ↔ Inhibitors
+Индексный тест (например, шкала или биомаркер ↔ Index test (e.g., a scale or biomarker
+Исключено на скрининге ↔ Excluded at screening
+Какие дизайны включаем: РКИ, когортные, случай-контроль ↔ Which designs to include: RCTs, cohorts, case-control
+Карта тем ↔ Topic map
+Классификация вмешательств ↔ Intervention classification
+Классификация экспозиции ↔ Exposure classification
+Комбинированные препараты без отдельного эффекта ↔ Combination drugs without a separate effect
+Контроль; Лечение ↔ Control; Treatment
+Контроль;Обработка ↔ Control;Treatment
+Концентрация ↔ Concentration
+Концентрация праймера должна быть больше ↔ Primer concentration must be greater than
+Коэна не может быть отрицательным. ↔ Cohen's cannot be negative.
+Крайняя доля ↔ Extreme proportion
+Крамера считается по ↔ Cramér's is computed via
+Кривая плоская/левая: свидетельство слабое, возможна селективная отчётность ↔ The curve is flat/left: weak evidence, possible selective reporting
+Линейная регрессия ↔ Linear regression
+МРТ при разрыве ПКС ↔ MRI for ACL tear
+НЕ ЗАПОЛНЕНО ↔ NOT FILLED
+Надёжность хорошая ↔ Reliability is good
+Название исхода (например: общая смертность ↔ Outcome name (e.g., all-cause mortality
+Название обзора (автор, год ↔ Review title (author, year
+Название определяет работу как ↔ The title identifies the report as
+Например: снижает ли препарат ↔ For example: does the drug reduce
+Не похоже на проект скрининга ↔ Doesn't look like a screening project
+Не похоже на шаблон ↔ Doesn't look like a template
+Не удалось отрисовать ↔ Failed to render
+Не удалось разобрать ↔ Failed to parse
+Недостающие данные по исходу ↔ Missing outcome data
+Неизвестные символы ↔ Unknown characters
+Неизвестные символы заменены на ↔ Unknown characters replaced with
+Неизвестный тег ↔ Unknown tag
+Неравные группы ↔ Unequal groups
+Нет диссонантных пар ↔ No discordant pairs
+Нет значимых ↔ No significant
+Нет ли признаков избирательной отчётности ↔ Any signs of selective reporting
+Низкое. Дополнительно ↔ Low. Additionally
+Нулевая дисперсия ↔ Zero variance
+Нулевая дисперсия в обеих группах ↔ Zero variance in both groups
+Нулевая дисперсия суммы ↔ Zero variance of the sum
+Обе степени свободы ↔ Both degrees of freedom
+Обнаружен ↔ Detected
+Обоснование решений по доменаам (необязательно): ссылки на результаты, ДИ ↔ Rationale for domain judgments (optional): links to results, CIs
+Обоснование решений по доменах (необязательно): ссылки на результаты, ДИ ↔ Rationale for domain judgments (optional): links to results, CIs
+Обоснование решений по доменам (необязательно): ссылки на результаты, ДИ ↔ Rationale for domain judgments (optional): links to results, CIs
+Одновыборочный ↔ One-sample
+Однофакторный ↔ One-way
+Ожидаемые частоты малы ↔ Expected counts are small
+Описаны ли исходы и период наблюдения ↔ Are outcomes and follow-up described
+Описаны ли компоненты ↔ Are the components described
+Определён формат ↔ The format is defined
+Оригинальное название (если не на английском ↔ Original title (if not in English
+Особая группа пользователей (например, добровольцы, медперсонал ↔ A special user group (e.g., volunteers, staff
+Отбор участников ↔ Participant selection
+Отбор участников в исследование ↔ Participant recruitment
+Отклонения от намеченной экспозиции ↔ Deviations from the intended exposure
+Отчёт о дедупликации ↔ Deduplication report
+Оценка равна нулю ↔ The estimate is zero
+Парные бинарные исходы: диссонантные пары ↔ Paired binary outcomes: discordant pairs
+Парный ↔ Paired
+Перекос не доказан: данных мало для вывода об ↔ Skew not proven: too little data to conclude about
+Пирсон по рангам ↔ Pearson on ranks
+Пирсона (точный Фишера при малых ожидаемых ↔ Pearson (Fisher's exact for small expected
+Поиск по библиотеке: название, автор ↔ Search the library: title, author
+Поиск: название, автор ↔ Search: title, author
+Полуширина ↔ Half-width
+Последовательность должна содержать только ↔ The sequence must contain only
+Потери ↔ Losses
+Потери наблюдения ↔ Loss to follow-up
+Правый перекос значим: в наборе есть ↔ Right skew is significant: the set has
+Праймер длиннее ↔ The primer is longer than
+Предтестовая вероятность должна быть между ↔ Pre-test probability must be between
+Применена поправка Йейтса (консервативна для ↔ Yates' correction applied (conservative for
+Применена поправка на конечную популяцию: выборка не может превышать ↔ Finite-population correction applied: the sample cannot exceed
+Примечания и обоснование (необязательно): ключевые ограничения, решение команды ↔ Notes and rationale (optional): key limitations, team decision
+Примечания и обоснование (необязательно): ключевые факторы, период наблюдения ↔ Notes and rationale (optional): key factors, follow-up
+Примечания и обоснование (необязательно): протокол, регистрация, детали поиска ↔ Notes and rationale (optional): protocol, registration, search details
+Примечания и обоснование переопределений (необязательно): целевое состояние, порог, референсный стандарт ↔ Notes and rationale for overrides (optional): target condition, threshold, reference standard
+Примечания и обоснование суждений (необязательно): исход, сравнение, ключевые конфаундеры ↔ Notes and rationale for judgments (optional): outcome, comparison, key confounders
+Примечания и обоснование суждений (необязательно): фактор, исход, ключевые конфаундеры ↔ Notes and rationale for judgments (optional): factor, outcome, key confounders
+Примечания и обоснование суждений (необязательно): экспозиция, исход, ключевые конфаундеры ↔ Notes and rationale for judgments (optional): exposure, outcome, key confounders
+Примечания и обоснование суждений/переопределений (необязательно): исход, сравнение, детали рандомизации ↔ Notes and rationale for judgments/overrides (optional): outcome, comparison, randomization details
+Причина исключения (можно пусто ↔ Reason for exclusion (optional
+Протокол не зарегистрирован (критический пункт ↔ The protocol is not registered (critical item
+Процесс рандомизации ↔ Randomization process
+Прошло скрининг ↔ Passed screening
+РНК) — заменён на ↔ RNA) — replaced with
+Раздел,Пункт,Обязательный,Выполнен,Раздел/стр.,Заметка ↔ Section,Item,Mandatory,Fulfilled,Section/page,Note
+Размер популяции ↔ Population size
+Размеры групп ↔ Group sizes
+Размеры групп должны быть ↔ Group sizes must be
+Разница средних ↔ Mean difference
+Расчётная ↔ Computed
+Расчёты выполнены инструментом ↔ Calculations done by the tool
+Режим Стьюдента ↔ Student's mode
+Решение ↔ Decision
+Риски должны быть в диапазоне ↔ Risks must be in the range
+Самокомплементарный ↔ Self-complementary
+Свой итог исключений не равен сумме причин ↔ Custom exclusion total differs from the sum of reasons
+Связывание записей (регистры ↔ Record linking (registers
+Скопируйте ссылку ↔ Copy the link
+Скрининг по темам ↔ Screening by topics
+Слишком большое значение ↔ Too large a value
+Слишком мало наблюдений ↔ Too few observations
+Снижает ли ингибитор ↔ Does the inhibitor reduce
+Снизить на ↔ Reduce by
+Сообщили ли авторы об источниках финансирования включённых исследований? ↔ Did the authors report funding sources of included studies?
+Сообщили ли авторы об конфликтах интересов, включая финансирование самого обзора? ↔ Did the authors report conflicts of interest, including funding of the review itself?
+Составлено в ↔ Generated in
+Спирмен ↔ Spearman
+Среднее должно быть числом ↔ The mean must be a number
+Стандартная терапия (гидроксимочевина, трансфузии ↔ Standard care (hydroxyurea, transfusions
+Статей ↔ Papers
+Статей в библиотеке ↔ Papers in library
+Статистически значимых свидетельств против нулевой гипотезы нет ↔ No statistically significant evidence against the null
+Статистический анализ и отчётность ↔ Statistical analysis and reporting
+Статьи и связи не затрагиваются. ↔ Papers and links are unaffected.
+Счётчики для ↔ Counters for
+Таблица скопирована ↔ Table copied
+Тег поля для ↔ Field tag for
+Темы × годы ↔ Topics × years
+Тест Пуассона для двух частот ↔ Poisson test for two rates
+Только суррогатные исходы (например ↔ Surrogate outcomes only (e.g.
+У группы ↔ In the group
+Укажите оба размера групп ↔ Enter both group sizes
+Уникальных осталось ↔ Unique remaining
+Участие в исследовании ↔ Study participation
+Учитывали ли авторы риск смещений отдельных исследований при интерпретации результатов обзора? ↔ Did the authors account for individual studies' risk of bias when interpreting the review results?
+Фон; цель; критерии допуска; источники доказательств; методы картирования ↔ Background; objective; eligibility criteria; evidence sources; mapping methods
+Частота вазоокклюзионных кризов за ↔ Vaso-occlusive crisis rate per
+Число успехов ↔ Number of successes
+Чувствительность, специфичность, данные для таблицы ↔ Sensitivity, specificity, data for the table
+Экспозиция по самоотчёту после диагноза — возможна дифференциальная ошибка классификации ↔ Self-reported exposure after diagnosis — possible differential misclassification
+Эксцесс (избыточный, с поправкой ↔ Kurtosis (excess, corrected
+Эксцесс требует ↔ Kurtosis requires
+Эффективность и безопасность ↔ Efficacy and safety
+анализ по протоколу регистрации. ↔ analysis by the registered protocol.
+без первичных данных ↔ without raw data
+без подгруппы ↔ without subgroup
+без поправки. ↔ without correction.
+бесконечная популяция ↔ infinite population
+большой ↔ large
+в комплементе ↔ in the complement
+в одной из групп: проверка равенства дисперсий и интерпретация затруднены. ↔ in one group: the equal-variance check and interpretation are difficult.
+в публикации — проверьте точное значение. ↔ in the publication — verify the exact value.
+в скобках — наблюдаемые ↔ in parentheses — observed
+в статье есть медиана, квартили ↔ the paper has median and quartiles
+в статье есть медиана, минимум, максимум и ↔ the paper has median, min, max and
+в тезаурусе ↔ in the thesaurus
+важные конфаундеры учтены, но возможна остаточная конфаундация по тяжести состояния. ↔ important confounders are addressed, but residual confounding by severity is possible.
+вне типичного диапазона ↔ outside the typical range
+внутри ↔ within
+время; статус ↔ time; status
+все правдоподобные конфаундеры сместили бы эффект к нулю (наблюдаемый эффект недооценён). ↔ all plausible confounders would shift the effect toward zero (the observed effect is underestimated).
+вставьте в генератор ↔ paste into the generator
+выборочный ↔ sample
+выбыли преимущественно пациенты с ухудшением ↔ dropouts were mainly patients who worsened
+выходит за пределы машинного представления. ↔ exceeds machine representation.
+граница неинформативна ↔ the bound is uninformative
+границы обрезаны. При малых ↔ bounds are truncated. For small
+данные не дают свидетельства против ↔ the data give no evidence against
+даёт максимальный (консервативный) размер выборки. ↔ gives the maximum (conservative) sample size.
+два и более серьёзных расхождения. ↔ two or more serious discrepancies.
+две равные группы). Нормальное приближение; при малых ↔ two equal groups). Normal approximation; for small
+две равные группы). Формула Флейса без поправки на непрерывность. ↔ two equal groups). Fleiss' formula without continuity correction.
+делённый на ↔ divided by
+диаграмм. Шаблон ↔ diagrams. Template:
+диаграммы ↔ diagram
+диаграммы: «Дубликаты удалены» ↔ diagram: "Duplicates removed"
+дизайн исследований ↔ study design
+димер при ТЭЛА ↔ dimer for PE
+длина не распознана ↔ length not recognized
+для РКИ ↔ for RCTs
+для всех генов ↔ for all genes
+для нерандомизированных ↔ for non-randomized
+для трансляции. ↔ for translation.
+до момента включения участников? ↔ before participants were included?
+должен быть положительным числом. ↔ must be a positive number.
+должно быть больше нуля). ↔ must be greater than zero).
+должно быть целым от ↔ must be an integer from
+доступен только правый хвост. ↔ only the right tail is available.
+дубликат названия ↔ duplicate title
+есть и диапазон, и квартили — точность выше. ↔ both range and quartiles present — accuracy is higher.
+животные ↔ animals
+животные — через запятую ↔ animals — separated by commas
+заполнено ↔ filled
+значение. ↔ value.
+значительная необъяснённая неоднородность эффектов (высокий ↔ substantial unexplained heterogeneity of effects (high
+и значение величины. ↔ and the statistic value.
+и название ↔ and title
+и описаны ли отказавшиеся? ↔ and whether refusals are described?
+и строками ↔ and lines
+или крайних долях используйте ↔ or extreme proportions use
+или массив групп ↔ or an array of groups
+или оставьте оба поля пустыми. ↔ or leave both fields empty.
+или просто строки: год; название ↔ or just lines: year; title
+интервал вырожден, рекомендуется ↔ the interval is degenerate, recommended
+интервал выходит за ↔ the interval goes beyond
+используйте точный критерий Фишера, иначе — объедините категории. ↔ use Fisher's exact test, otherwise merge categories.
+исходная сумма ↔ original sum
+исходы ↔ outcomes
+итеративно уточните по ↔ iteratively refine by
+итог (вручную ↔ overall (manual
+когорта, загрязнение воздуха и астма ↔ cohort, air pollution and asthma
+когорта, хирургия ↔ cohort, surgery
+комплементируется как ↔ is complemented as
+консервативно ↔ conservatively
+контактного лица ↔ of the contact person
+кривые Каплана–Майера ↔ Kaplan–Meier curves
+критический недостаток ↔ critical flaw
+лет) с хронической сердечной недостаточностью ↔ years) with chronic heart failure
+летняя выживаемость. Коррекция по ↔ -year survival. Adjustment for
+межисследовательская дисперсия ↔ between-study variance
+метод не применим при ↔ the method is not applicable when
+метод неприменим. ↔ the method is inapplicable.
+мини-язык темы ↔ mini-language topic
+наличие градиента «доза–ответ». ↔ presence of a dose–response gradient.
+не должна быть равна нулю. ↔ must not be zero.
+не может быть отрицательной. ↔ cannot be negative.
+не оценено ↔ not assessed
+не поддерживает ↔ does not support
+не решено ↔ undecided
+незначительное ↔ trivial
+некритическая слабость). ↔ non-critical weakness).
+некритических слабостей. ↔ non-critical weaknesses.
+необходимый ↔ required
+неустойчива, результат ненадёжен. ↔ unstable, the result is unreliable.
+нечисловой ↔ non-numeric
+нт — правило Уоллеса не применяется. ↔ nt — Wallace's rule does not apply.
+нт) больше длины последовательности ↔ nt) exceeds the sequence length
+нужны минимум ↔ need at least
+обеих групп должны быть больше нуля. ↔ of both groups must be greater than zero.
+обзор РКИ, зарегистрирован в ↔ RCT review, registered in
+обзор без регистрации протокола ↔ review without a registered protocol
+обзоры ↔ reviews
+обратный комплемент, сдвиг ↔ reverse complement, shift
+объектов и ↔ objects and
+ограниченным максимальным правдоподобием ↔ restricted maximum likelihood
+одинаковый ↔ identical
+ожидается ↔ expected
+основной режим ↔ main mode
+оставлен как свободный текст ↔ left as free text
+осторожно. ↔ carefully.
+отличная (возможна избыточность пунктов ↔ excellent (possible item redundancy
+оценка должна быть больше нуля. ↔ the estimate must be greater than zero.
+оценки не определены. ↔ estimates are undefined.
+очень мало: метод чувствителен к округлению ↔ very few: the method is sensitive to rounding
+очень серьёзная, противоречивые результаты без объяснения. ↔ very serious, contradictory results without explanation.
+очень серьёзные (множественные грубые нарушения). ↔ very serious (multiple major flaws).
+очень сильное за ↔ very strong for
+очень широкие ДИ, крайне малая выборка. ↔ very wide CIs, extremely small sample.
+переопределён: исход частично объективный (лабораторный), влияние знания ограничено. ↔ overridden: the outcome is partly objective (laboratory), the impact of knowledge is limited.
+пересекает ↔ crosses
+пересчитаны с поправкой ↔ recalculated with correction
+плюс удаления по другим причинам, если были). ↔ plus removals for other reasons, if any).
+по сравнению с ↔ compared with
+по станциям мониторинга (надёжные записи). Коррекция по курению и социально-экономическому статусу; возможна остаточная конфаундация. ↔ by monitoring stations (reliable records). Adjustment for smoking and socioeconomic status; residual confounding possible.
+повышение ↔ increase
+подозрение на неопубликованные негативные результаты (только малые исследования, спонсорство ↔ suspicion of unpublished negative results (only small studies, sponsorship
+полным; если нет — описаны ли причины потерь и проведён ли их анализ? ↔ complete; if not — are reasons for losses described and analyzed?
+полуразмаха). Пересчёт по нормальному распределению может быть ненадёжен — рассмотрите методы для скошенных данных или исключите группу из пулинга. ↔ % half-range). Normal conversion may be unreliable — consider methods for skewed data or exclude the group from pooling.
+получен для этой же оценки против нулевого значения, и опирается на нормальное приближение. ↔ obtained for the same estimate against zero, and relies on the normal approximation.
+польза ↔ benefit
+понижение ↔ downgrade
+поправка Йейтса ↔ Yates' correction
+поправка на конечную популяцию ↔ finite-population correction
+популяция ↔ population
+популяция, вмешательство, компаратор, исход) или косвенное сравнение ↔ population, intervention, comparator, outcome) or indirect comparison
+популяция, вмешательство, сравнение, исход) в вопросах обзора и критериях включения? ↔ population, intervention, comparison, outcome) in review questions and eligibility criteria?
+после соли ↔ after salt
+последовательность трактуется как ДНК ↔ the sequence is treated as DNA
+поток отбора исследований ↔ study selection flow
+почти идеальное ↔ almost perfect
+правый хвост ↔ right tail
+предполагает, что ↔ assumes that
+при высокой гетерогенности — нарративный синтез ↔ with high heterogeneity — narrative synthesis
+приближение ненадёжно. Для ↔ approximation is unreliable. For
+приведён ↔ given
+принят за ↔ taken as
+причина исключения (например: не та популяция ↔ reason for exclusion (e.g., wrong population
+причины не описаны — высокий риск смещения по выбытию. ↔ reasons are not described — high risk of bias due to attrition.
+проверьте длину праймера и концентрации. ↔ check the primer length and concentrations.
+проверьте термин ↔ check the term
+прогностичность ↔ prognostic value
+прямая, сдвиг ↔ direct, shift
+пункта (столбца). ↔ item (column).
+пустое название ↔ empty name
+равен нулю ↔ equals zero
+различий между условиями не обнаружено. ↔ no differences between conditions detected.
+разнонаправленные результаты ↔ results in opposite directions
+регрессия Пуассона ↔ Poisson regression
+редактирование аутологичных ↔ autologous editing
+редактирования генома при серповидноклеточной болезни у взрослых и детей ↔ genome editing for sickle cell disease in adults and children
+результаты; выводы. ↔ results; conclusions.
+респондента (строки). ↔ respondent (rows).
+респондентов и ↔ respondents and
+ретроспективная база ↔ retrospective base
+ретроспективный набор); большой эффект ↔ retrospective set); large effect
+с повторными измерениями ↔ with repeated measures
+с поправкой на непрерывность ↔ with continuity correction
+с поправкой на связи ↔ with a tie correction
+селект без опций ↔ select without options
+серьёзные ограничения дизайна/проведения (неослеплённые субъективные исходы, заметные потери ↔ serious design/conduct limitations (unblinded subjective outcomes, notable losses
+сильное за ↔ strong for
+сильное подозрение (например, асимметрия воронкообразного графика). ↔ strong suspicion (e.g., funnel plot asymmetry).
+синонимы через запятую ↔ synonyms separated by commas
+скачайте ↔ download
+скрытие распределения ↔ allocation concealment
+слабое ↔ weak
+слишком близко к ↔ too close to
+случаев и контролей? ↔ of cases and controls?
+случай-контроль, пестициды ↔ case-control, pesticides
+смертность у взрослых с сердечной недостаточностью по сравнению со стандартной терапией? ↔ mortality in adults with heart failure versus standard therapy?
+смертность у пациентов с ↔ mortality in patients with
+смертность, госпитализация ↔ mortality, hospitalization
+солевая поправка требует ↔ the salt correction requires
+соответствующие кодоны дают ↔ the corresponding codons give
+сравнение ↔ comparison
+средние ранги ↔ mean ranks
+статистически значимой связи экспозиции с исходом на уровне ↔ a significant association of exposure with the outcome at the
+столбца таблицы. ↔ table column.
+строки таблицы. ↔ table rows.
+существенное ↔ substantial
+терапия ↔ therapy
+терапия серповидноклеточной болезни: систематический обзор и мета-анализ ↔ therapy for sickle cell disease: a systematic review and meta-analysis
+тест неприменим. ↔ the test is inapplicable.
+точный ↔ exact
+трактован как поиск по названию/аннотации ↔ treated as a title/abstract search
+уменьшено на ↔ reduced by
+умеренное за ↔ moderate for
+фиксированной модели (обратная дисперсия ↔ fixed-effect model (inverse variance
+цензор); группа ↔ censored); group
+частичное несоответствие ↔ partial mismatch
+черновик регистрации систематического обзора ↔ draft registration of a systematic review
+числитель ↔ numerator
+широкий ДИ вокруг порога клинической значимости или мало событий/участников ↔ a wide CI around the clinical-relevance threshold or few events/participants
+экспертов. ↔ of raters.
+экспозиция статистически значимо связана с большими шансами исхода ↔ exposure is significantly associated with higher odds of the outcome
+экстремальное за ↔ extreme for
+экстремальное свидетельство за ↔ extreme evidence for
+эмпаглифлозин, дапаглифлозин) в любых дозах ↔ empagliflozin, dapagliflozin) at any doses
+Обзоры вмешательств и диагностических тестов в стиле Cochrane: RCT и нерандомизированные исследования, пулинг эффектов, GRADE, клиническая значимость. ↔ Cochrane-style reviews of interventions and diagnostic tests: RCTs and non-randomized studies, effect pooling, GRADE, clinical significance.
+Обзоры психотерапии и психометрики: размеры эффекта d/g, надёжность шкал (α, ω, ICC), корреляции и регрессии, publication bias, мощность. ↔ Psychotherapy and psychometrics reviews: effect sizes d/g, scale reliability (α, ω, ICC), correlations and regressions, publication bias, power.
+Обзоры социальных вмешательств и опросных исследований (Campbell-стиль): доли и OR/RR, веса и дизайн-эффект опросов, нерандомизированные оценки, GRADE. ↔ Campbell-style reviews of social interventions and survey studies: proportions and OR/RR, survey weights and design effect, non-randomized estimates, GRADE.
+Обзоры прикладных ИИ-исследований и бенчмарков: скрининг и scoping-чеклисты, согласие разметки (κ, ICC), доверительные интервалы метрик (accuracy/precision/recall/F1), парные сравнения моделей (McNemar), мета-анализ производительности, графики и карты тем. ↔ Reviews of applied AI studies and benchmarks: screening and scoping checklists, annotation agreement (κ, ICC), confidence intervals for metrics (accuracy/precision/recall/F1), paired model comparisons (McNemar), performance meta-analysis, plots and topic maps.
+модулей · ↔ modules ·
+эксклюзивных ↔ exclusive
+Была нулевая ячейка: ко всем клеткам добавлено ↔ A cell was zero; added to all cells
+Была нулевая клетка: применена поправка ↔ A cell was zero: correction applied
+Выбросов по правилу ↔ Outliers by the rule
+Выбросы (за пределами ↔ Outliers (beyond
+Для мета-анализа обычно используют ↔ Meta-analysis usually uses
+Если использовались автофильтры, укажите, сколько записей исключено человеком и сколько — автоматически. ↔ If auto-filters were used, state how many records were excluded by humans and how many automatically.
+Не распознано значений ↔ No values recognized
+Нечисловых ячеек ↔ Non-numeric cells
+Отвечено не на все сигнальные вопросы ↔ Not all signaling questions were answered
+Оценены не все домены ↔ Not all domains were assessed
+Перцентиль должен лежать строго между ↔ The percentile must lie strictly between
+По возможности укажите число записей из каждой базы и регистра отдельно, а не только общий итог. ↔ Where possible, report records from each database and register separately, not only the total.
+После псевдосчёта обе величины должны быть ↔ After the pseudocount both values must be
+Праймер самокомплементарен (обратный комплемент совпадает с последовательностью). Для самокомплементарных ↔ The primer is self-complementary (the reverse complement equals the sequence). For self-complementary
+Сильнее всего на результат влияет ↔ The strongest influence on the result has
+Сумма изменений вышла за пределы шкалы ↔ The sum of changes exceeded the scale range
+колонка или общее значение). ↔ column or a common value).
+не хранит знак эффекта: подразумевается положительное направление ↔ does not store the effect sign: a positive direction is assumed
+нужна длина гена ↔ gene length is needed
+нет (границы ↔ none (bounds
+поправка Холдейна–Анскомба). Расчёт выполнен по скорректированным значениям ↔ Haldane–Anscombe correction). The calculation uses corrected values
+не делится на ↔ is not divisible by
+не применимо ↔ not applicable
+неотрицательным. ↔ non-negative.
+анекдотическое за ↔ anecdotal for
+без языковых ограничений; до ↔ no language limits; up to
+близко к ↔ close to
+для среднего. ↔ for the mean.
+истинные эффекты). ↔ true effects).
+исключительно). ↔ exclusively).
+Пирсон ↔ Pearson
+Пирсона ↔ Pearson's
+Причина ↔ Reason
+Отброшено ↔ Discarded
+Встречаются и ↔ Both occur and
+Нулевой ↔ Zero
+Выборочный ↔ Sample
+пример ↔ example
+генератор ↔ generator
+полуширина ↔ half-width
+перепад ↔ GC skew
+распределение ↔ distribution
+распределению. ↔ distribution.
+распределения ↔ distribution
+приближение ↔ approximation
+методом ↔ by method
+оценки ↔ estimates
+оценена ↔ estimated
+значений. ↔ values.
+клеток ↔ cells
+месяцев ↔ months
+недель. ↔ weeks.
+двустороннее ↔ two-sided
+столбца ↔ column
+теста. ↔ test.
+среднего ↔ of the mean
+кал/(моль·К ↔ cal/(mol·K
+ккал/моль ↔ kcal/mol
+не определён (ДИ ↔ undefined (the CI
+высокий). ↔ high).
+Непоследовательность (неоднородность ↔ Inconsistency (heterogeneity
+нуклеотида. ↔ nucleotide.
+например ↔ for example`;
