@@ -4253,7 +4253,7 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 установок: {} ↔ installs: {}
 Начните диалог с агентом ↔ Start a dialog with the agent
 Опишите цель поиска и параметры одним сообщением — агент найдёт статьи и пришлёт отчёт сюда. Пример: «найди статьи по графовым нейросетям 2020–2024, только OA, скачай 20 PDF». ↔ Describe the search goal and parameters in one message — the agent will find papers and send the report here. Example: "find papers on graph neural networks 2020–2024, OA only, download 20 PDFs".
-Отправить (Ctrl+Enter) ↔ Send (Ctrl+Enter)
+Enter — отправить, Shift+Enter — новая строка ↔ Enter — send, Shift+Enter — new line
 Архив ↔ Archive
 ＋ Новый диалог ↔ ＋ New dialog
 Архив диалогов у вашего аккаунта — переключайтесь между запросами. ↔ Dialog archive in your account — switch between requests.
@@ -4279,7 +4279,6 @@ LLM не предложил тем. ↔ The LLM suggested no topics.
 Скачанные статьи ({}) — клик откроёт библиотеку ↔ Downloaded papers ({}) — click opens the library
 Цель и параметры одним сообщением… ↔ Goal and parameters in one message…
 Темы мини-языка, по одной на строку… ↔ Mini-language topics, one per line…
-Enter — отправить, Shift+Enter — новая строка ↔ Enter — send, Shift+Enter — new line
 Доп. материалы есть (не скачаны) ↔ Supplementary materials exist (not downloaded)
 Докачать ↔ Download supp.
 свайп — перебор · колесо/щипок — зум (отдалить = видно все) · тап — открыть ↔ swipe — browse · wheel/pinch — zoom (zoom out = see all) · tap — open
