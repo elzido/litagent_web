@@ -14,13 +14,14 @@ async function api(path,opts={}){
   if(!r.ok){const e=data&&data.error;const err=new Error(typeof e==="string"?e:"Ошибка запроса");err.detail=e;err.status=r.status;throw err;}
   return data;
 }
+function trMsg(s){ if(s==null)return s; if(window.LITAGENT_LANG&&LITAGENT_LANG()==='en'&&window.LITAGENT_LOOKUP){var r=LITAGENT_LOOKUP(String(s)); return r==null?String(s):r;} return String(s); }
 function toast(msg,kind="ok"){
-  const t=document.createElement("div");t.className="toast "+kind;t.textContent=msg;$("#toasts").append(t);
+  const t=document.createElement("div");t.className="toast "+kind;t.textContent=trMsg(msg);$("#toasts").append(t);
   setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),260);},4200);
 }
 function confirmBox(title,text){
   return new Promise(res=>{
-    $("#modal-title").textContent=title;$("#modal-text").textContent=text;$("#modal").style.display="flex";
+    $("#modal-title").textContent=trMsg(title);$("#modal-text").textContent=trMsg(text);$("#modal").style.display="flex";
     const done=v=>{$("#modal").style.display="none";$("#modal-yes").onclick=$("#modal-no").onclick=null;res(v);};
     $("#modal-yes").onclick=()=>done(true);$("#modal-no").onclick=()=>done(false);
   });

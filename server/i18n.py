@@ -46,6 +46,9 @@ def _tr_text(t: str) -> str:
     for ru, en in _dict():
         if ru not in out:
             continue
+        # однословные короткие ключи не подставляем внутрь фразы (иначе смесь RU/EN)
+        if " " not in ru and len(ru) < 12:
+            continue
         lft = f"(?<!{_WORD})" if re.match(_WORD, ru[0]) else ""
         rgt = f"(?!{_WORD})" if re.match(_WORD, ru[-1]) else ""
         out = re.sub(lft + re.escape(ru) + rgt, lambda m: en, out)

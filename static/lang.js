@@ -55,11 +55,14 @@ var EXACT = {}, WILD = [], FRAGS = [];   /* ru -> en; [regex, ru, en]; [ruRe, ru
       FRAGS.push([new RegExp(chipsrc, 'g'), rep, ru.length, longestLit]);
     } else {
       EXACT[ru] = en;
-      /* чипы: не резать слова изнутри — границы слова только с тех сторон ключа, где он сам буквенный */
-      var body = escRe(ru);
-      var lft = isWord(ru.charAt(0)) ? '(?<!' + WRE + ')' : '';
-      var rgt = isWord(ru.charAt(ru.length - 1)) ? '(?!' + WRE + ')' : '';
-      FRAGS.push([new RegExp(lft + body + rgt, 'g'), en, ru.length, longestLit || ru]);
+      /* чипы: не резать слова изнутри; однословники добавляем в чипы только если они длинные/термины —
+         иначе короткое слово («ошибка», «риск», «итог») подставится внутрь непереведённого предложения и даст смесь RU/EN */
+      if (ru.indexOf(' ') >= 0 || ru.length >= 12) {
+        var body = escRe(ru);
+        var lft = isWord(ru.charAt(0)) ? '(?<!' + WRE + ')' : '';
+        var rgt = isWord(ru.charAt(ru.length - 1)) ? '(?!' + WRE + ')' : '';
+        FRAGS.push([new RegExp(lft + body + rgt, 'g'), en, ru.length, longestLit || ru]);
+      }
     }
   }
   WILD.sort(function (a, b) { return b[2] - a[2]; });
@@ -227,6 +230,13 @@ window.addEventListener('storage', function (e) {          /* переключе
 window.LITAGENT_RELANG = setLang;
 window.LITAGENT_LOOKUP = lookup;
 window.LITAGENT_LANG = lang;
+/* нативные alert/confirm модулей: на EN показываем перевод (иначе всплывает русский) */
+(function () {
+  var _alert = window.alert, _confirm = window.confirm;
+  function tr(m) { if (lang() !== 'en' || !m) return m; var r = lookup(String(m)); return r == null ? String(m) : r; }
+  window.alert = function (m) { return _alert.call(window, tr(m)); };
+  window.confirm = function (m) { return _confirm.call(window, tr(m)); };
+})();
 
 function init() {
   document.documentElement.lang = lang();

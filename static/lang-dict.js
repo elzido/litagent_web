@@ -3735,7 +3735,7 @@ P-curve: ↔ P-curve:
 Файл выгрузки (RIS, PubMed .nbib/MEDLINE, CSV, TSV) ↔ Export file (RIS, PubMed .nbib/MEDLINE, CSV, TSV)
 Перцентиль → x ↔ Percentile → x
 Пропущено строк: {} (нечисловые или разной длины). ↔ Skipped rows: {} (non-numeric or ragged).
-выборка ↔ (n/a)
+выборка ↔ sample
 » без правки кода ↔ " without touching the code
 Воронкообразный график ({} ↔ Funnel plot ({}
 Полный набор ({} ↔ Full set ({}
@@ -4334,4 +4334,300 @@ Enter — отправить, Shift+Enter — новая строка ↔ Enter 
 модель по умолчанию ↔ default model
 адрес по умолчанию ↔ default address
 Изменить ↔ Edit
-`;
+
+Авто-теги проставлены статьям ↔ Auto-tags added to papers
+Брать только статьи, у которых реально скачался ↔ Take only papers that actually downloaded
+В режиме аккаунтов контактная почта берётся из аккаунта и совпадает с ним. ↔ In accounts mode the contact email comes from the account and matches it.
+Введите название модуля. ↔ Enter a module name.
+Верхний уровень ответа ↔ Upper response level
+Вместе со статьёй скачать доп. материалы (приложения, данные ↔ Download supplementary materials (apps, data) with the paper
+Все статьи уже помечены тегами ↔ All papers are already tagged
+Выбрано ↔ Selected
+Выбрать статью ↔ Select paper
+Групп пока нет — создайте первую или предложите через ↔ No groups yet — create one or suggest via
+Данные сайта (мост, только чтение ↔ Site data (bridge, read-only
+Делаю пробный запрос ↔ Making a probe request
+Добавлен файл ↔ File added
+Доп. материал удалён. ↔ Supplementary file removed.
+Доп. материалы скачаны ↔ Supplementary materials downloaded
+Доп. материалы: добавлено файлов ↔ Supplements: files added
+Загружаю отчёт ↔ Loading report
+Заметки для модели ↔ Notes for the model
+Записей к удалению ↔ Records to delete
+Запуск был прерван ↔ Run was interrupted
+Запуск завершился с ошибкой. ↔ The run finished with an error.
+Исправьте ошибки ↔ Fix the errors
+Исправьте ошибки в полях. ↔ Fix the errors in the fields.
+Ключевых слов для тегов не нашлось ↔ No keywords found for tags
+Кэш ответов источников ↔ Source response cache
+Кэш очищен ↔ Cache cleared
+Найдено / взято / фильтр ↔ Found / fetched / kept
+Не задан контактный ↔ Contact not set
+Новых доп. материалов не нашлось. ↔ No new supplementary materials found.
+Описание некорректно ↔ Description is invalid
+Опишите цель поиска и параметры одним сообщением — агент найдёт статьи и пришлёт отчёт сюда. Пример: «найди статьи по графовым нейросетям ↔ Describe the goal and parameters in one message — the agent finds papers and sends the report here. Example: "find papers on graph neural
+Открытая копия или ссылка на ↔ Open copy or link to
+Отменяю ↔ Cancelling
+Отчёт недоступен ↔ Report unavailable
+Отчётов к удалению ↔ Reports to delete
+Ошибка (код ↔ Error (code
+Подробности — в консоли ниже. ↔ Details — in the console below.
+Подсказки ↔ Hints
+Проверить через ↔ Check via
+Проверяю запрос и разбор полей ↔ Checking the query and field parsing
+Своих нейросетей пока нет — добавьте ↔ No custom networks yet — add one
+Сервер не отвечает ↔ Server is not responding
+Скачать доп. материалы автоматически (источник ↔ Download supplements automatically (source
+Скачать файл доп. материалов по указанному ↔ Download a supplement file by the given
+Теги по ключевым словам ↔ Tags from keywords
+У статьи доп. материалов не найдено ↔ No supplements found for the paper
+У статьи есть доп. материалы (не скачаны ↔ The paper has supplements (not downloaded
+У статьи есть доп. материалы — можно докачать ↔ The paper has supplements — you can download them
+Удалено запусков ↔ Runs deleted
+Удалить доп. материал? ↔ Delete supplement?
+Удалить запуски? ↔ Delete runs?
+Удалить из библиотеки? ↔ Delete from library?
+Удалить сайт? ↔ Delete site?
+Файл будет удалён с диска. Это необратимо. ↔ The file will be deleted from disk. This is irreversible.
+Файлы на диске без записей в индексе — библиотек вернёт их при следующем обновлении (или кнопкой ниже ↔ Files on disk without index records — the library will restore them on the next update (or via the button below
+Цель и параметры одним сообщением ↔ Goal and parameters in one message
+Цель и параметры одним сообщением: «найди статьи по графовым нейросетям ↔ Goal and parameters in one message: "find papers on graph neural
+Цитирований ↔ Citations
+Цитирования получены для ↔ Citations fetched for
+будет удалена. Статьи и связи не затрагиваются. ↔ will be deleted. Papers and links are unaffected.
+будет удалён из ↔ will be deleted from
+будет удалён: повторные запросы снова пойдут в сеть. Статьи, индекс и запуски не трогаются. ↔ will be deleted: repeat queries will hit the network again. Papers, index and runs are untouched.
+выбран — нажмите «Искать». ↔ selected — press "Search".
+докачать доп. материалы ↔ download supplements
+должен начинаться с ↔ must start with
+доп. файлов ↔ supp. files
+есть ли у статьи доп. материалы ↔ whether the paper has supplements
+имя (латиница ↔ name (latin)
+клик откроёт библиотеку ↔ click opens the library
+меняются в конфиге). ↔ (edited in Config).
+не дал цитирований — уже заполнены или ↔ returned no citations — already filled or
+не предложил тем. ↔ suggested no topics.
+неизвестный запрос моста ↔ unknown bridge request
+объект входов; верните объект результатов. ↔ input object; return a results object.
+отмена) — сохранены параметры и то, что успело скачаться ↔ cancelled) — parameters and anything already downloaded are kept
+реальные запросы не отправятся. Укажите его в ↔ real queries won't be sent. Set it in
+с · правка ↔ s · edit
+свернуть ↔ collapse
+скачанное сохранится на диске. ↔ downloaded files are kept on disk.
+совместимый сервер ↔ compatible server
+удалятся с диска, индекс обновится. Это необратимо. ↔ will be deleted from disk, the index updates. This is irreversible.
+файла вручную ↔ file manually
+файла доп. материалов (вручную ↔ supplement file (manually
+файла доп. материалов. ↔ supplement file.
+цитирования неизвестны — нажмите «цитирования» ↔ citations unknown — press "citations"
+Кэш очищен: ↔ Cache cleared:
+Записей к удалению: ↔ Records to delete:
+Отчётов к удалению: ↔ Reports to delete:
+Пропущено строк ↔ Lines skipped
+Пропущено значений ↔ Values skipped
+Название исследования (автор, год ↔ Study name (author, year
+Малая выборка ↔ Small sample
+Нужно минимум ↔ Need at least
+Нужно хотя бы ↔ Need at least
+Скопировано ↔ Copied
+Библиотека недоступна ↔ Library unavailable
+Войдите в аккаунт на сайте. ↔ Sign in to the account on the site.
+название; эффект ↔ label; effect
+Выбор отчитываемого результата ↔ Outcome reporting selection
+не определён. ↔ is undefined.
+не определена. ↔ is undefined.
+не определено. ↔ is undefined.
+статей в библиотеке ↔ papers in library
+должен быть целым ↔ must be an integer
+должна быть целой ↔ must be an integer
+должно быть целым ↔ must be an integer
+должны быть целыми ↔ must be integers
+должны быть неотрицательными целыми. ↔ must be non-negative integers.
+должна лежать строго между ↔ must lie strictly between
+должны лежать строго между ↔ must lie strictly between
+должно лежать строго между ↔ must lie strictly between
+должно быть больше нуля. ↔ must be greater than zero.
+должна быть больше нуля. ↔ must be greater than zero.
+должен быть больше нуля. ↔ must be greater than zero.
+должно быть больше ↔ must be greater than
+должна быть больше ↔ must be greater than
+должна быть в ↔ must be in
+должно быть в интервале ↔ must be in the interval
+должно быть в ↔ must be in
+должны различаться. ↔ must differ.
+должны быть ↔ must be
+должен быть ↔ must be
+должна быть ↔ must be
+должно быть ↔ must be
+Укажите ↔ Enter
+Введите ↔ Enter
+Заполните ↔ Fill in
+Проверьте ↔ Check
+критерий появится здесь. ↔ criterion will appear here.
+Отклонения от намеченных вмешательств ↔ Deviations from intended interventions
+Измерение исхода ↔ Outcome measurement
+Измерение исходов ↔ Outcome measurements
+пары. ↔ pairs.
+Вставьте пары слева (минимум ↔ Paste pairs on the left (at least
+появятся здесь. ↔ will appear here.
+слева. ↔ on the left.
+значения. ↔ values.
+значения слева. ↔ values on the left.
+Тематических групп пока нет. ↔ No topic groups yet.
+Создайте их в модуле «Тематические группы» или в графе библиотеки (кнопка ↔ Create them in the "Topic groups" module or in the library graph (the
+Темы»). ↔ Topics" button).
+Открыть «Тематические группы» ↔ Open "Topic groups"
+пунктов. ↔ items.
+категории. ↔ categories.
+Заполните корректные данные для ↔ Enter valid data for
+Заполните хотя бы ↔ Fill in at least
+Недостающие данные ↔ Missing data
+Заполните таблицу ↔ Fill the table
+Коэна ↔ Cohen's
+Йейтса ↔ Yates
+Холдейна–Анскомба ↔ Haldane–Anscombe
+Поправка ↔ Correction
+Псевдосчёт (прибавляется к обоим ↔ Pseudocount (added to both
+Отчёты исключены ↔ Reports excluded
+Записи исключены ↔ Records excluded
+Записи из баз данных и регистров ↔ Records from databases and registers
+Записи из других методов ↔ Records from other methods
+Исследования из предыдущих версий ↔ Studies from previous versions
+дубликаты ↔ duplicates
+другие причины ↔ other reasons
+помечено автофильтрами ↔ marked by auto-filters
+не вошли ↔ not included
+отчётов ↔ reports
+Базы данных ↔ Databases
+Регистры ↔ Registers
+Регистр ↔ Register
+База ↔ Database
+Введите запрос, чтобы найти статью вне группы и добавить её. ↔ Enter a query to find a paper outside the group and add it.
+Выберите группу слева или создайте новую. ↔ Select a group on the left or create a new one.
+Пока пусто — задайте слова или добавьте статьи вручную. ↔ Empty for now — set words or add papers manually.
+На пересечении — число статей, входящих в обе темы (по диагонали — размер темы). ↔ At the intersection — papers in both topics (diagonal — topic size).
+Статья может входить в несколько тем — сумма долей может быть больше 100%. ↔ A paper can be in several topics — shares may sum over 100%.
+Скачанные статьи ↔ Downloaded papers
+Итог домена ↔ Domain overall
+Итог появится после заполнения всех ↔ The overall rating appears once all
+Пороги ↔ Thresholds
+Дизайн случай-контроль ↔ Case-control design
+Различие моделей статистически значимо (парный тест). ↔ The models differ significantly (paired test).
+Различие моделей не значимо на этой выборке. ↔ The models do not differ significantly on this sample.
+Есть несохранённые изменения — нажмите «Сохранить». ↔ You have unsaved changes — press "Save".
+Есть пункты с ↔ There are items with
+кандидаты на исключение. ↔ candidates for removal.
+Надёжность низкая ↔ Reliability is low
+Надёжность приемлемая для исследований, но ниже ↔ Reliability is acceptable for research but below
+Проверьте n ↔ Check n
+Матрица неровная или есть не-числа. ↔ The matrix is ragged or has non-numbers.
+Матрица ошибок пуста. ↔ The confusion matrix is empty.
+Доля p должна быть в ↔ The proportion p must be in
+SD>0 для среднего. ↔ SD>0 for a mean.
+Заполните корректные данные для расчёта. ↔ Enter valid data to compute.
+Темы сохранены — откройте граф, чтобы увидеть группы. ↔ Topics saved — open the graph to see the groups.
+Добавлены черновики тем ↔ Draft topics added
+проверьте и сохраните. ↔ review and save.
+Импортировано групп ↔ Groups imported
+не забудьте сохранить. ↔ don't forget to save.
+Группы загружены с сервера. ↔ Groups loaded from the server.
+Сохранено на сервере. ↔ Saved on the server.
+Выберите группу слева ↔ Select a group on the left
+или создайте новую. ↔ or create a new one.
+Поиск по библиотеке: название, автор, DOI… ↔ Search the library: title, author, DOI…
+Сбросить все решения по этой теме ↔ Reset all decisions for this topic
+Сбросить все решения по теме ↔ Reset all decisions for the topic
+Нейросеть предложит темы по названиям и аннотациям ↔ The neural network will suggest topics from titles and abstracts
+эвристика (без LLM) ↔ heuristic (no LLM)
+Открытый доступ ↔ Open access
+Порог релевантности LLM ↔ LLM relevance threshold
+Пресеты поиска сохранены в presets.json ↔ Search presets saved to presets.json
+вид имя=значение, через & или запятую ↔ name=value, separated by & or comma
+limit / per_page / size ↔ limit / per_page / size
+page / offset ↔ page / offset
+publication_year ↔ publication_year
+pdf_url ↔ pdf_url
+keywords / keywordList.keyword ↔ keywords / keywordList.keyword
+hasSuppl / isSupplemented ↔ hasSuppl / isSupplemented
+supplementaryFiles[].url ↔ supplementaryFiles[].url
+https://site.org/{id}/supp.zip ↔ https://site.org/{id}/supp.zip
+pmcid / articleId ↔ pmcid / articleId
+folders_by_source — pdf/&lt;источник&gt;/ ↔ folders_by_source — pdf/&lt;source&gt;/
+Результат статистически значим на уровне 5% (p < 0.05). ↔ The result is statistically significant at the 5% level (p < 0.05).
+Очень сильные свидетельства против нулевой гипотезы (p < 0.001). ↔ Very strong evidence against the null (p < 0.001).
+Сильные свидетельства против нулевой гипотезы (p < 0.01). ↔ Strong evidence against the null (p < 0.01).
+Слабые / пограничные свидетельства против нулевой гипотезы (0.05 ≤ p < 0.1). ↔ Weak / borderline evidence against the null (0.05 ≤ p < 0.1).
+Нет значимых различий между условиями не обнаружено. ↔ No significant differences between conditions detected.
+Мета-анализ случайных эффектов ↔ Random-effects meta-analysis
+обратная дисперсия ↔ inverse variance
+Гетерогенность оценена статистикой Q Кохрана ↔ Heterogeneity assessed with Cochran's Q statistic
+Для мета-анализа нужна таблица ↔ For a meta-analysis you need a table
+Для мета-анализа обычно используют Hedges ↔ Meta-analysis usually uses Hedges
+график появится здесь. ↔ chart appears here.
+диаграмма появится здесь. ↔ diagram appears here.
+результаты появятся здесь. ↔ results appear here.
+оценка или таблица появятся здесь. ↔ estimate or table appear here.
+значение появится здесь. ↔ value appears here.
+появится здесь. ↔ appears here.
+Риск в контроле нулевой ↔ Control risk is zero
+Экспозиция статистически значимо связана с большими шансами исхода ↔ Exposure is significantly associated with higher odds of the outcome
+экспозиция статистически значимо связана с меньшими шансами исхода ↔ exposure is significantly associated with lower odds of the outcome
+Дизайн случай-контроль (высокий риск в домене отбора). Ослепление референсного стандарта не описано — авто «Неясно», оставлено вручную. Часть пациентов исключена из анализа. ↔ Case-control design (high risk in the selection domain). Blinding of the reference standard is not described — auto "Unclear", left manual. Some patients were excluded from the analysis.
+Последовательная серия пациентов с подозрением на разрыв ПКС; артроскопия как референсный стандарт; интервал ↔ Consecutive series of patients with suspected ACL tear; arthroscopy as the reference standard; interval
+Референсный стандарт (гистология, экспертная комиссия ↔ Reference standard (histology, expert panel
+Использовали ли авторы всестороннюю стратегию поиска литературы? ↔ Did the authors use a comprehensive search strategy?
+Были ли группы сходны и набраны из одной и той же популяции? ↔ Were the groups similar and drawn from the same population?
+Было ли распределение по группам скрыто ↔ Was the assignment to groups concealed
+Было ли явное заявление о заранее установленных методах обзора до его начала (протокол, регистрация)? ↔ Was there an explicit statement of methods predefined before the review began (protocol, registration)?
+Выполнялся ли отбор исследований в дубликате (двумя независимыми рецензентами)? ↔ Was study selection done in duplicate (two independent reviewers)?
+Выполнялось ли извлечение данных в дубликате? ↔ Was data extraction done in duplicate?
+Конгруэнтна ли интерпретация результатов (выводы следуют из данных)? ↔ Is the interpretation of results congruent (conclusions follow from the data)?
+Выбран ли отчитываемый результат из множественных анализов? ↔ Was the reported outcome selected from multiple analyses?
+Выбран ли отчитываемый результат из множественных измерений исхода? ↔ Was the reported outcome selected from multiple outcome measurements?
+Были ли участники проанализированы в тех группах, в которые они были рандомизированы ↔ Were participants analyzed in the groups they were randomized to
+Доступны ли данные по исходу почти для всех рандомизированных участников ↔ Are outcome data available for almost all randomized participants
+Использовали ли авторы адекватные методы оценки риска смещений отдельных исследований? ↔ Did the authors use an adequate risk-of-bias assessment for individual studies?
+Использовали ли авторы адекватные методы статистического объединения результатов (если проводился мета-анализ)? ↔ Did the authors use adequate methods to statistically combine results (if a meta-analysis was done)?
+Обсудили ли авторы адекватно гетерогенность результатов? ↔ Did the authors adequately discuss heterogeneity?
+Оценили ли авторы влияние риска смещений отдельных исследований на объединённый результат (если проводился мета-анализ)? ↔ Did the authors assess the impact of individual study risk of bias on the pooled result (if a meta-analysis was done)?
+Провели ли авторы адекватную оценку публикационного смещения (если проводился мета-анализ)? ↔ Did the authors adequately assess publication bias (if a meta-analysis was done)?
+Представили ли авторы список исключённых исследований с обоснованием исключения? ↔ Did the authors provide a list of excluded studies with reasons?
+Объяснили ли авторы выбор дизайнов исследований для включения в обзор? ↔ Did the authors explain the choice of study designs for inclusion?
+Описали ли авторы включённые исследования адекватно (популяция, вмешательство, сравнение, исходы, дизайн)? ↔ Did the authors adequately describe included studies (population, intervention, comparison, outcomes, design)?
+Адекватно ли проведено сопоставление ↔ Was matching adequate
+Были ли все важные конфаундеры учтены при дизайне или анализе ↔ Were all important confounders addressed in design or analysis
+Низкий: анализ проведён по заранее заявленному плану. Высокий: результат отобран из множественных анализов или измерений исхода. Иначе — некоторые опасения. ↔ Low: analysis followed a pre-specified plan. High: the result was selected from multiple analyses or measurements. Otherwise — some concerns.
+Низкий: данные почти по всем участникам ↔ Low: data for almost all participants
+Низкий: адекватная последовательность ↔ Low: adequate sequence
+нет проблемного дисбаланса. Высокий: неадекватная последовательность/скрытие или дисбаланс указывает на проблему. Иначе — некоторые опасения. ↔ no problematic imbalance. High: inadequate sequence/concealment or imbalance indicates a problem. Otherwise — some concerns.
+или пропуски вряд ли связаны с истинным значением исхода. Высокий: пропуски вероятно связаны с истинным значением. Иначе — некоторые опасения. ↔ or missingness is unlikely related to the true outcome value. High: missingness likely related to the true value. Otherwise — some concerns.
+Двойное слепое РКИ, централизованная рандомизация, данные по исходу у ↔ Double-blind RCT, centralized randomization, outcome data for
+Исследование контролирует важнейший фактор (укажите его в примечании ↔ The study controls the key factor (specify it in the note
+Важнейший фактор: возраст; наблюдение ↔ Key factor: age; observation
+РКИ, ослепление оценщиков ↔ RCT, assessor blinding
+Когортные исследования: риск смещений ↔ Cohort studies: risk of bias
+Кто изучается: заболевание, возраст, пол, контекст. Синонимы через запятую. ↔ Who is studied: disease, age, sex, context. Synonyms separated by commas.
+Что оценивается: препарат, метод, технология, экспозиция. ↔ What is assessed: drug, method, technology, exposure.
+С чем сравниваем: плацебо, стандартная помощь, другое вмешательство. ↔ Compared with: placebo, standard care, another intervention.
+Что измеряем: смертность, осложнения, качество жизни; сроки наблюдения. ↔ What is measured: mortality, complications, quality of life; follow-up.
+Какие дизайны включаем: РКИ, когортные, случай-контроль… ↔ Which designs to include: RCTs, cohorts, case-control…
+Контроли из сообщества ↔ Community controls
+Пациенты с подозрением на заболевание ↔ Patients with suspected disease
+Пациенты с уже подтверждённым диагнозом ↔ Patients with an established diagnosis
+Реверс-пункты (номера через запятую, 1-based) ↔ Reverse items (comma-separated numbers, 1-based)
+CV весов (коэф. вариации, 0 если без весов) ↔ Weight CV (coefficient of variation, 0 if unweighted)
+Средний размер кластера m (ПСР/регион/школа) ↔ Mean cluster size m (PSU/region/school)
+Матрица ответов: строка = респондент, столбцы = пункты (пробел/запятая/таб) ↔ Response matrix: row = respondent, columns = items (space/comma/tab)
+Надёжные записи (например, хирургические карты ↔ Reliable records (e.g., surgical charts
+Пирсон (линейная ↔ Pearson (linear
+Корреляция Спирмена (или Пирсона после проверки нормальности ↔ Spearman correlation (or Pearson after checking normality
+Пирсона; точный Фишера при ожидаемых ↔ Pearson; exact Fisher when expected
+χ² Пирсона; точный Фишера при ожидаемых <5 ↔ Pearson χ²; exact Fisher when expected <5
+тест для двух независимых выборок (Уэлч при неравных дисперсиях ↔ test for two independent samples (Welch for unequal variances
+тест (или Уилкоксона ↔ test (or Wilcoxon
+пост-хок Тьюки ↔ post-hoc Tukey
+бисекция по ↔ bisection by
+Итог (случайная ↔ Overall (random
+Итог (фиксированная ↔ Overall (fixed
+Итог (вручную ↔ Overall (manual
+Метод приближённый ↔ The method is approximate`;
