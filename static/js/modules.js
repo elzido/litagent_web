@@ -63,7 +63,7 @@ function renderModCats(){
 function modFiltered(){
   const q=$("#mod-q").value.trim().toLowerCase();
   return modData.modules.filter(m=>(modCat==="all"||m.category===modCat)&&
-    (!q||(m.title+" "+m.description+" "+m.features.join(" ")).toLowerCase().includes(q)));
+    (!q||(m.title+" "+m.description+" "+m.features.join(" ")+" "+(m.tags||[]).join(" ")).toLowerCase().includes(q)));
 }
 function renderModules(){
   const list=modFiltered();
@@ -76,6 +76,7 @@ function renderModules(){
       <div><div class="ct" title="${esc(m.title)}">${esc(m.title)}</div><div class="mod-cat" title="${esc(m.category_title)}">${esc(m.category_title)}${m.user?' · <span class="st info">мой</span>':""}</div></div></div>
     <div class="cm">${esc(m.description)}</div>
     <div class="mod-feats">${m.features.slice(0,4).map(f=>`<span class="st info">${esc(f)}</span>`).join("")}${m.features.length>4?`<span class="st mute" title="${esc(m.features.slice(4).join(" · "))}">+${m.features.length-4}</span>`:""}</div>
+    ${(m.tags||[]).length?`<div class="mod-tags">${m.tags.slice(0,6).map(t=>`<button type="button" class="mtag" data-modtag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
     <div class="actions" style="margin-top:auto;padding-top:12px">
       <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
       <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="Полное описание">ℹ Описание</button>
@@ -312,6 +313,8 @@ $("#mod-cats").addEventListener("click",e=>{
 });
 $("#mod-q").addEventListener("input",renderModules);
 $("#mod-list").addEventListener("click",e=>{
+  const t=e.target.closest("[data-modtag]");
+  if(t){ $("#mod-q").value=t.dataset.modtag; renderModules(); return; }
   const i=e.target.closest("[data-mod-info]");
   if(i){ showModInfo(i.dataset.modInfo); return; }
   const b=e.target.closest("[data-open-mod]");if(b)showPage("modules",b.dataset.openMod);
@@ -322,8 +325,15 @@ function showModInfo(id){
   $("#mod-info-cat").textContent=m.category_title;
   $("#mod-info-body").textContent=m.description||"";
   $("#mod-info-feats").innerHTML=(m.features||[]).map(f=>`<span class="st info">${esc(f)}</span>`).join("")||'<span class="hint">—</span>';
+  const tg=$("#mod-info-tags");
+  if(tg){tg.style.display=(m.tags||[]).length?"":"none";
+    tg.innerHTML=(m.tags||[]).map(t=>`<button type="button" class="mtag" data-modtag="${esc(t)}">#${esc(t)}</button>`).join("");}
   $("#mod-info").style.display="flex";
 }
+$("#mod-info").addEventListener("click",e=>{
+  const t=e.target.closest("[data-modtag]");
+  if(t){ $("#mod-info").style.display="none"; setModArea("catalog"); $("#mod-q").value=t.dataset.modtag; renderModules(); }
+});
 $("#mod-info-close").onclick=()=>{$("#mod-info").style.display="none";};
 $("#mod-info").addEventListener("click",e=>{if(e.target.id==="mod-info")$("#mod-info").style.display="none";});
 $("#mod-back").onclick=()=>{ if(modReturn&&modReturn.area)openArea(modReturn.area); else setModArea("catalog"); };

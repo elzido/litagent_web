@@ -684,6 +684,10 @@ body:has(#page-search.active) #main{padding-bottom:14px}
 .area-card:hover{transform:translateY(-2px)}
 .ord{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);
   color:var(--accent);font:700 11px var(--mono);margin-right:7px;vertical-align:2px}
+.mod-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mtag{font:11.5px/1 var(--mono);color:var(--muted);background:var(--bg2);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;cursor:pointer}
+.mtag:hover{border-color:var(--accent);color:var(--accent)}
 textarea.code{font:12.5px/1.55 var(--mono);min-height:180px}
 .b-in input,.b-in select{width:100%}
 #mod-builder .grid.g4{grid-template-columns:repeat(4,1fr)}
