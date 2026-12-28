@@ -64,7 +64,7 @@ label.chk{display:flex;align-items:center;gap:7px;font-size:13px;margin:12px 0 0
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Нормализация RNA-seq</h1>
   <span class="sub">CPM · TPM · FPKM · всё локально</span>
   <span class="spacer"></span>

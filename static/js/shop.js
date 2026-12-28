@@ -60,7 +60,8 @@ function openUserModule(key, src, label) {
   const fr = $("#mod-frame");
   fr.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads");
   frameGo(src);
-  if (location.hash !== "#modules/" + key) history.replaceState(null, "", "#modules/" + key);
+  const sp=pagePath("modules",key);
+  if(location.pathname!==sp)history.replaceState(null,"",sp);
 }
 /* мост: sandbox-iframe не имеет доступа к cookie/API — данные отдаёт родитель постфактум */
 const BRIDGE_KINDS = {

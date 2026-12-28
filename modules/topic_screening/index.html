@@ -65,7 +65,7 @@ input:focus{outline:none;border-color:var(--accent)}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог</a>
   <h1>Скрининг по темам</h1>
   <span class="sub">включить / исключить статьи внутри каждой темы</span>
   <span class="spacer"></span>
@@ -75,7 +75,7 @@ input:focus{outline:none;border-color:var(--accent)}
 <div id="gate" class="card">
   <h3>Нужен вход</h3>
   <p class="hint" id="gate-msg" style="font-size:13px"></p>
-  <button class="primary" onclick="top.location.href=top.location.pathname+'#library'">Войти / открыть библиотеку</button>
+  <button class="primary" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/library'">Войти / открыть библиотеку</button>
 </div>
 <div class="wrap" id="work">
   <div class="tabs" id="tabs"></div>
@@ -128,7 +128,7 @@ function renderTabs(){
 function renderPanel(){
   const p=$('#panel');
   if(!TOPICS.length){p.innerHTML='<div class="card"><div class="empty">Тематических групп пока нет.<br>Создайте их в модуле «Тематические группы» или в графе библиотеки (кнопка «🎨 Темы»).</div>'
-    +'<div class="toolbar" style="justify-content:center"><button class="primary" onclick="top.location.href=\'/#modules/topic_groups\'">Открыть «Тематические группы»</button></div></div>';return;}
+    +'<div class="toolbar" style="justify-content:center"><button class="primary" data-goto="/modules/topic_groups">Открыть «Тематические группы»</button></div></div>';return;}
   const t=TOPICS[sel],c=counts(t);
   const pct=c.total?Math.round((c.inc+c.exc)/c.total*100):0;
   let h=`<div class="card">
@@ -226,6 +226,7 @@ $('#md').onclick=()=>{
   }
   renderTabs();renderPanel();
 })();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+g.dataset.goto;}});
 </script>
 </body>
 </html>

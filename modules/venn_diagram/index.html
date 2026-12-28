@@ -59,7 +59,7 @@ summary{cursor:pointer;color:var(--accent2);font-size:13px}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Диаграмма Венна</h1>
   <span class="sub">пересечения 2–3 множеств</span>
   <span class="spacer"></span>

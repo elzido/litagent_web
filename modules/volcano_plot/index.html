@@ -55,7 +55,7 @@ textarea{width:100%;height:230px;resize:vertical;background:var(--panel2);border
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Вулканный график</h1>
   <span class="sub">log2FC против −log10(p) · пороги значимости</span>
   <span class="spacer"></span>

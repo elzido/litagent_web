@@ -69,7 +69,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>RoB 2: риск смещений в рандомизированных исследованиях</h1>
   <span class="sub">риск смещений по 5 доменам · авто-суждения</span>
   <span class="spacer"></span>

@@ -59,10 +59,12 @@ async def json_body(request: Request) -> dict:
 
 
 def _is_public(path: str) -> bool:
-    """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth."""
-    return (path in ("/", "/index.html", "/health", "/lang.js", "/lang-dict.js", "/module-mobile.css", "/api/modules",
-                     "/ru", "/ru/", "/eng", "/eng/", "/en", "/en/")
-            or path.startswith("/modules/") or path.startswith("/api/auth/") or path.startswith("/static/"))
+    """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth, HTML-оболочка."""
+    if path.startswith("/api/"):
+        return path == "/api/modules" or path.startswith("/api/auth/")
+    if path.startswith("/files/"):
+        return False
+    return True
 
 
 def _secure(request: Request) -> bool:
@@ -168,12 +170,13 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
         return am.require_admin(request.state.user)
 
     # --- статика: главная страница, файлы библиотеки, страницы модулей
+    # Чистая ссылка «/» — английская версия; русская — под префиксом /ru.
     @api.get("/", include_in_schema=False)
     @api.get("/index.html", include_in_schema=False)
     def index():
-        return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
+        from .i18n import en_index
+        return Response(en_index().encode("utf-8"), media_type="text/html; charset=utf-8")
 
-    # языковые версии сайта: язык задаётся путём (/ru, /eng), /en — алиас
     @api.get("/ru", include_in_schema=False)
     @api.get("/ru/", include_in_schema=False)
     def index_ru():
@@ -181,14 +184,10 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
 
     @api.get("/eng", include_in_schema=False)
     @api.get("/eng/", include_in_schema=False)
-    def index_eng():
-        from .i18n import en_index
-        return Response(en_index().encode("utf-8"), media_type="text/html; charset=utf-8")
-
     @api.get("/en", include_in_schema=False)
     @api.get("/en/", include_in_schema=False)
     def index_en_alias():
-        return RedirectResponse("/eng", status_code=302)
+        return RedirectResponse("/", status_code=302)
 
     @api.get("/lang.js", include_in_schema=False)
     def lang_js():
@@ -220,14 +219,18 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
         disp = f'inline; filename="{name}"' if name.isascii() else f"inline; filename*=UTF-8''{quote(name)}"
         return Response(data, media_type=ctype, headers={"Content-Disposition": disp})
 
-    @api.get("/modules/{module_id}", include_in_schema=False)
-    @api.get("/modules/{module_id}/", include_in_schema=False)
+    @api.get("/modules/{module_id}/embed", include_in_schema=False)
+    @api.get("/modules/{module_id}/embed/", include_in_schema=False)
+    @api.get("/ru/modules/{module_id}/embed", include_in_schema=False)
+    @api.get("/ru/modules/{module_id}/embed/", include_in_schema=False)
     def module_page(module_id: str, request: Request):
         page = request.app.state.web.get_module_page(module_id)   # каталог модулей публичный
         # общая мобильная адаптация вёрстки модуля
         if b"</head>" in page:
             page = page.replace(b"</head>", b'<link rel="stylesheet" href="/module-mobile.css"></head>', 1)
-        if request.query_params.get("lang") == "en":       # EN: серверный перевод разметки + переводчик runtime/экспорта
+        langq = request.query_params.get("lang")
+        is_en = langq == "en" or (langq is None and not request.url.path.startswith("/ru"))
+        if is_en:       # EN: серверный перевод разметки + переводчик runtime/экспорта
             from .i18n import en_module
             from modules import api as mapi
             page = en_module(module_id, page.decode("utf-8"),
@@ -621,5 +624,16 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     @api.delete("/api/sites/{name}")
     def site_delete(name: str, request: Request):
         return W(request).delete_site(name)
+
+    # SPA-оболочка для всех путей страниц (роутинг на клиенте, без #): /, /ru, /library, /modules/<id>, …
+    @api.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str, request: Request):
+        p = request.url.path
+        if p.startswith("/api/") or p.startswith("/files/"):
+            raise ApiError(404, "Нет такого адреса.")
+        from .i18n import en_index
+        if p.startswith("/ru"):
+            return Response(WEBUI_HTML.read_bytes(), media_type="text/html; charset=utf-8")
+        return Response(en_index().encode("utf-8"), media_type="text/html; charset=utf-8")
 
     return api

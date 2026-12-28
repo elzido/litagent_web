@@ -110,7 +110,7 @@ $('#run').onclick=()=>{
         <td class="num">${isFinite(it.aDel)?it.aDel.toFixed(3):'—'}</td></tr>`).join('')}
       </tbody></table>
       <p class="hint ${r.a<0.7?'warn':''}">${r.a<0.6?'Надёжность низкая (α<0.6): пересмотрите пункты.':r.a<0.7?'Надёжность приемлемая для исследований, но ниже 0.7 — осторожно.':'Надёжность хорошая (α≥0.7).'}
-      ${r.items.some(it=>it.it<0.3?' Есть пункты с item-total &lt; 0.3 — кандидаты на исключение.':''}</p>`;
+      ${r.items.some(it=>it.it<0.3)?' Есть пункты с item-total &lt; 0.3 — кандидаты на исключение.':''}</p>`;
   }catch(e){out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
 };
 function csv(lang){

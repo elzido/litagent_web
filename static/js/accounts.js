@@ -155,7 +155,7 @@ async function bootApp(){
   const cfg=await api("/api/config");CFG=cfg;
   renderUserArea();
   applyDefaultViews();
-  routeHash();
+  routePath();
   if(S.job&&S.job.state==="running")attachJob(S.job.id);
 }
 (async function init(){

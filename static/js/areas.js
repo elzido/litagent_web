@@ -57,7 +57,8 @@ async function openArea(id) {
   $("#area-desc").textContent = a.description;
   $("#area-picker").style.display = "none";
   renderAreaModules(a);
-  if (location.hash !== "#modules/area:" + id) history.replaceState(null, "", "#modules/area:" + id);
+  const ap=pagePath("modules","area:"+id);
+  if(location.pathname!==ap)history.replaceState(null,"",ap);
 }
 function renderAreaModules(a) {
   if (areaView === "honey") {
@@ -103,7 +104,7 @@ function setAreaView(v) {
   if (curArea) renderAreaModules(curArea);
 }
 $$("#area-view-seg button").forEach(b => b.onclick = () => setAreaView(b.dataset.areaview));
-$("#area-back").onclick = () => { setModArea("areas"); history.replaceState(null, "", "#modules"); };
+$("#area-back").onclick = () => { setModArea("areas"); const p=pagePath("modules"); if(location.pathname!==p)history.replaceState(null,"",p); };
 $("#area-add-open").onclick = () => {
   const p = $("#area-picker");
   p.style.display = p.style.display === "none" ? "" : "none";

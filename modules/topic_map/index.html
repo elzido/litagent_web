@@ -52,7 +52,7 @@ td.num,th.num{font-family:var(--mono);text-align:right}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог</a>
   <h1>Карта тем</h1>
   <span class="sub">распределение статей по тематическим группам</span>
   <span class="spacer"></span>
@@ -62,7 +62,7 @@ td.num,th.num{font-family:var(--mono);text-align:right}
 <div id="gate" class="card">
   <h3>Нужен вход</h3>
   <p class="hint" id="gate-msg" style="font-size:13px"></p>
-  <button class="primary" onclick="top.location.href=top.location.pathname+'#library'">Войти / открыть библиотеку</button>
+  <button class="primary" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/library'">Войти / открыть библиотеку</button>
 </div>
 <div class="wrap" id="work">
   <div id="out"></div>
@@ -105,7 +105,7 @@ function render(){
   const out=$('#out');
   if(!TOPICS.length){
     out.innerHTML='<div class="card"><div class="empty">Тематических групп пока нет.<br>Создайте их в модуле «Тематические группы» или в графе библиотеки (кнопка «🎨 Темы»).</div>'
-      +'<div class="toolbar" style="justify-content:center"><button class="primary" onclick="top.location.href=\'/#modules/topic_groups\'">Открыть «Тематические группы»</button></div></div>';
+      +'<div class="toolbar" style="justify-content:center"><button class="primary" data-goto="/modules/topic_groups">Открыть «Тематические группы»</button></div></div>';
     return;
   }
   const covered=new Set();M.forEach(m=>m.pks.forEach(pk=>covered.add(pk)));
@@ -173,6 +173,7 @@ $('#md').onclick=()=>{if(!TOPICS.length){toast('Нет тем для экспо�
   }
   compute();render();
 })();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+g.dataset.goto;}});
 </script>
 </body>
 </html>

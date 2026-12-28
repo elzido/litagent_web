@@ -948,10 +948,10 @@ class TestHttp(Tmp):
         self.assertIn("\u2194", body.decode("utf-8"))
 
     def test_module_page_lang_en(self):
-        status, _, body = self.get("/modules/prisma_flow?lang=en")
+        status, _, body = self.get("/modules/prisma_flow/embed?lang=en")
         self.assertEqual(status, 200)
         self.assertIn(b"lang-dict.js", body)
-        status, _, body = self.get("/modules/prisma_flow")
+        status, _, body = self.get("/ru/modules/prisma_flow/embed")
         self.assertEqual(status, 200)
         self.assertNotIn(b"lang-dict.js", body)
 
@@ -978,13 +978,13 @@ class TestHttp(Tmp):
         self.assertEqual(json.loads(cm.exception.read()), {"error": "Ожидается JSON-объект."})
 
     def test_module_page_via_http(self):
-        for path in ("/modules/prisma_flow", "/modules/prisma_flow/"):
+        for path in ("/modules/prisma_flow/embed", "/modules/prisma_flow/embed/"):
             status, ctype, body = self.get(path)
             self.assertEqual(status, 200)
             self.assertIn("text/html", ctype)
             self.assertIn(b"<html", body.lower())
         with self.assertRaises(urllib.error.HTTPError) as cm:
-            self.get("/modules/" + urllib.parse.quote("нет_такого"))
+            self.get("/modules/" + urllib.parse.quote("нет_такого") + "/embed")
         self.assertEqual(cm.exception.code, 404)
 
     def test_encoded_cyrillic_names(self):
@@ -1107,7 +1107,7 @@ class TestI18nRoutes(TestHttp):
     """Языковые версии /ru и /eng публичные; /en — алиас; модули получают переводчик экспорта при lang=en."""
 
     def test_lang_versions(self):
-        for p in ("/ru", "/eng", "/ru/", "/eng/"):
+        for p in ("/", "/ru", "/ru/", "/library", "/ru/library"):
             status, ctype, body = self.get(p)
             self.assertEqual(status, 200, p)
             self.assertIn("text/html", ctype)
@@ -1118,20 +1118,21 @@ class TestI18nRoutes(TestHttp):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 return None
         opener = urllib.request.build_opener(NoRedirect)
-        with self.assertRaises(urllib.error.HTTPError) as cm:
-            opener.open(self.url("/en"), timeout=10)
-        self.assertEqual(cm.exception.code, 302)
-        self.assertEqual(cm.exception.headers.get("Location"), "/eng")
+        for alias in ("/en", "/eng"):
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                opener.open(self.url(alias), timeout=10)
+            self.assertEqual(cm.exception.code, 302)
+            self.assertEqual(cm.exception.headers.get("Location"), "/")
 
     def test_module_export_translator_injected(self):
-        _, _, en = self.get("/modules/picos_builder?lang=en")
+        _, _, en = self.get("/modules/picos_builder/embed?lang=en")
         self.assertIn(b"module-i18n.js", en)
         self.assertIn(b"lang-dict.js", en)
-        _, _, ru = self.get("/modules/picos_builder")
+        _, _, ru = self.get("/ru/modules/picos_builder/embed")
         self.assertNotIn(b"module-i18n.js", ru)
 
     def test_eng_index_no_russian_flash(self):
-        _, _, en = self.get("/eng")
+        _, _, en = self.get("/")
         body = en.decode("utf-8")
         self.assertNotIn("Библиотека", body)      # статическая разметка сразу EN
         self.assertNotIn("Настройки запроса", body)
@@ -1140,7 +1141,7 @@ class TestI18nRoutes(TestHttp):
         self.assertIn("Библиотека", ru.decode("utf-8"))
 
     def test_eng_module_static_translated(self):
-        _, _, en = self.get("/modules/prisma_flow?lang=en")
+        _, _, en = self.get("/modules/prisma_flow/embed?lang=en")
         body = en.decode("utf-8")
         self.assertIn("locSvg", body)             # языковая таблица PRISMA на месте
         self.assertNotIn("Генератор PRISMA-диаграммы", body)   # заголовок переведён сервером

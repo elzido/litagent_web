@@ -62,7 +62,7 @@ td.num{font-family:var(--mono)}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Доверительные интервалы</h1>
   <span class="sub">среднее (t) · доля (Wald/Wilson/Clopper–Pearson)</span>
   <span class="spacer"></span>

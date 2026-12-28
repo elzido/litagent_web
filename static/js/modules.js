@@ -280,10 +280,11 @@ function openModule(id){
   $("#modules-catalog").style.display="none";$("#mod-areas").style.display="none";$("#mod-area-view").style.display="none";
   $("#module-view").style.display="";
   $("#mod-view-title").textContent=m?m.title:"";
-  $("#mod-newtab").href="/modules/"+encodeURIComponent(id)+(window.langQs?langQs():"");
+  $("#mod-newtab").href="/modules/"+encodeURIComponent(id)+"/embed"+(window.langQs?langQs():"");
   $("#mod-frame").removeAttribute("sandbox");   // встроенные модули доверенные, им нужен same-origin
-  frameGo("/modules/"+encodeURIComponent(id)+(window.langQs?langQs():""));
-  if(location.hash!=="#modules/"+id)history.replaceState(null,"","#modules/"+id);
+  frameGo("/modules/"+encodeURIComponent(id)+"/embed"+(window.langQs?langQs():""));
+  const mp=pagePath("modules",id);
+  if(location.pathname!==mp)history.replaceState(null,"",mp);
 }
 let modReturn=null;
 /* области страницы модулей: каталог / конструктор / магазин / мои */

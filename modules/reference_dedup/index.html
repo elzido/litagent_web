@@ -63,7 +63,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Дедупликация ссылок</h1>
   <span class="sub">дубликаты в списке литературы · числа для PRISMA</span>
   <span class="spacer"></span>

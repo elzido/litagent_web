@@ -60,7 +60,7 @@ svg{max-width:100%;height:auto}
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Генератор PRISMA-диаграммы</h1>
   <span class="sub">PRISMA 2020 · поток отбора исследований</span>
   <span class="spacer"></span>

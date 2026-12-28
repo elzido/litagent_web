@@ -43,7 +43,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:9px;paddi
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог модулей</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог модулей</a>
   <h1>Конструктор поисковых запросов</h1>
   <span class="sub">блоки синонимов → булев запрос для баз данных</span>
   <span class="spacer"></span>
@@ -173,7 +173,7 @@ $('#send').onclick=()=>{
   const q=build('litagent');
   if(!q){toast('Заполните хотя бы один блок');return;}
   try{localStorage.setItem('litagent_picos_query',q);}catch(e){}
-  top.location.href=top.location.pathname+'#search';
+  top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/search';
 };
 $('#exclude').addEventListener('input',refresh);
 const init=load();

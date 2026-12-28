@@ -71,13 +71,12 @@ var EXACT = {}, WILD = [], FRAGS = [];   /* ru -> en; [regex, ru, en]; [ruRe, ru
 })();
 
 function lang() {
-  /* язык версии сайта: путь /eng или /ru главнее, затем ?lang=, затем сохранённый выбор */
+  /* язык версии сайта: префикс /ru → ru; чистая ссылка (без префикса) → en; ?lang= для iframe модулей */
   var p = location.pathname;
-  if (/^\/eng(\/|$)/.test(p)) return 'en';
   if (/^\/ru(\/|$)/.test(p)) return 'ru';
   var m = /[?&]lang=(ru|en)/.exec(location.search);
   if (m) return m[1];
-  try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
+  return 'en';
 }
 window.langQs = function () { return '?lang=' + (lang() === 'en' ? 'en' : 'ru'); };
 
@@ -189,22 +188,17 @@ function setLang(v) {
     var inp = document.getElementById('chat-input');
     if (inp && inp.value) sessionStorage.setItem('litagent_draft', inp.value);
   } catch (e) { }
-  var path = v === 'en' ? '/eng' : '/ru';
-  if (location.pathname !== path && location.pathname !== path + '/') {
-    location.href = path + location.hash;      // отдельная версия сайта: перезагрузка с новым путём
+  var p = location.pathname;
+  var base = p.startsWith('/ru') ? (p.slice(3) || '/') : p;
+  var target = v === 'ru' ? (base === '/' ? '/ru' : '/ru' + base) : (base === '/' ? '/' : base);
+  if (location.pathname !== target) {
+    location.href = target;      // отдельная языковая версия: перезагрузка с сохранением страницы
     return;
   }
   restore();
   document.documentElement.lang = v;
   if (v === 'en') applyAll();
   updateBtn();
-  var fr = document.querySelectorAll('iframe');
-  for (var i = 0; i < fr.length; i++) {
-    try {
-      var s = fr[i].src;
-      if (s.indexOf('/modules/') >= 0) fr[i].src = s.replace(/[?&]lang=(ru|en)/, '') + (s.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + v;
-    } catch (e) { }
-  }
 }
 function updateBtn() {
   var b = document.getElementById('litagent-langbtn');
@@ -246,13 +240,16 @@ function init() {
   restoreDraft();
   obs.observe(document, { childList: true, characterData: true, subtree: true });
 }
-/* внутри iframe модуля: ссылки на главную ведут на языковую версию родителя, а не на корень */
+/* внутри iframe модуля: ссылки на страницы ведут на языковую версию родителя (реальные пути, без #) */
 function fixTopLinks() {
   if (window.top === window.self) return;
-  var base = '/';
-  try { base = window.top.location.pathname; } catch (e) { return; }
+  var pref = '';
+  try { pref = window.top.location.pathname.startsWith('/ru') ? '/ru' : ''; } catch (e) { return; }
   var as = document.querySelectorAll('a[href^="/#"]');
-  for (var i = 0; i < as.length; i++) as[i].setAttribute('href', base + as[i].getAttribute('href').slice(1));
+  for (var i = 0; i < as.length; i++) {
+    var page = as[i].getAttribute('href').replace(/^\/#/, '').split('/')[0] || '';
+    as[i].setAttribute('href', pref + '/' + page);
+  }
 }
 function restoreDraft() {
   try {

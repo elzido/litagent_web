@@ -133,7 +133,7 @@ function autoPayload(){
 }
 async function loadSearch(){
   await refreshState();
-  $("#search-warn").innerHTML=S.email?"":'<div class="warn-banner">Не задан контактный e-mail — реальные запросы не отправятся. Укажите его в <a href="#config" onclick="showPage(\'config\');return false">конфиге</a>.</div>';
+  $("#search-warn").innerHTML=S.email?"":'<div class="warn-banner">Не задан контактный e-mail — реальные запросы не отправятся. Укажите его в <a href="'+pagePath('config')+'" onclick="showPage(\'config\');return false">конфиге</a>.</div>';
   sourceChips("#m-sources",S.sources.selected||[]);
   sourceChips("#a-sources",S.sources.selected||[]);
   const sel=$("#m-preset"),cur=sel.value;
@@ -256,7 +256,7 @@ function reportHTML(run){
     if(d.no_pdf||d.failed)html+=`<div class="stat"><b>${(d.no_pdf||0)+(d.failed||0)}</b>без PDF / ошибок</div>`;
   }
   if(m.target)html+=`<div class="stat"><b>${m.target.reached} из ${m.target.requested}</b>цель по PDF</div>`;
-  html+=`</div><div class="launch" style="margin:10px 0"><a class="btn small" href="#runs/${esc(run.id)}" onclick="showPage('runs','${esc(run.id)}');return false">Полный отчёт</a></div>`;
+  html+=`</div><div class="launch" style="margin:10px 0"><a class="btn small" href="${pagePath('runs',run.id)}" onclick="showPage('runs','${esc(run.id)}');return false">Полный отчёт</a></div>`;
   const dl=(run.results||[]).filter(r=>["pdf","exists","xml"].includes(r.status));
   if(dl.length){
     html+=`<h3 style="margin:12px 0 8px">Скачанные статьи (${dl.length}) — клик откроёт библиотеку</h3><div class="chat-dl">`+

@@ -70,7 +70,7 @@ textarea{width:100%;height:110px;resize:vertical;background:var(--panel2);border
 </head>
 <body>
 <header>
-  <a class="back" href="/#modules" target="_top">← Каталог</a>
+  <a class="back" href="/modules" target="_top" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/modules';return false;">← Каталог</a>
   <h1>Тематические группы</h1>
   <span class="sub">правила + ручное включение/исключение · для графа статей</span>
   <span class="spacer"></span>
@@ -79,7 +79,7 @@ textarea{width:100%;height:110px;resize:vertical;background:var(--panel2);border
 <div id="gate" class="card">
   <h3>Нужен вход</h3>
   <p class="hint" id="gate-msg" style="font-size:13px"></p>
-  <button class="primary" onclick="top.location.href=top.location.pathname+'#library'">Войти / открыть библиотеку</button>
+  <button class="primary" onclick="top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/library'">Войти / открыть библиотеку</button>
 </div>
 <main id="work">
   <div class="left">
@@ -270,7 +270,7 @@ $('#file').onchange=async e=>{
 $('#graph').onclick=async()=>{
   if(dirty){await save();if(dirty)return;}
   try{localStorage.setItem('litagent_open_graph','1');}catch(e){}
-  top.location.href=top.location.pathname+'#library';
+  top.location.href=(top.location.pathname.startsWith('/ru')?'/ru':'')+'/library';
 };
 (async()=>{
   if(!await loadData())return;

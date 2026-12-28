@@ -33,9 +33,23 @@ const fileHref=f=>"/files/"+String(f).split("/").map(encodeURIComponent).join("/
 function cliSafe(s){return String(s||"").replace(/(--(?:config|out|sites-file|presets-file|topics-file|goal-file))\s+\S+/g,"$1 …");}
 const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
-/* ---------- навигация ---------- */
+/* ---------- навигация (роутинг по путям, без #) ---------- */
 const loaders={search:(...a)=>loadSearch(...a),library:(...a)=>loadLibrary(...a),runs:(...a)=>loadRuns(...a),modules:(...a)=>loadModules(...a),config:(...a)=>loadConfig(...a),account:(...a)=>loadAccount(...a),admin:(...a)=>loadAdmin(...a)};
-let routedHash=null;
+function langPrefix(){ return (window.LITAGENT_LANG&&LITAGENT_LANG()==='ru')?'/ru':''; }
+function pagePath(name,arg){
+  if(name==="search")return langPrefix()+"/";
+  return langPrefix()+"/"+name+(arg?"/"+arg:"");
+}
+function hrefFor(name,arg){ return pagePath(name,arg); }
+function parsePath(){
+  let p=location.pathname;
+  if(p.startsWith("/ru"))p=p.slice(3);
+  p=p.replace(/^\/+/,"").replace(/\/+$/,"");
+  if(!p)return ["search",""];
+  const [name,...rest]=p.split("/");
+  return [name,rest.join("/")];
+}
+let routedPath=null;
 function showPage(name,arg,fromPop){
   if(name==="presets"||name==="sites"){arg=name;name="config";}   // пресеты и сайты — вкладки конфига
   if(!loaders[name])name="search";
@@ -44,21 +58,19 @@ function showPage(name,arg,fromPop){
   $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   closeNav(); setMobileTitle(name);
-  const hash="#"+name+(arg?"/"+arg:"");
-  routedHash=hash;
-  /* переход создаёт запись истории — «назад» возвращает на прошлую страницу;
-     при разборе popstate/hashchange запись не создаём (replaceState) */
-  if(location.hash!==hash){
-    if(fromPop)history.replaceState(null,"",hash);
-    else history.pushState(null,"",hash);
+  const path=pagePath(name,arg);
+  routedPath=location.pathname;
+  if(location.pathname!==path){
+    if(fromPop)history.replaceState(null,"",path);
+    else history.pushState(null,"",path);
+    routedPath=path;
   }
   loaders[name](arg).catch(e=>toast(e.message,"bad"));
 }
-/* popstate и hashchange могут прийти оба на одно «назад» — не грузим страницу дважды */
-function routeHash(){
-  if(routedHash===location.hash)return;
-  const[name,...rest]=location.hash.slice(1).split("/");
-  showPage(name,rest.join("/"),true);
+function routePath(){
+  if(routedPath===location.pathname)return;
+  const [name,arg]=parsePath();
+  showPage(name,arg,true);
 }
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page);});
 /* мобильное выдвижное меню */
@@ -69,8 +81,7 @@ function openNav(){document.body.classList.add("nav-open");const t=$("#nav-toggl
 $("#nav-toggle").addEventListener("click",()=>document.body.classList.contains("nav-open")?closeNav():openNav());
 $("#nav-backdrop").addEventListener("click",closeNav);
 window.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav();});
-window.addEventListener("popstate",routeHash);
-window.addEventListener("hashchange",routeHash);
+window.addEventListener("popstate",routePath);
 
 /* ---------- общее состояние ---------- */
 async function refreshState(){S=await api("/api/state");if(S.account)ME=S.account;renderSidebar();renderUserArea();}
