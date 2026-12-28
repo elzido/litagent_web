@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cramér's V — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+textarea{width:100%;height:110px;resize:vertical;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13px var(--mono);padding:8px 10px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Cramér's V / φ</h1><p>Таблица сопряжённости → χ², φ, V и сила связи. Эксклюзив области «Социология и социальная политика».</p></header>
+<main>
+  <div class="card">
+    <label class="f">Таблица частот: строка = строка таблицы, числа через пробел/запятую</label>
+    <textarea id="data" placeholder="30 10&#10;20 40"></textarea>
+    <button id="run">Рассчитать</button>
+    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x,tmp=x+5.5;tmp-=(x+0.5)*Math.log(tmp);let ser=1.000000000190015;
+  for(let j=0;j<6;j++)ser+=c[j]/++y;return -tmp+Math.log(2.5066282746310005*ser/x);}
+function gser(a,x){let ap=a,sum=1/a,del=sum;
+  for(let n=1;n<300;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-12)break;}
+  return sum*Math.exp(-x+a*Math.log(x)-lgamma(a));}
+function gcf(a,x){const FPMIN=1e-300;let b=x+1-a,c=1/FPMIN,d=1/b,h=d;
+  for(let i=1;i<300;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<FPMIN)d=FPMIN;c=b+an/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;
+    const del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break;}
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;}
+function chi2P(x,df){if(x<=0)return 1;const a=df/2,xx=x/2;
+  return xx<a+1?1-gser(a,xx):gcf(a,xx);}
+let R=null;
+function compute(){
+  const rows=$('#data').value.trim().split(/\n+/).map(l=>l.trim().split(/[\s,;]+/).filter(Boolean).map(Number));
+  if(rows.length<2)throw new Error('Нужно минимум 2 строки.');
+  const c=rows[0].length;
+  if(c<2||rows.some(r=>r.length!==c||r.some(x=>!isFinite(x)||x<0)))throw new Error('Таблица неровная или есть отрицательные/нечисловые.');
+  const r=rows.length,n=rows.flat().reduce((a,b)=>a+b,0);
+  if(n<=0)throw new Error('Сумма частот >0.');
+  const rs=rows.map(rw=>rw.reduce((a,b)=>a+b,0)), cs=Array.from({length:c},(_,j)=>rows.reduce((a,rw)=>a+rw[j],0));
+  let chi=0;
+  for(let i=0;i<r;i++)for(let j=0;j<c;j++){const e=rs[i]*cs[j]/n;if(e>0)chi+=Math.pow(rows[i][j]-e,2)/e;}
+  const df=(r-1)*(c-1), p=chi2P(chi,df);
+  const phi=Math.sqrt(chi/n), V=Math.sqrt(chi/(n*Math.min(r-1,c-1)));
+  const dfs=Math.min(r-1,c-1);
+  const th=dfs===1?[0.1,0.3,0.5]:dfs===2?[0.07,0.21,0.35]:dfs===3?[0.06,0.17,0.29]:[0.05,0.15,0.25];
+  const interp=V<th[0]?'пренебрежимая':V<th[1]?'слабая':V<th[2]?'умеренная':'сильная';
+  const interpEn=V<th[0]?'negligible':V<th[1]?'small':V<th[2]?'medium':'large';
+  return {rows,r,c,n,chi,df,p,phi,V,dfs,interp,interpEn};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    R=compute();
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${R.chi.toFixed(3)}</b><span>χ² (df=${R.df})</span></div>
+      <div class="res"><b>${R.p<0.001?'&lt;0.001':R.p.toFixed(4)}</b><span>p</span></div>
+      <div class="res"><b>${R.phi.toFixed(3)}</b><span>φ</span></div>
+      <div class="res"><b>${R.V.toFixed(3)}</b><span>Cramér's V (${R.interp})</span></div>
+      <div class="res"><b>${R.n}</b><span>n</span></div></div>
+      <table><thead><tr><th></th>${Array.from({length:R.c},(_,j)=>`<th>c${j+1}</th>`).join('')}</tr></thead>
+      <tbody>${R.rows.map((rw,i)=>`<tr><th>r${i+1}</th>${rw.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <p class="hint">Интерпретация V по Cohen с поправкой на df*=${R.dfs}.</p>`;
+  }catch(e){R=null;out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+function csv(lang){
+  if(!R){alert(lang==='en'?'Compute first.':'Сначала рассчитайте.');return;}
+  const head=lang==='en'?['chi2','df','p','phi','Cramers_V','n','interpretation']:['chi2','df','p','phi','Cramers_V','n','интерпретация'];
+  const vals=[R.chi,R.df,R.p,R.phi,R.V,R.n,lang==='en'?R.interpEn:R.interp];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+head.join(',')+'\r\n'+vals.join(',')],{type:'text/csv'}));
+  a.download='cramers-v_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+</script>
+</body>
+</html>

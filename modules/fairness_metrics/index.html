@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairness — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:960px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+textarea{width:100%;height:120px;resize:vertical;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13px var(--mono);padding:8px 10px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Fairness: group-метрики</h1><p>(group, y, pred) → метрики по группам и разрывы. Эксклюзив области «Прикладные исследования в области ИИ».</p></header>
+<main>
+  <div class="card">
+    <label class="f">Строки «group; y; pred» (y, pred ∈ {0,1})</label>
+    <textarea id="data" placeholder="A; 1; 1&#10;A; 0; 0&#10;B; 1; 0&#10;B; 0; 0&#10;..."></textarea>
+    <button id="run">Рассчитать</button>
+    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let R=null;
+function compute(){
+  const rows=$('#data').value.trim().split(/\n+/).map(l=>l.trim().split(/[;,\t]+/).filter(Boolean));
+  if(rows.length<4)throw new Error('Нужно минимум 4 строки.');
+  const g={};
+  for(const r of rows){
+    if(r.length!==3)throw new Error('Каждая строка: group; y; pred.');
+    const [grp,y,p]=r; const Y=+y,P=+p;
+    if((Y!==0&&Y!==1)||(P!==0&&P!==1))throw new Error('y и pred ∈ {0,1}.');
+    const o=g[grp]||(g[grp]={n:0,tp:0,tn:0,fp:0,fn:0,pos:0,predpos:0});
+    o.n++; if(Y===1)o.pos++; if(P===1)o.predpos++;
+    if(Y===1&&P===1)o.tp++; else if(Y===0&&P===0)o.tn++; else if(Y===0&&P===1)o.fp++; else o.fn++;
+  }
+  const groups=Object.entries(g).map(([k,o])=>({
+    g:k,n:o.n,
+    acc:(o.tp+o.tn)/o.n,
+    tpr:o.pos?o.tp/o.pos:NaN,
+    fpr:(o.tn+o.fp)?o.fp/(o.tn+o.fp):NaN,
+    ppv:(o.tp+o.fp)?o.tp/(o.tp+o.fp):NaN,
+    sel:o.predpos/o.n
+  }));
+  const span=a=>{const v=a.filter(x=>isFinite(x));return v.length?Math.max(...v)-Math.min(...v):NaN;};
+  return {groups,
+    dp:span(groups.map(x=>x.sel)),
+    eo_tpr:span(groups.map(x=>x.tpr)),
+    eo_fpr:span(groups.map(x=>x.fpr)),
+    acc_parity:span(groups.map(x=>x.acc))};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    R=compute();
+    const f=x=>isFinite(x)?x.toFixed(3):'—';
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${f(R.dp)}</b><span>demographic parity (Δ selection)</span></div>
+      <div class="res"><b>${f(R.eo_tpr)}</b><span>equal opportunity (Δ TPR)</span></div>
+      <div class="res"><b>${f(R.eo_fpr)}</b><span>equalized odds (Δ FPR)</span></div>
+      <div class="res"><b>${f(R.acc_parity)}</b><span>accuracy parity</span></div></div>
+      <table><thead><tr><th>group</th><th>n</th><th>acc</th><th>TPR</th><th>FPR</th><th>PPV</th><th>selection</th></tr></thead>
+      <tbody>${R.groups.map(x=>`<tr><td>${esc(x.g)}</td><td>${x.n}</td><td>${f(x.acc)}</td><td>${f(x.tpr)}</td><td>${f(x.fpr)}</td><td>${f(x.ppv)}</td><td>${f(x.sel)}</td></tr>`).join('')}</tbody></table>
+      <p class="hint">Меньший разрыв — большая справедливость по соответствующему критерию; пороги задаются контекстом.</p>`;
+  }catch(e){R=null;out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+function csv(lang){
+  if(!R){alert(lang==='en'?'Compute first.':'Сначала рассчитайте.');return;}
+  const head=lang==='en'?['group','n','accuracy','TPR','FPR','PPV','selection_rate']:['группа','n','точность','TPR','FPR','PPV','доля_отбора'];
+  const lines=[head.join(','),...R.groups.map(x=>[x.g,x.n,x.acc,x.tpr,x.fpr,x.ppv,x.sel].join(',')),'',
+    ['demographic_parity',R.dp].join(','),['equal_opportunity_TPR',R.eo_tpr].join(','),['equalized_odds_FPR',R.eo_fpr].join(','),['accuracy_parity',R.acc_parity].join(',')];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
+  a.download='fairness_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+</script>
+</body>
+</html>

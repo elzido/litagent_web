@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCID / SEM / MDC — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13.5px var(--mono);padding:8px 10px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:1fr}}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.formula{font:12.5px var(--mono);color:var(--muted);background:var(--panel2);border-radius:8px;padding:9px 12px;margin-top:10px;white-space:pre-wrap}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+</style>
+</head>
+<body>
+<header><h1>MCID / SEM / MDC</h1><p>Значимость изменений шкалы: MCID, SEM, MDC95. Эксклюзив области «Доказательная медицина».</p></header>
+<main>
+  <div class="card">
+    <div class="grid3">
+      <div><label class="f">SD шкалы (базовая)</label><input id="sd" type="number" step="0.1" value="10"></div>
+      <div><label class="f">Надёжность r (α или ICC, 0–1)</label><input id="rel" type="number" step="0.01" value="0.85"></div>
+      <div><label class="f">Anchor-MCID (необязательно)</label><input id="anchor" type="number" step="0.1" placeholder="напр. 5"></div>
+    </div>
+    <button id="run">Рассчитать</button>
+    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <div class="formula">SEM = SD·√(1−r)
+MDC95 = 1.96·√2·SEM
+MCID (distribution) = 0.2·SD … 0.5·SD</div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let R=null;
+function compute(){
+  const sd=+$('#sd').value, rel=+$('#rel').value, anchor=$('#anchor').value===''?null:+$('#anchor').value;
+  if(!(sd>0))throw new Error('SD>0.');
+  if(!(rel>=0&&rel<=1))throw new Error('Надёжность r в [0,1].');
+  const sem=sd*Math.sqrt(1-rel), mdc=1.96*Math.SQRT2*sem;
+  return {sd,rel,anchor,sem,mdc,mcid02:0.2*sd,mcid05:0.5*sd};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    R=compute();
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${R.sem.toFixed(3)}</b><span>SEM</span></div>
+      <div class="res"><b>${R.mdc.toFixed(3)}</b><span>MDC95</span></div>
+      <div class="res"><b>${R.mcid02.toFixed(2)}–${R.mcid05.toFixed(2)}</b><span>MCID (0.2–0.5 SD)</span></div>
+      ${R.anchor!=null?`<div class="res"><b>${R.anchor.toFixed(2)}</b><span>anchor-MCID</span></div>`:''}</div>
+      <p class="hint">Изменение меньше MDC95 может быть ошибкой измерения; MCID — порог клинической значимости. Сопоставьтеanchor и distribution-оценки.</p>`;
+  }catch(e){R=null;out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+function csv(lang){
+  if(!R){alert(lang==='en'?'Compute first.':'Сначала рассчитайте.');return;}
+  const rows=lang==='en'
+    ?[['SD',R.sd],['reliability',R.rel],['SEM',R.sem],['MDC95',R.mdc],['MCID_0.2SD',R.mcid02],['MCID_0.5SD',R.mcid05],['anchor_MCID',R.anchor??'']]
+    :[['SD',R.sd],['надёжность',R.rel],['SEM',R.sem],['MDC95',R.mdc],['MCID_0.2SD',R.mcid02],['MCID_0.5SD',R.mcid05],['anchor_MCID',R.anchor??'']];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+['metric,value'].join(',')+'\r\n'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='mcid-sem_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+</script>
+</body>
+</html>

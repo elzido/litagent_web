@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bland–Altman — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:960px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+textarea,input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13px var(--mono);padding:8px 10px}
+textarea{height:120px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}
+svg{max-width:100%;background:#fff;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>Bland–Altman: согласие методов</h1><p>Парные измерения двух методов → bias, LoA, пропорциональное смещение, график. Эксклюзив области «Доказательная медицина».</p></header>
+<main>
+  <div class="card">
+    <label class="f">Пары «метод A; метод B» — по строке на наблюдение</label>
+    <textarea id="data" placeholder="120; 124&#10;135; 131&#10;..."></textarea>
+    <button id="run">Рассчитать</button>
+    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));};
+let R=null;
+function compute(){
+  const rows=$('#data').value.trim().split(/\n+/).map(l=>l.trim().split(/[;,\t ]+/).filter(Boolean).map(Number));
+  if(rows.length<3)throw new Error('Нужно минимум 3 пары.');
+  if(rows.some(r=>r.length!==2||r.some(x=>!isFinite(x))))throw new Error('Каждая строка — два числа.');
+  const A=rows.map(r=>r[0]),B=rows.map(r=>r[1]);
+  const d=A.map((a,i)=>a-B[i]), m=A.map((a,i)=>(a+B[i])/2);
+  const bias=mean(d), s=sd(d), lo=bias-1.96*s, hi=bias+1.96*s;
+  // пропорциональное смещение: регрессия d на m
+  const mm=mean(m), md=mean(d);
+  let sxy=0,sxx=0; for(let i=0;i<m.length;i++){sxy+=(m[i]-mm)*(d[i]-md);sxx+=(m[i]-mm)**2;}
+  const slope=sxx?sxy/sxx:0, r=sxx&&sd(d)?sxy/Math.sqrt(sxx* d.reduce((t,x)=>t+(x-md)**2,0)):0;
+  return {n:rows.length,A,B,d,m,bias,s,lo,hi,slope,r};
+}
+function plot(r){
+  const W=640,H=360,pad=46;
+  const xs=r.m, ys=r.d;
+  const x0=Math.min(...xs),x1=Math.max(...xs), y0=Math.min(...ys,r.lo),y1=Math.max(...ys,r.hi);
+  const X=v=>pad+(v-x0)/(x1-x0||1)*(W-2*pad), Y=v=>H-pad-(v-y0)/(y1-y0||1)*(H-2*pad);
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">`;
+  s+=`<line x1="${pad}" y1="${Y(r.bias)}" x2="${W-pad}" y2="${Y(r.bias)}" stroke="#333" stroke-width="1.4"/>`;
+  s+=`<line x1="${pad}" y1="${Y(r.hi)}" x2="${W-pad}" y2="${Y(r.hi)}" stroke="#c0392b" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${pad}" y1="${Y(r.lo)}" x2="${W-pad}" y2="${Y(r.lo)}" stroke="#c0392b" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#999"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#999"/>`;
+  for(let i=0;i<xs.length;i++)s+=`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="3.4" fill="#2980b9" fill-opacity=".75"/>`;
+  s+=`<text x="${W-pad}" y="${Y(r.bias)-5}" font-size="11" text-anchor="end" fill="#333">bias ${r.bias.toFixed(2)}</text>`;
+  s+=`<text x="${W-pad}" y="${Y(r.hi)-5}" font-size="11" text-anchor="end" fill="#c0392b">+1.96 SD ${r.hi.toFixed(2)}</text>`;
+  s+=`<text x="${W-pad}" y="${Y(r.lo)+13}" font-size="11" text-anchor="end" fill="#c0392b">−1.96 SD ${r.lo.toFixed(2)}</text>`;
+  s+=`<text x="${W/2}" y="${H-12}" font-size="11" text-anchor="middle" fill="#555">среднее двух методов</text>`;
+  s+=`<text x="14" y="${H/2}" font-size="11" fill="#555" transform="rotate(-90 14 ${H/2})" text-anchor="middle">разность A−B</text>`;
+  return s+'</svg>';
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    R=compute();
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${R.bias.toFixed(3)}</b><span>средний сдвиг (bias)</span></div>
+      <div class="res"><b>[${R.lo.toFixed(2)}; ${R.hi.toFixed(2)}]</b><span>пределы согласия (LoA)</span></div>
+      <div class="res"><b>${R.s.toFixed(3)}</b><span>SD разностей</span></div>
+      <div class="res"><b>${R.slope.toFixed(3)}</b><span>наклон d~mean (пропорц. смещение)</span></div>
+      <div class="res"><b>${R.n}</b><span>пар</span></div></div>
+      <p class="hint">${Math.abs(R.r)>0.3?'Заметная связь разности со средним — возможно пропорциональное смещение; рассмотрите регрессионные LoA.':'Пропорциональное смещение не выражено.'}</p>
+      ${plot(R)}`;
+  }catch(e){R=null;out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+function csv(lang){
+  if(!R){alert(lang==='en'?'Compute first.':'Сначала рассчитайте.');return;}
+  const head=lang==='en'?['pair','method_A','method_B','difference','mean']:['пара','метод_A','метод_B','разность','среднее'];
+  const rows=R.A.map((a,i)=>[i+1,a,R.B[i],R.d[i],R.m[i]]);
+  const sum=lang==='en'?[['bias',R.bias],['LoA_lower',R.lo],['LoA_upper',R.hi],['SD_diff',R.s],['slope',R.slope]]
+                       :[['bias',R.bias],['LoA_нижн',R.lo],['LoA_верхн',R.hi],['SD_разностей',R.s],['наклон',R.slope]];
+  const lines=[head.join(','),...rows.map(r=>r.join(',')),'',...sum.map(r=>r.join(','))];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
+  a.download='bland-altman_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+</script>
+</body>
+</html>

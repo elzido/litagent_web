@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOST — litagent</title>
+<style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--ok:#59c26e;--mono:Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 3px}
+input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13.5px var(--mono);padding:8px 10px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin-top:12px}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2);margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:1fr}}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.res{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:12px 18px;min-width:150px}
+.res b{display:block;font-size:19px;font-family:var(--mono);color:var(--accent)}
+.res span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.formula{font:12.5px var(--mono);color:var(--muted);background:var(--panel2);border-radius:8px;padding:9px 12px;margin-top:10px;white-space:pre-wrap}
+.hint{color:var(--muted);font-size:12px}.err{color:#e25b5b}.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>TOST: эквивалентность различий</h1><p>Две группы и граница ±Δ → два односторонних теста и вывод. Эксклюзив области «Доказательная психология».</p></header>
+<main>
+  <div class="card">
+    <div class="grid3">
+      <div><label class="f">Среднее 1</label><input id="m1" type="number" step="0.1" value="5.2"></div>
+      <div><label class="f">SD 1</label><input id="s1" type="number" step="0.1" value="2.0"></div>
+      <div><label class="f">n 1</label><input id="n1" type="number" value="60"></div>
+      <div><label class="f">Среднее 2</label><input id="m2" type="number" step="0.1" value="5.0"></div>
+      <div><label class="f">SD 2</label><input id="s2" type="number" step="0.1" value="2.1"></div>
+      <div><label class="f">n 2</label><input id="n2" type="number" value="60"></div>
+      <div><label class="f">Граница эквивалентности Δ (SESOI)</label><input id="delta" type="number" step="0.1" value="0.5"></div>
+      <div><label class="f">α</label><input id="alpha" type="number" step="0.01" value="0.05"></div>
+    </div>
+    <button id="run">Рассчитать</button>
+    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <div class="formula">d = m1−m2;  SE = √(s1²/n1 + s2²/n2)  (Уэлч)
+t_lower = (d−(−Δ))/SE;  t_upper = (d−Δ)/SE
+эквивалентность, если оба односторонних p &lt; α (90% ДИ внутри ±Δ)</div>
+  </div>
+  <div class="card" id="out" style="display:none"></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x,tmp=x+5.5;tmp-=(x+0.5)*Math.log(tmp);let ser=1.000000000190015;
+  for(let j=0;j<6;j++)ser+=c[j]/++y;return -tmp+Math.log(2.5066282746310005*ser/x);}
+function betacf(a,b,x){const MAXIT=200,EPS=3e-12,FPMIN=1e-300;
+  let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;
+  for(let m=1;m<=MAXIT;m++){const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;
+    const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break;}
+  return h;}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function tTwoP(t,df){return ibeta(df/2,0.5,df/(df+t*t));}
+let R=null;
+function compute(){
+  const m1=+$('#m1').value,s1=+$('#s1').value,n1=+$('#n1').value,m2=+$('#m2').value,s2=+$('#s2').value,n2=+$('#n2').value;
+  const delta=+$('#delta').value,alpha=+$('#alpha').value;
+  if(!(n1>1&&n2>1&&s1>0&&s2>0&&delta>0&&alpha>0&&alpha<1))throw new Error('Проверьте n>1, SD>0, Δ>0, 0<α<1.');
+  const d=m1-m2, se=Math.sqrt(s1*s1/n1+s2*s2/n2);
+  const df=Math.pow(s1*s1/n1+s2*s2/n2,2)/((Math.pow(s1*s1/n1,2)/(n1-1))+(Math.pow(s2*s2/n2,2)/(n2-1)));
+  const tL=(d+delta)/se, tU=(d-delta)/se;
+  const p_low=tL>0? tTwoP(tL,df)/2 : 1-tTwoP(tL,df)/2;
+  const p_up =tU<0? tTwoP(tU,df)/2 : 1-tTwoP(tU,df)/2;
+  const ciLo=d-1.645*se, ciHi=d+1.645*se;
+  const equiv=(p_low<alpha)&&(p_up<alpha);
+  return {d,se,df,tL,tU,p_low,p_up,ciLo,ciHi,delta,alpha,equiv};
+}
+$('#run').onclick=()=>{
+  const out=$('#out');
+  try{
+    R=compute();
+    out.style.display='';
+    out.innerHTML=`<div class="big">
+      <div class="res"><b>${R.d.toFixed(3)}</b><span>разность (m1−m2)</span></div>
+      <div class="res"><b>${R.p_low.toFixed(4)}</b><span>p нижний (d&gt;−Δ)</span></div>
+      <div class="res"><b>${R.p_up.toFixed(4)}</b><span>p верхний (d&lt;Δ)</span></div>
+      <div class="res"><b>[${R.ciLo.toFixed(3)}; ${R.ciHi.toFixed(3)}]</b><span>90% ДИ</span></div></div>
+      <p class="${R.equiv?'ok':'hint'}">${R.equiv?'Эквивалентность подтверждена: оба односторонних p < α, 90% ДИ внутри ±Δ.':'Эквивалентность НЕ подтверждена на этой границе Δ.'}</p>`;
+  }catch(e){R=null;out.style.display='';out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+};
+function csv(lang){
+  if(!R){alert(lang==='en'?'Compute first.':'Сначала рассчитайте.');return;}
+  const rows=lang==='en'
+    ?[['difference',R.d],['SE',R.se],['df',R.df],['t_lower',R.tL],['t_upper',R.tU],['p_lower',R.p_low],['p_upper',R.p_up],['CI90_low',R.ciLo],['CI90_high',R.ciHi],['delta',R.delta],['alpha',R.alpha],['equivalent',R.equiv]]
+    :[['разность',R.d],['SE',R.se],['df',R.df],['t_нижн',R.tL],['t_верхн',R.tU],['p_нижн',R.p_low],['p_верхн',R.p_up],['ДИ90_нижн',R.ciLo],['ДИ90_верхн',R.ciHi],['граница',R.delta],['alpha',R.alpha],['эквивалентность',R.equiv]];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeffmetric,value\r\n'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='tost_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+</script>
+</body>
+</html>
