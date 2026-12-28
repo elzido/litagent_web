@@ -41,7 +41,7 @@ button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(-
       <div><label class="f">Control: после (SE)</label><input id="cpost_se" type="number" step="0.1" value="0.5"></div>
     </div>
     <button id="run">Рассчитать</button>
-    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
     <div class="formula">ATT = (T_post − T_pre) − (C_post − C_pre)
 SE = √(SE_Tpost² + SE_Tpre² + SE_Cpost² + SE_Cpre²)  (независимые агрегаты)</div>
   </div>
@@ -82,7 +82,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeffmetric,value\r\n'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='did_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

@@ -45,7 +45,7 @@ pre{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;pad
         <option value="both">PubMed + CENTRAL</option><option value="pubmed">Только PubMed</option><option value="central">Только CENTRAL</option></select></div>
     </div>
     <button id="build">Собрать запросы</button>
-    <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
   </div>
   <div class="card" id="out" style="display:none">
     <div id="pmwrap"><div class="row"><b>PubMed</b><button class="sm" data-copy="pm">копировать</button></div><pre id="pm"></pre></div>
@@ -96,7 +96,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeff'+[head.map(ce).join(','),...rows.map(r=>r.map(ce).join(','))].join('\r\n')],{type:'text/csv'}));
   a.download='cochrane-search_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

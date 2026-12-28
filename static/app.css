@@ -688,9 +688,10 @@ body:has(#page-search.active) #main{padding-bottom:14px}
 .mtag{font:11.5px/1 var(--mono);color:var(--muted);background:var(--bg2);border:1px solid var(--line);
   border-radius:999px;padding:4px 10px;cursor:pointer}
 .mtag:hover{border-color:var(--accent);color:var(--accent)}
-/* в областях описание не должно перехватывать колесо: карточки авто-высоты, текст виден целиком */
-#area-modules .card{height:auto;min-height:0}
-#area-modules .card .cm{overflow:visible;overscroll-behavior:auto;flex:none;max-height:none;-webkit-line-clamp:unset}
+/* в областях карточки фиксированной высоты; описание усекается (без внутреннего скролла) — колесо листает страницу */
+#area-modules .card{height:292px;min-height:0;overflow:hidden}
+#area-modules .card .cm{overflow:hidden;overscroll-behavior:auto;flex:none;max-height:none;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
 @media(max-width:820px){
   #areas-cards{scroll-snap-type:x mandatory}
   #areas-cards .area-card{scroll-snap-align:center}

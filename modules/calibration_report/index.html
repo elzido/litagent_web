@@ -34,7 +34,7 @@ th{color:var(--muted);font-size:12px}
     <label class="f">Строки «y; p» (y ∈ {0,1}, p ∈ [0,1])</label>
     <textarea id="data" placeholder="1; 0.9&#10;0; 0.2&#10;1; 0.7&#10;..."></textarea>
     <button id="run">Рассчитать</button>
-    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
   </div>
   <div class="card" id="out" style="display:none"></div>
 </main>
@@ -100,7 +100,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
   a.download='calibration_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

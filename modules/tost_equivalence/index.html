@@ -41,7 +41,7 @@ button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(-
       <div><label class="f">α</label><input id="alpha" type="number" step="0.01" value="0.05"></div>
     </div>
     <button id="run">Рассчитать</button>
-    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
     <div class="formula">d = m1−m2;  SE = √(s1²/n1 + s2²/n2)  (Уэлч)
 t_lower = (d−(−Δ))/SE;  t_upper = (d−Δ)/SE
 эквивалентность, если оба односторонних p &lt; α (90% ДИ внутри ±Δ)</div>
@@ -105,7 +105,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeffmetric,value\r\n'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='tost_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

@@ -45,7 +45,7 @@ td.num{font-family:var(--mono)}
       <div><label class="f">Максимум шкалы</label><input id="mx" type="number" value="5"></div>
     </div>
     <button id="run">Рассчитать</button>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
     <p class="hint">Реверс: x' = min + max − x. α — внутренняя согласованность; ω — надёжность однофакторной модели;
       item-total — корреляция пункта с суммой остальных (норма ≥ 0.3).</p>
   </div>
@@ -123,7 +123,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
   a.download='psych-scale_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

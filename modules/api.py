@@ -137,7 +137,7 @@ def areas_payload(added: dict | None = None, lang: str = "ru") -> list[dict]:
         excl = [m["id"] for m in by_id.values() if m["exclusive"] and aid in m["areas"]]
         default = [i for i in a["modules"] if i in by_id]
         extra = [i for i in (added.get(aid) or []) if i in by_id and i not in default and i not in excl]
-        ids = default + excl + extra
+        ids = excl + default + extra   # эксклюзивы области — первыми
         title = a.get("title_en") if lang == "en" and a.get("title_en") else a["title"]
         desc = a.get("description_en") if lang == "en" and a.get("description_en") else a["description"]
         out.append({"id": aid, "title": title, "description": desc,

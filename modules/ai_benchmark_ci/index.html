@@ -54,7 +54,7 @@ h3{margin:0 0 6px;font-size:14px}
     </div>
     <div class="formula">McNemar χ² = (|b−c|−1)²/(b+c);  разница accuracy = (b−c)/n;  SE = √((b+c)−(b−c)²/n)/n.</div>
     <button id="run">Рассчитать</button>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
   </div>
   <div class="card" id="out" style="display:none"></div>
 </main>
@@ -130,7 +130,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeffmetric,value\r\n'+rows.map(x=>x.join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='ai-metrics_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>

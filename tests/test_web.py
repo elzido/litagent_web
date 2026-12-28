@@ -1306,7 +1306,7 @@ class TestAreas(Tmp):
         self.assertEqual([a["id"] for a in areas],
                          ["evidence_medicine", "evidence_psychology", "evidence_sociology", "applied_ai"])
         med = areas[0]
-        self.assertEqual(med["modules"][0]["id"], "screening_tool")   # частое — первым
+        self.assertIn(med["modules"][0]["id"], med["exclusive"])   # эксклюзивы — первыми
         self.assertIn("cochrane_search", med["exclusive"])
         self.assertIn("cochrane_search", [m["id"] for m in med["modules"]])
         self.assertNotIn("gc_content", [m["id"] for m in med["modules"]])  # не все модули

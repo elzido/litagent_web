@@ -32,7 +32,7 @@ svg{max-width:100%;background:#fff;border-radius:8px}
     <label class="f">Пары «метод A; метод B» — по строке на наблюдение</label>
     <textarea id="data" placeholder="120; 124&#10;135; 131&#10;..."></textarea>
     <button id="run">Рассчитать</button>
-    <div class="row"><button class="sm" data-csv="ru">CSV (RU)</button><button class="sm" data-csv="en">CSV (EN)</button></div>
+    <button class="sm" data-csv="auto">Скачать CSV</button>
   </div>
   <div class="card" id="out" style="display:none"></div>
 </main>
@@ -100,7 +100,7 @@ function csv(lang){
   a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
   a.download='bland-altman_'+lang+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv((window.LITAGENT_LANG&&window.LITAGENT_LANG()==='en')?'en':'ru'));
 </script>
 </body>
 </html>
