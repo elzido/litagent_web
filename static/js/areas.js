@@ -16,6 +16,33 @@ function renderAreas() {
       <div><div class="ct">${esc(a.title)}</div><div class="mod-cat">${a.modules.length} модулей · ${a.exclusive.length} эксклюзивных</div></div></div>
     <div class="cm">${esc(a.description)}</div></div>`).join("");
   $$("#areas-cards [data-area]").forEach(c => c.onclick = () => openArea(c.dataset.area));
+  bindAreasCarousel();
+}
+let areasCarouselBound = false;
+function bindAreasCarousel() {
+  const wrap = $("#areas-cards");
+  const mark = () => {
+    if (window.matchMedia("(max-width:820px)").matches === false) {
+      $$("#areas-cards .area-card").forEach(c => c.classList.remove("center"));
+      return;
+    }
+    const wr = wrap.getBoundingClientRect();
+    const mid = wr.left + wr.width / 2;
+    let best = null, bd = 1e9;
+    $$("#areas-cards .area-card").forEach(c => {
+      const cr = c.getBoundingClientRect();
+      const d = Math.abs(cr.left + cr.width / 2 - mid);
+      if (d < bd) { bd = d; best = c; }
+    });
+    $$("#areas-cards .area-card").forEach(c => c.classList.toggle("center", c === best));
+  };
+  if (!areasCarouselBound) {
+    areasCarouselBound = true;
+    let raf = 0;
+    wrap.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(mark); }, {passive: true});
+    window.addEventListener("resize", mark);
+  }
+  requestAnimationFrame(mark);
 }
 async function openArea(id) {
   let areas;
