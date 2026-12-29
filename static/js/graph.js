@@ -4,7 +4,8 @@
 /* ---------- граф статей (вкладка Библиотеки) ---------- */
 let libView="list";
 const G={nodes:[],edges:[],saved:[],pending:[],topics:[],topicEdit:null,topicDrafts:[],clusterOverride:null,tx:0,ty:0,k:1,alpha:0,raf:0,
-         drag:null,pan:null,pointers:new Map(),pinch:0,connectMode:false,connectFrom:null,sel:null,hover:null};
+         drag:null,pan:null,pointers:new Map(),pinch:0,connectMode:false,connectFrom:null,sel:null,hover:null,
+         lassoMode:false,lasso:null};
 const G_PALETTE=["#e2b04a","#7fd4c1","#8fb8e8","#e08585","#b48fe0","#8fd18f","#e0a4c8","#a8b8e8","#d5a03f","#7fc9c9"];
 function gKeywords(r){return [...new Set([...(r.keywords||[]),...(r.tags||[])].map(s=>String(s).toLowerCase().trim()).filter(s=>s.length>2))];}
 // тематическая группа: ручное исключение > ручное включение > правила (любое слово; «-слово» — запрет)
@@ -148,6 +149,12 @@ function gDraw(){
     placed.push({x,y,w,h});
     ctx.strokeText(text,x,y+h-3/G.k);
     ctx.fillText(text,x,y+h-3/G.k);});
+  if(G.lasso){const L=G.lasso;
+    ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.strokeStyle="#e2b04a";ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+    ctx.fillStyle="rgba(226,176,74,.12)";
+    const x=Math.min(L.x0,L.x1),y=Math.min(L.y0,L.y1),w=Math.abs(L.x1-L.x0),h=Math.abs(L.y1-L.y0);
+    ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);ctx.restore();}
 }
 function gScreenToWorld(sx,sy){const cv=$("#g-canvas");const W=cv.clientWidth,H=cv.clientHeight;
   return {x:(sx-G.tx-W/2)/G.k, y:(sy-G.ty-H/2)/G.k};}
@@ -209,7 +216,8 @@ function gBind(){
   const cv=$("#g-canvas");
   const pos=e=>{const b=cv.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
   cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);G.pointers.set(e.pointerId,p);
-    if(G.pointers.size===2){const [a,b]=[...G.pointers.values()];G.pinch=Math.hypot(a.x-b.x,a.y-b.y);G.drag=null;G.pan=null;return;}
+    if(G.pointers.size===2){const [a,b]=[...G.pointers.values()];G.pinch=Math.hypot(a.x-b.x,a.y-b.y);G.drag=null;G.pan=null;G.lasso=null;return;}
+    if(G.lassoMode){G.lasso={x0:p.x,y0:p.y,x1:p.x,y1:p.y};cv.classList.add("dragging");gDraw();return;}
     const n=gHit(p.x,p.y);
     if(n){ if(G.connectMode){ if(!G.connectFrom){G.connectFrom=n.pk;} else if(G.connectFrom!==n.pk){ gAddLink(G.connectFrom,n.pk,"manual"); G.connectFrom=null;G.connectMode=false;$("#g-connect").classList.remove("primary"); } gDraw(); return; }
       G.drag={node:n,moved:false}; cv.classList.add("dragging"); }
@@ -219,10 +227,18 @@ function gBind(){
     if(G.pointers.has(e.pointerId))G.pointers.set(e.pointerId,p);
     if(G.pointers.size===2){const [a,b]=[...G.pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
       if(G.pinch){const f=d/G.pinch;G.k=Math.min(4,Math.max(0.2,G.k*f));}G.pinch=d;gDraw();return;}
+    if(G.lasso){G.lasso.x1=p.x;G.lasso.y1=p.y;gDraw();return;}
     if(G.drag){const w=gScreenToWorld(p.x,p.y);G.drag.node.x=w.x;G.drag.node.y=w.y;G.drag.node.vx=0;G.drag.node.vy=0;G.drag.moved=true;G.alpha=Math.max(G.alpha,0.3);gLoop();}
     else if(G.pan){G.tx=G.pan.tx+(p.x-G.pan.x);G.ty=G.pan.ty+(p.y-G.pan.y);gDraw();}
     else {const n=gHit(p.x,p.y);G.hover=n?n.pk:null;cv.style.cursor=n?"pointer":"grab";gDraw();}});
   const up=e=>{G.pointers.delete(e.pointerId);G.pinch=0;cv.classList.remove("dragging");
+    if(G.lasso){const L=G.lasso;G.lasso=null;
+      const W=cv.clientWidth,H=cv.clientHeight;
+      const x0=Math.min(L.x0,L.x1),x1=Math.max(L.x0,L.x1),y0=Math.min(L.y0,L.y1),y1=Math.max(L.y0,L.y1);
+      const pks=G.nodes.filter(n=>{const sx=n.x*G.k+G.tx+W/2,sy=n.y*G.k+G.ty+H/2;return sx>=x0&&sx<=x1&&sy>=y0&&sy<=y1;}).map(n=>n.pk);
+      gDraw();
+      if(pks.length)window.applyGroupFromPks(pks);else toast("В выделенной области нет статей.","bad");
+      return;}
     if(G.drag){ if(!G.drag.moved){gShowPanel(G.drag.node);} G.drag=null; }
     else if(G.pan){G.pan=null;}
     gLoop();};
@@ -233,6 +249,9 @@ function gBind(){
   $("#g-connect").onclick=()=>{G.connectMode=!G.connectMode;G.connectFrom=null;
     $("#g-connect").classList.toggle("primary",G.connectMode);
     $("#g-hint").textContent=G.connectMode?"Кликните первую статью, затем вторую":"";gDraw();};
+  $("#g-lasso").onclick=()=>{G.lassoMode=!G.lassoMode;G.lasso=null;
+    $("#g-lasso").classList.toggle("primary",G.lassoMode);
+    $("#g-hint").textContent=G.lassoMode?"Протяните рамку вокруг статей — они станут группой":"";gDraw();};
   $("#g-relayout").onclick=()=>{G.nodes.forEach(n=>{n.x=(Math.random()-0.5)*600;n.y=(Math.random()-0.5)*400;n.vx=0;n.vy=0;});G.alpha=1;G.needFit=true;gLoop();};
   $("#g-suggest").onclick=gSuggest;
   $("#g-topics").onclick=()=>{const box=$("#g-topics-box");

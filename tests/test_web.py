@@ -1330,6 +1330,39 @@ class TestAreas(Tmp):
         self.assertNotIn("heatmap", med2["added"])
 
 
+class TestGroups(Tmp):
+    """Группы статей: состав, применения, журнал, ИИ без LLM → 409."""
+
+    def test_group_lifecycle(self):
+        self.write_index()
+        g = self.app.post_group({"title": "T", "members": ["doi:10.1/x"]})["group"]
+        gid = g["id"]
+        self.assertEqual(g["members"], ["doi:10.1/x"])
+        self.app.post_group_apply(gid, {"module": "screening_tool", "result": {"n": 1}})
+        self.app.post_group_members(gid, {"add": ["doi:10.1/y"], "remove": []})
+        j = self.app.group_journal(gid)
+        self.assertEqual(len(j["applications"]), 1)
+        self.assertEqual(j["applications"][0]["module"], "screening_tool")
+        self.assertIn("doi:10.1/y", j["members"])
+        self.assertTrue(any(e["type"] == "apply" for e in j["events"]))
+        self.assertEqual(len(self.app.get_groups()["groups"]), 1)
+        self.app.delete_group(gid)
+        self.assertEqual(self.app.get_groups()["groups"], [])
+
+    def test_group_empty_400(self):
+        with self.assertRaises(ApiError) as cm:
+            self.app.post_group({"members": []})
+        self.assertEqual(cm.exception.code, 400)
+
+    def test_group_ai_without_llm_409(self):
+        self.write_index()
+        g = self.app.post_group({"members": ["doi:10.1/x"]})["group"]
+        for fn in (self.app.post_group_ai_screen, self.app.post_group_ai_topics, self.app.post_group_ai_summary):
+            with self.assertRaises(ApiError) as cm:
+                fn(g["id"])
+            self.assertEqual(cm.exception.code, 409)
+
+
 class TestLLMProfiles(Tmp):
     """Свои нейросети: профили в конфиге, выбор активной, админский полный конфиг."""
 

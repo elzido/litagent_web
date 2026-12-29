@@ -75,6 +75,7 @@ def _read_manifest(d: Path) -> dict | None:
         "description_en": str(m.get("description_en") or "")[:500],
         # эксклюзив области: в общий каталог не попадает, виден только внутри своей области
         "exclusive": bool(m.get("exclusive")),
+        "group": bool(m.get("group")),
         "areas": [str(a)[:40] for a in (m.get("areas") or []) if isinstance(a, str)][:4],
         "free": True,
     }

@@ -1,0 +1,1 @@
+{"id": "group_ai_topics", "title": "ИИ-тематизация группы", "title_en": "AI group theming", "description": "LLM раскладывает группу по темам и предлагает названия кластеров.", "description_en": "LLM clusters the group into topics with names.", "category": "meta", "icon": "calc", "version": "1.0", "group": true, "features": ["ИИ над группой", "мост к группе", "запись в журнал"]}

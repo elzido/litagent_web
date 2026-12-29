@@ -35,13 +35,14 @@ from .areas import AreasDomain
 from .chat import ChatDomain
 from .config_web import ConfigDomain, _env_defaults, _user_cfg
 from .graph import GraphDomain
+from .groups import GroupsDomain
 from .library import LibraryDomain
 from .presets_sites import PresetsSitesDomain
 from .runs import RunsDomain
 from .usermodules import UserModulesDomain
 
 
-class WebApp(AreasDomain, ChatDomain, GraphDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain, UserModulesDomain):
+class WebApp(AreasDomain, ChatDomain, GraphDomain, GroupsDomain, LibraryDomain, RunsDomain, PresetsSitesDomain, ConfigDomain, UserModulesDomain):
     """Состояние и логика веб-API: ядро (конфиг, задачи, квоты) + доменные миксины."""
     def __init__(self, config_path: str | Path | None = None, cwd: str | Path | None = None,
                  base_config_path: str | Path | None = None):

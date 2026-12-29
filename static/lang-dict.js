@@ -5249,4 +5249,27 @@ Study design — дизайн исследований ↔ Study design
 высокий). ↔ high).
 Непоследовательность (неоднородность ↔ Inconsistency (heterogeneity
 нуклеотида. ↔ nucleotide.
-например ↔ for example`;
+например ↔ for example
+Применить модуль к группе ↔ Apply a module to the group
+Группы статей ↔ Paper groups
+группы + журнал применений модулей; выделение в графе — лассо (на компьютере) ↔ groups + module-application journal; graph selection via lasso (desktop)
+Лассо ↔ Lasso
+Выделить область рамкой и создать группу (на компьютере) ↔ Drag a frame to select an area and create a group (desktop)
+Протяните рамку вокруг статей — они станут группой ↔ Drag a frame around papers — they become a group
+В выделенной области нет статей. ↔ No papers in the selected area.
+Группа создана: ↔ Group created:
+Выберите статьи. ↔ Select papers.
+Модуль для группы ↔ Module for group
+Нет модулей, работающих с группой. ↔ No modules that work with a group.
+Групп пока нет. Выделите статьи и нажмите «Применить модуль к группе». ↔ No groups yet. Select papers and press "Apply a module to the group".
+Журнал JSON ↔ JSON journal
+Удалить группу и её журнал? ↔ Delete the group and its journal?
+Группа не передана. Откройте модуль через «Применить к группе» в библиотеке. ↔ No group passed. Open the module via "Apply to group" in the library.
+Запустить ИИ ↔ Run AI
+Записать в журнал ↔ Write to journal
+ИИ думает… ↔ AI is thinking…
+Записано в журнал группы. ↔ Written to the group journal.
+Сначала запустите ИИ. ↔ Run the AI first.
+ИИ-скрининг группы ↔ AI group screening
+ИИ-тематизация группы ↔ AI group theming
+ИИ-сводка группы ↔ AI group summary`;

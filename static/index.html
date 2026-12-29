@@ -238,6 +238,7 @@
           <button class="btn small" id="g-connect">Связать</button>
           <button class="btn small" id="g-suggest" style="display:none">Предложить связи (LLM)</button>
           <button class="btn small ghost" id="g-relayout">Пересобрать</button>
+          <button class="btn small" id="g-lasso" title="Выделить область рамкой и создать группу (на компьютере)">Лассо</button>
           <button class="btn small" id="g-topics">Темы</button>
           <span class="hint" id="g-hint" style="margin:0"></span>
         </div>
@@ -251,8 +252,13 @@
       <div style="text-align:center;margin-top:16px"><button class="btn" id="lib-more" style="display:none">Показать ещё</button></div>
       <div class="selbar" id="lib-selbar" style="display:none">
         <span class="sc" id="lib-selcount"></span>
+        <button class="btn small primary" id="lib-group-apply">Применить модуль к группе</button>
         <button class="btn small danger" id="lib-del-sel">Удалить выбранные</button>
         <button class="btn small ghost" id="lib-sel-clear">Снять выделение</button>
+      </div>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn small" id="lib-groups">Группы статей</button>
+        <span class="hint" style="margin:0">группы + журнал применений модулей; выделение в графе — лассо (на компьютере)</span>
       </div>
     </section>
 

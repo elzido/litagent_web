@@ -625,6 +625,50 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
     def site_delete(name: str, request: Request):
         return W(request).delete_site(name)
 
+    # --- группы статей: состав, журнал, применение модулей, ИИ
+    @api.get("/api/groups")
+    def groups_get(request: Request):
+        return W(request).get_groups()
+
+    @api.post("/api/groups")
+    def group_create(request: Request, data: dict = Depends(json_body)):
+        return W(request).post_group(data)
+
+    @api.get("/api/groups/{gid}")
+    def group_get(gid: str, request: Request):
+        return W(request).get_group(gid)
+
+    @api.post("/api/groups/{gid}/members")
+    def group_members(gid: str, request: Request, data: dict = Depends(json_body)):
+        return W(request).post_group_members(gid, data)
+
+    @api.post("/api/groups/{gid}/apply")
+    def group_apply(gid: str, request: Request, data: dict = Depends(json_body)):
+        return W(request).post_group_apply(gid, data)
+
+    @api.delete("/api/groups/{gid}")
+    def group_delete(gid: str, request: Request):
+        return W(request).delete_group(gid)
+
+    @api.get("/api/groups/{gid}/journal")
+    def group_journal(gid: str, request: Request):
+        j = W(request).group_journal(gid)
+        return Response(json.dumps(j, ensure_ascii=False, indent=1).encode("utf-8"),
+                        media_type="application/json; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="group-{gid}.json"'})
+
+    @api.post("/api/groups/{gid}/ai/screen")
+    def group_ai_screen(gid: str, request: Request):
+        return W(request).post_group_ai_screen(gid)
+
+    @api.post("/api/groups/{gid}/ai/topics")
+    def group_ai_topics(gid: str, request: Request):
+        return W(request).post_group_ai_topics(gid)
+
+    @api.post("/api/groups/{gid}/ai/summary")
+    def group_ai_summary(gid: str, request: Request):
+        return W(request).post_group_ai_summary(gid)
+
     # SPA-оболочка для всех путей страниц (роутинг на клиенте, без #): /, /ru, /library, /modules/<id>, …
     @api.get("/{full_path:path}", include_in_schema=False)
     def spa(full_path: str, request: Request):

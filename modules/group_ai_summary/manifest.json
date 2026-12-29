@@ -1,0 +1,1 @@
+{"id": "group_ai_summary", "title": "ИИ-сводка группы", "title_en": "AI group summary", "description": "LLM делает краткую сводку группы: общие темы, методы, выводы, пробелы.", "description_en": "LLM writes a concise summary of the group.", "category": "meta", "icon": "calc", "version": "1.0", "group": true, "features": ["ИИ над группой", "мост к группе", "запись в журнал"]}

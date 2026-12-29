@@ -69,7 +69,12 @@ const BRIDGE_KINDS = {
     pk: r.pk, title: r.title, authors: r.authors, year: r.year, doi: r.doi, sources: r.sources,
     keywords: r.keywords, tags: r.tags, abstract: r.abstract}))),
   topics: () => api("/api/library/graph").then(d => ({topics: d.topics || [], links: d.links || []})),
-  state: () => api("/api/state").then(d => ({sources: d.sources, llm: d.llm}))
+  state: () => api("/api/state").then(d => ({sources: d.sources, llm: d.llm})),
+  group: () => { if (!window.ACTIVE_GROUP) throw new Error("группа не выбрана"); return window.ACTIVE_GROUP; },
+  "ai.screen": () => api("/api/groups/" + window.ACTIVE_GROUP.id + "/ai/screen", {method: "POST", body: "{}"}),
+  "ai.topics": () => api("/api/groups/" + window.ACTIVE_GROUP.id + "/ai/topics", {method: "POST", body: "{}"}),
+  "ai.summary": () => api("/api/groups/" + window.ACTIVE_GROUP.id + "/ai/summary", {method: "POST", body: "{}"}),
+  log: p => api("/api/groups/" + window.ACTIVE_GROUP.id + "/apply", {method: "POST", body: JSON.stringify({module: (p && p.module) || "", result: p && p.result})})
 };
 window.addEventListener("message", async e => {
   const d = e.data;
@@ -79,6 +84,6 @@ window.addEventListener("message", async e => {
   const fn = BRIDGE_KINDS[d.kind];
   const reply = (ok, data, error) => e.source.postMessage({ns: "litagent-reply", id: d.id, ok, data, error}, "*");
   if (!fn) { reply(false, null, "неизвестный запрос моста"); return; }
-  try { reply(true, await fn(), null); }
+  try { reply(true, await fn(d.payload), null); }
   catch (err) { reply(false, null, err.message); }
 });

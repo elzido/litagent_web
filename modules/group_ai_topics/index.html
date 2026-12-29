@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ИИ-тематизация группы — litagent</title><style>
+:root{--bg:#12151b;--panel:#191e26;--panel2:#202733;--line:#2b3341;--line2:#384254;--text:#dce3ec;--muted:#8b96a8;--accent:#e0a437;--ok:#59c26e;--bad:#e25b5b;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:16px}header p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:900px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#1a1508;font-weight:650;padding:8px 16px;margin:6px 6px 0 0}
+button.sm{padding:5px 12px;font-size:12.5px;background:var(--panel2);color:var(--text);border-color:var(--line2)}
+.hint{color:var(--muted);font-size:12px}.err{color:var(--bad)}.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px}
+pre{white-space:pre-wrap;font:13px/1.6 var(--mono);background:var(--panel2);border-radius:8px;padding:12px}
+</style></head>
+<body><header><h1>ИИ-тематизация группы</h1><p>LLM раскладывает группу по темам и предлагает названия кластеров.</p></header>
+<main><div class="card"><span class="hint" id="ginfo">Загрузка группы…</span><br>
+<button id="run">Запустить ИИ</button><button class="sm" id="save">Записать в журнал</button></div>
+<div class="card" id="out" style="display:none"></div></main>
+<script>'use strict';
+const LA=(()=>{let n=0;const pend={};
+ window.addEventListener('message',e=>{const d=e.data;if(d&&d.ns==='litagent-reply'&&pend[d.id]){pend[d.id](d);delete pend[d.id];}});
+ const call=(kind,payload)=>new Promise(res=>{const id=++n;pend[id]=res;parent.postMessage({ns:'litagent-call',id,kind,payload},'*');});
+ const un=p=>p.then(r=>{if(!r.ok)throw new Error(r.error||'мост недоступен');return r.data;});
+ return {group:()=>un(call('group')),ai:k=>un(call('ai.'+k)),log:(result)=>un(call('log',{result}))};
+})();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let GROUP=null;
+async function loadGroup(){try{GROUP=await LA.group();$('#ginfo').textContent='Группа: '+(GROUP.title||'')+' · статей: '+GROUP.members.length;}catch(e){$('#ginfo').textContent='Группа не передана. Откройте модуль через «Применить к группе» в библиотеке.';}}
+
+let LAST=null;
+$('#run').onclick=async()=>{const o=$('#out');o.style.display='';o.innerHTML='<p class="hint">ИИ думает…</p>';
+ try{LAST=await LA.ai('topics');o.style.display='';
+   $('#out').innerHTML=d.topics.map(t=>'<div class="card"><b>'+esc(t.name)+'</b> · '+t.members.length+'<div class="hint">'+t.members.map(pk=>{const r=(GROUP.records||[]).find(x=>x.pk===pk);return esc(r?r.title:pk);}).join('<br>')+'</div></div>').join('');
+ }catch(e){o.innerHTML='<p class="err">'+esc(e.message)+'</p>';}};
+$('#save').onclick=async()=>{if(!LAST){alert('Сначала запустите ИИ.');return;}try{await LA.log({module:'group_ai_topics',result:LAST});alert('Записано в журнал группы.');}catch(e){alert(e.message);}};
+loadGroup();
+</script></body></html>

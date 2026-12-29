@@ -342,3 +342,76 @@ $("#lib-list").addEventListener("keydown",e=>{
 $("#lib-list").addEventListener("focusout",e=>{
   if(e.target.classList.contains("tag-input")&&tagInputPk){tagInputPk=null;renderLibrary();}
 });
+
+/* ---------- группы статей: применение модулей + JSON-журнал ---------- */
+window.ACTIVE_GROUP = null;
+function grpModal(title, bodyHtml) {
+  let m = $("#grp-modal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "grp-modal"; m.className = "modal-back"; m.style.display = "none";
+    m.innerHTML = '<div class="modal" style="max-width:640px;max-height:82vh;overflow-y:auto"><h3 id="grp-title"></h3><div id="grp-body"></div><div class="ma"><button class="btn" id="grp-close">Закрыть</button></div></div>';
+    document.body.append(m);
+    m.addEventListener("click", e => { if (e.target === m) m.style.display = "none"; });
+    $("#grp-close").onclick = () => m.style.display = "none";
+  }
+  $("#grp-title").textContent = title;
+  $("#grp-body").innerHTML = bodyHtml;
+  m.style.display = "flex";
+  return m;
+}
+function groupRecords(pks) {
+  return (libData.records || []).filter(r => pks.includes(r.pk));
+}
+async function openModulePicker(group) {
+  if (!modData) modData = await api("/api/modules" + (window.langQs ? langQs() : ""));
+  const list = modData.modules.filter(m => m.group);
+  const m = grpModal("Модуль для группы «" + group.title + "»",
+    list.map(x => `<div class="row" style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)">
+      <span style="flex:1;min-width:0">${esc(x.title)}</span>
+      <button class="btn small primary" data-gm="${esc(x.id)}">Открыть</button></div>`).join("")
+    || '<p class="hint">Нет модулей, работающих с группой.</p>');
+  $$("[data-gm]", m).forEach(b => b.onclick = async () => {
+    window.ACTIVE_GROUP = group;
+    const id = b.dataset.gm;
+    if (!id.startsWith("group_ai_")) {
+      try { await api("/api/groups/" + group.id + "/apply", {method: "POST", body: JSON.stringify({module: id})}); } catch (e) {}
+    }
+    m.style.display = "none";
+    showPage("modules", id);
+  });
+}
+$("#lib-group-apply").onclick = () => window.applyGroupFromPks([...libSel]);
+window.applyGroupFromPks = async (pks) => {
+  if (!pks.length) { toast("Выберите статьи.", "bad"); return; }
+  const title = (prompt("Название группы:", "Группа " + new Date().toLocaleDateString("ru")) || "Группа").trim();
+  try {
+    const r = await api("/api/groups", {method: "POST", body: JSON.stringify({title, members: pks})});
+    const g = r.group; g.records = groupRecords(pks);
+    toast("Группа создана: " + pks.length + " статей.", "ok");
+    openModulePicker(g);
+  } catch (e) { toast(e.message, "bad"); }
+};
+$("#lib-groups").onclick = async () => {
+  try {
+    const d = await api("/api/groups");
+    const m = grpModal("Группы статей", (d.groups || []).slice().reverse().map(g =>
+      `<div class="card" style="margin-bottom:10px"><b>${esc(g.title)}</b> · ${g.members.length} статей · применений: ${g.applications}
+       <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+         <button class="btn small primary" data-gopen="${esc(g.id)}">Модуль</button>
+         <button class="btn small" data-gjson="${esc(g.id)}">Журнал JSON</button>
+         <button class="btn small danger" data-gdel="${esc(g.id)}">Удалить</button>
+       </div></div>`).join("") || '<p class="hint">Групп пока нет. Выделите статьи и нажмите «Применить модуль к группе».</p>');
+    $$("[data-gopen]", m).forEach(b => b.onclick = async () => {
+      const g = (await api("/api/groups/" + b.dataset.gopen)).group;
+      g.records = groupRecords(g.members);
+      openModulePicker(g);
+    });
+    $$("[data-gjson]", m).forEach(b => b.onclick = () => { location.href = "/api/groups/" + b.dataset.gjson + "/journal"; });
+    $$("[data-gdel]", m).forEach(b => b.onclick = async () => {
+      if (!confirm("Удалить группу и её журнал?")) return;
+      await api("/api/groups/" + b.dataset.gdel, {method: "DELETE"});
+      m.style.display = "none"; $("#lib-groups").onclick();
+    });
+  } catch (e) { toast(e.message, "bad"); }
+};

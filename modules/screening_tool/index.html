@@ -549,5 +549,25 @@ document.addEventListener('keydown',ev=>{
 load();
 render();
 </script>
+
+<script>
+/* группа статей из библиотеки/графа: предзаполнение через мост родителя */
+(function(){
+  let n=0;const pend={};
+  window.addEventListener('message',e=>{const d=e.data;if(d&&d.ns==='litagent-reply'&&pend[d.id]){pend[d.id](d);delete pend[d.id];}});
+  const call=k=>new Promise(res=>{const id=++n;pend[id]=res;parent.postMessage({ns:'litagent-call',id,kind:k},'*');});
+  call('group').then(r=>{
+    if(!r.ok||!r.data||!r.data.records||!r.data.records.length)return;
+    const rows=r.data.records.map(x=>[x.title,(x.abstract||''),(x.authors||[]).join('; '),x.year||'',x.doi||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    const ta=document.querySelector('#paste')||document.querySelector('#input');
+    if(!ta)return;
+    ta.value='title,abstract,authors,year,doi\n'+rows.join('\n');
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
+    if(typeof doImport==='function')doImport(ta.value);
+    if(typeof parseInput==='function')parseInput();
+    if(typeof refresh==='function')refresh();
+  }).catch(()=>{});
+})();
+</script>
 </body>
 </html>

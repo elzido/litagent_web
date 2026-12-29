@@ -704,6 +704,8 @@ body:has(#page-search.active) #main{padding-bottom:14px}
   #areas-cards .area-card:hover{transform:scale(.92)}
   #areas-cards .area-card.center:hover{transform:scale(1)}
 }
+#g-lasso{display:none}
+@media(min-width:821px){#g-lasso{display:inline-block}}
 textarea.code{font:12.5px/1.55 var(--mono);min-height:180px}
 .b-in input,.b-in select{width:100%}
 #mod-builder .grid.g4{grid-template-columns:repeat(4,1fr)}
