@@ -105,6 +105,7 @@ function renderLibrary(){
   $("#lib-sel-all").checked=rows.length>0&&rows.every(r=>libSel.has(r.pk));
   const st=$("#lib-sel-toggle");
   if(st)st.textContent=($("#lib-sel-all").checked?"Снять все":"Выбрать все");
+  syncSelbarLabels();
   $("#lib-selbar").style.display=libSel.size?"":"none";
   $("#lib-selcount").textContent=`Выбрано: ${libSel.size}`;
   if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.</div>';return;}
@@ -249,6 +250,16 @@ $("#lib-sel-toggle").onclick=()=>{
   rows.forEach(r=>all?libSel.delete(r.pk):libSel.add(r.pk));
   renderLibrary();
 };
+/* на телефоне подписи кнопок выделения короче, чтобы панель помещалась в одну строку без скролла */
+function syncSelbarLabels(){
+  const mob=window.matchMedia("(max-width:820px)").matches;
+  const en=window.LITAGENT_LANG&&LITAGENT_LANG()==='en';
+  $("#lib-group-apply").textContent=mob?(en?"To group":"К группе"):(en?"Apply a module to the group":"Применить модуль к группе");
+  $("#lib-del-sel").textContent=mob?(en?"Delete":"Удалить"):(en?"Delete selected":"Удалить выбранные");
+  $("#lib-sel-clear").textContent=mob?(en?"Clear":"Снять"):(en?"Clear selection":"Снять выделение");
+  $("#lib-selcount").textContent=mob?String(libSel.size):(en?"Selected: ":"Выбрано: ")+libSel.size;
+}
+window.addEventListener("resize",syncSelbarLabels);
 $("#lib-del-sel").onclick=()=>doDelete([...libSel]);
 $("#lib-sel-clear").onclick=()=>{libSel.clear();renderLibrary();};
 $("#lib-list").addEventListener("click",async e=>{
