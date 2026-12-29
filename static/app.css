@@ -671,7 +671,7 @@ body:has(#page-search.active) #main{padding-bottom:14px}
   .tbl-wrap .rt{font-size:13px}
 }
 /* ---------- конструктор и магазин модулей ---------- */
-#mod-area-seg .pill{width:calc(20% - 3px)}
+#mod-area-seg .pill{width:auto;left:3px;transition:left .24s var(--ease),width .24s var(--ease)}
 #mod-area-seg button{font-size:12.5px;padding:7px 6px}
 /* области: горизонтальная лента высоких вертикальных карточек одной высоты, скролл справа-налево, вплотную */
 #areas-cards{display:flex;flex-direction:row;align-items:stretch;gap:0;overflow-x:auto;direction:rtl;

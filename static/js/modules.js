@@ -79,7 +79,6 @@ function renderModules(){
     ${(m.tags||[]).length?`<div class="mod-tags">${m.tags.slice(0,6).map(t=>`<button type="button" class="mtag" data-modtag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
     <div class="actions" style="margin-top:auto;padding-top:12px">
       <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
-      <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="Полное описание">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?"ℹ Description":"ℹ Описание"}</button>
       <span class="st mute" title="${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'module version':'версия модуля'}">v${esc(m.version)}</span>
       <span class="st ok" style="margin-left:auto">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'free':'бесплатно'}</span></div></div>`).join("");
 }
@@ -292,7 +291,9 @@ let modArea="areas";
 function setModArea(a){
   modArea=a;
   $$("#mod-area-seg button").forEach(b=>b.classList.toggle("active",b.dataset.modarea===a));
-  $("#mod-area-seg .pill").style.transform=`translateX(${["areas","catalog","builder","shop","mine"].indexOf(a)*100}%)`;
+  const act=$("#mod-area-seg button.active");
+  const pill=$("#mod-area-seg .pill");
+  if(act&&pill){pill.style.transform="none";pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";}
   $("#mod-areas").style.display=a==="areas"?"":"none";
   $("#mod-area-view").style.display="none";
   $("#modules-catalog").style.display=a==="catalog"?"":"none";
@@ -307,6 +308,10 @@ function setModArea(a){
 }
 $("#mod-area-seg").addEventListener("click",e=>{
   const b=e.target.closest("button[data-modarea]");if(b)setModArea(b.dataset.modarea);
+});
+window.addEventListener("resize",()=>{
+  const act=$("#mod-area-seg button.active"),pill=$("#mod-area-seg .pill");
+  if(act&&pill){pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";}
 });
 $("#mod-cats").addEventListener("click",e=>{
   const b=e.target.closest("[data-modcat]");if(!b)return;
