@@ -2,6 +2,8 @@
    Часть общего фронта: глобальные функции/переменные других файлов static/js доступны
    (порядок подключения задан в index.html). Правится руками, без сборщиков. */
 /* ---------- библиотека ---------- */
+const EN=()=>window.LITAGENT_LANG&&LITAGENT_LANG()==='en';
+const T=(ru,en)=>EN()?en:ru;
 async function loadLibrary(){
   // модуль «Тематические группы» просит открыть граф
   let openGraph=false;
@@ -9,7 +11,7 @@ async function loadLibrary(){
   if(openGraph&&libView!=="graph"){setLibView("graph");return;}
   const sort=$("#lib-sort")?$("#lib-sort").value:"year";
   libData=await api("/api/library?sort="+encodeURIComponent(sort));libShown=60;
-  $("#lib-root").textContent="Скачанные статьи, теги и доп. материалы";
+  $("#lib-root").textContent=T("Скачанные статьи, теги и доп. материалы","Downloaded papers, tags and supplements");
   const st=libData.stats;
   $("#lib-stats").innerHTML=
     `<div class="stat"><b>${st.pdf}</b>PDF</div><div class="stat"><b>${st.xml}</b>XML</div>
@@ -115,26 +117,26 @@ function renderLibrary(){
     const srcs=(r.sources||[]).map(s=>`<span class="src-tag">${esc(s)}</span>`).join("");
     const links=[];
     if(r.doi)links.push(`<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">DOI</a>`);
-    if(r.url)links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">страница</a>`);
+    if(r.url)links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${T("страница","page")}</a>`);
     const nSupp=(r.supp||[]).length;
     const known=r.has_supp===true, unknown=r.has_supp===null&&!!(r.pmcid||(r.supp_urls||[]).length);
-    const badge=nSupp?`<span class="st teal" title="Доп. материалы скачаны: ${nSupp}">📎 доп. ${nSupp}</span>`
-      :known?`<span class="st teal" title="У статьи есть доп. материалы (не скачаны)">📎 доп.</span>`
-      :unknown?`<span class="st mute" title="Наличие доп. материалов не проверялось">📎 ?</span>`:"";
+    const badge=nSupp?`<span class="st teal" title="${T("Доп. материалы скачаны","Supp. downloaded")}: ${nSupp}">📎 ${T("доп.","supp.")} ${nSupp}</span>`
+      :known?`<span class="st teal" title="${T("У статьи есть доп. материалы (не скачаны)","Paper has supplements (not downloaded)")}>📎 ${T("доп.","supp.")}.</span>`
+      :unknown?`<span class="st mute" title="${T("Наличие доп. материалов не проверялось","Supplement availability not checked")}">📎 ?</span>`:"";
     // любая карточка разворачивается: «доп. материалы» у статей с доп. материалами, остальным «подробнее»
-    const more=`<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ свернуть":`▼ ${nSupp||known?`доп. материалы${nSupp?` (${nSupp})`:""}`:"подробнее"}`}</button>`;
+    const more=`<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ "+T("свернуть","collapse"):`▼ ${nSupp||known?`${T("доп. материалы","supplements")}${nSupp?` (${nSupp})`:""}`:T("подробнее","details")}`}</button>`;
     const rTags=r.tags||[];
     const selTags=rTags.filter(t=>libTagSel.has(t));
-    const chip=(t,rem)=>`<span class="tagchip${libTagSel.has(t)?" sel":""}">${esc(t)}${rem?`<button type="button" data-tag-remove data-pk="${esc(r.pk)}" data-tag="${esc(t)}" title="убрать тег">×</button>`:""}</span>`;
+    const chip=(t,rem)=>`<span class="tagchip${libTagSel.has(t)?" sel":""}">${esc(t)}${rem?`<button type="button" data-tag-remove data-pk="${esc(r.pk)}" data-tag="${esc(t)}" title="${T("убрать тег","remove tag")}">×</button>`:""}</span>`;
     const tagAdd=tagInputPk===r.pk
-      ?`<input class="tag-input" data-pk="${esc(r.pk)}" placeholder="тег…" maxlength="80">`
-      :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ тег</button>`;
-    const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="Проставить теги по ключевым словам статьи">авто</button>`;
+      ?`<input class="tag-input" data-pk="${esc(r.pk)}" placeholder="${T("тег…","tag…")} maxlength="80">`
+      :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ ${T("тег","tag")}</button>`;
+    const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="${T("Проставить теги по ключевым словам статьи","Auto-tag from keywords")}">${T("авто","auto")}</button>`;
     let tagrow;
     // карточка раскрыта («доп. материалы»/«подробнее») или включён ввод тега: теги видны полностью, можно править
     if(open||tagOpen.has(r.pk)||tagInputPk===r.pk){
       tagrow=`<div class="tagrow">${rTags.map(t=>chip(t,true)).join("")}${autoTag}${tagAdd}`+
-             `${rTags.length?`<button type="button" class="tag-toggle" data-tag-toggle data-pk="${esc(r.pk)}">▲ свернуть</button>`:""}</div>`;
+             `${rTags.length?`<button type="button" class="tag-toggle" data-tag-toggle data-pk="${esc(r.pk)}">▲ ${T("свернуть","collapse")}</button>`:""}</div>`;
     }else{
       // свёрнутая карточка: только теги, выбранные сверху (подсветка); кнопок тегов нет
       tagrow=selTags.length?`<div class="tagrow"><span class="tagline">${selTags.map(t=>chip(t,false)).join("")}</span></div>`:"";
@@ -142,29 +144,29 @@ function renderLibrary(){
     const supps=(r.supp||[]).map(s=>
       `<div class="supp-item"><span class="sn" title="${esc(s.name)}">${esc(s.name)}</span>
         <span class="sz">${mb(s.size||0)}</span>
-        <a href="${fileHref(s.file)}" target="_blank" rel="noopener">открыть</a>
-        <button type="button" class="supp-del" data-supp-del data-pk="${esc(r.pk)}" data-file="${esc(s.file)}" title="удалить файл">×</button></div>`).join("");
+        <a href="${fileHref(s.file)}" target="_blank" rel="noopener">${T("открыть","open")}</a>
+        <button type="button" class="supp-del" data-supp-del data-pk="${esc(r.pk)}" data-file="${esc(s.file)}" title="${T("удалить файл","delete file")}">×</button></div>`).join("");
     const suppBlock=r.has_file?
-      `<div class="supps">${nSupp?`<div class="sh">Доп. материалы <b>${nSupp}</b></div>`+supps:`<div class="sh">Дополнительные материалы</div>`}
-        ${known?`<div class="supp-tools"><button type="button" class="btn small" data-supp-fetch data-pk="${esc(r.pk)}" title="Скачать доп. материалы автоматически (источник, PMC, Europe PMC)">↓ докачать доп. материалы</button></div>`:""}
-        ${unknown&&!nSupp?`<div class="supp-tools"><button type="button" class="btn small ghost" data-supp-check data-pk="${esc(r.pk)}" title="Проверить через Europe PMC, есть ли у статьи доп. материалы">проверить наличие</button></div>`:""}
+      `<div class="supps">${nSupp?`<div class="sh">${T("Доп. материалы","Supplements")} <b>${nSupp}</b></div>`+supps:`<div class="sh">${T("Дополнительные материалы","Supplementary materials")}</div>`}
+        ${known?`<div class="supp-tools"><button type="button" class="btn small" data-supp-fetch data-pk="${esc(r.pk)}" title="${T("Скачать доп. материалы автоматически (источник, PMC, Europe PMC)","Auto-download supplements (source, PMC, Europe PMC)")}">↓ ${T("докачать доп. материалы","download supplements")}</button></div>`:""}
+        ${unknown&&!nSupp?`<div class="supp-tools"><button type="button" class="btn small ghost" data-supp-check data-pk="${esc(r.pk)}" title="${T("Проверить через Europe PMC, есть ли у статьи доп. материалы","Check Europe PMC for supplements")}">${T("проверить наличие","check availability")}</button></div>`:""}
         ${nSupp||known?`<div class="supp-tools">
-          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="…или URL файла вручную">
-          <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="Скачать файл доп. материалов по указанному URL">+ URL</button>
+          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("…или URL файла вручную","…or a file URL manually")}>
+          <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="${T("Скачать файл доп. материалов по указанному URL","Download a supplement file by the given URL")}">+ URL</button>
         </div>`:`<div class="supp-tools">
-          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="URL файла доп. материалов (вручную)">
-          <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="Скачать файл доп. материалов по указанному URL">+ URL</button>
+          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("URL файла доп. материалов (вручную)","Supplement file URL (manual)")}>
+          <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="${T("Скачать файл доп. материалов по указанному URL","Download a supplement file by the given URL")}">+ URL</button>
         </div>`}</div>`:"";
     const tagexp=tagOpen.has(r.pk)||tagInputPk===r.pk;
     return `<div class="card${sel?" selected":""}${open?" open":""}${tagexp?" tagexp":""}" data-card="${esc(r.pk)}">
       <div class="cbody">
       <div style="display:flex;gap:10px;align-items:flex-start">
-        <input type="checkbox" class="lib-check" data-pk="${esc(r.pk)}" ${sel?"checked":""} title="выбрать для удаления">
+        <input type="checkbox" class="lib-check" data-pk="${esc(r.pk)}" ${sel?"checked":""} title="${T("выбрать для удаления","select to delete")}">
         <div style="flex:1;min-width:0"><div class="ct">${esc(r.title)}</div>
         <div class="cm">${esc((r.authors||[]).slice(0,3).join(", "))}${r.year?" · "+r.year:""}${r.venue?" · "+esc(r.venue):""}</div></div>
-        <button type="button" class="del-article" data-del-article data-pk="${esc(r.pk)}" title="удалить статью">${TRASH_SVG}</button>
+        <button type="button" class="del-article" data-del-article data-pk="${esc(r.pk)}" title="${T("удалить статью","delete paper")}">${TRASH_SVG}</button>
       </div>
-      <div class="metarow"><span class="mchips">${srcs}${badge}${r.is_oa?'<span class="st ok">OA</span>':""}${r.score!=null&&r.score!==""?`<span class="st info">оценка ${esc(Number(r.score).toFixed(0))}</span>`:""}</span>${more}</div>
+      <div class="metarow"><span class="mchips">${srcs}${badge}${r.is_oa?'<span class="st ok">OA</span>':""}${r.score!=null&&r.score!==""?`<span class="st info">${T("оценка","score")} ${esc(Number(r.score).toFixed(0))}</span>`:""}</span>${more}</div>
       ${tagrow}
       ${!open&&r.abstract?`<div class="ca">${esc(r.abstract)}</div>`:""}
       </div>

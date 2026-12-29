@@ -3165,7 +3165,6 @@ IUPAC · авто DNA/RNA · всё локально ↔ IUPAC · auto DNA/RNA �
 Неизвестные символы заменены на N в комплементе: ↔ Unknown symbols replaced with N in the complement:
 Обратный комплемент ↔ Reverse complement
 Основание ↔ Base
-Пары: A↔T (РНК: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N ↔ Pairs: A↔T (RNA: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N
 Последовательность (можно FASTA) ↔ Sequence (FASTA allowed)
 Реверс ↔ Reverse
 Состав оснований ↔ Base composition
@@ -3513,8 +3512,6 @@ x; y; размер; метка ↔ x; y; size; label
 Поправка на непрерывность (опция) ↔ Continuity correction (option)
 η² и ω² ↔ η² and ω²
 
-SE ⟷ SD ⟷ CI ⟷ дисперсия ↔ SE ↔ SD ↔ CI ↔ variance
-SE ⟷ SD ⟷ CI ⟷ дисперсия — litagent ↔ SE ↔ SD ↔ CI ↔ variance — litagent
 Пропущено строк: ↔ Skipped lines:
 Контроль; 5; 10; 2 ↔ Control; 5; 10; 2
 Лечение A; 5; 12; 2 ↔ Treatment A; 5; 12; 2
@@ -3604,7 +3601,6 @@ TPM = rate / Σrate_образца · 1e6, rate = count / length_kb ↔ TPM = ra
 FPKM = count / (lib / 1e6 · length_kb) ↔ FPKM = count / (lib / 1e6 · length_kb)
 lib — размер библиотеки ↔ lib — library size
 GC% = (G + C) / N · 100 Окно: GC% в каждой позиции i..i+окно−1, шаг сдвига ↔ GC% = (G + C) / N · 100 Window: GC% at each position i..i+window−1, shifted by step
-Пары: A↔T (РНК: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N Обратный комплемент = реверс комплемента ↔ Pairs: A↔T (RNA: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N Reverse complement = reverse of complement
 Стандартная генетическая таблица: 64 кодона Стоп-кодоны: TAA, TAG, TGA → «*» Старт: ATG → M ↔ Standard genetic table: 64 codons Stops: TAA, TAG, TGA → "*" Start: ATG → M
 ΔH = Σ(динуклеотиды) + инициация по концам ΔS(соль) = ΔS + 0.368·(N−1)·ln(…) ↔ ΔH = Σ(dinucleotides) + end initiation ΔS(salt) = ΔS + 0.368·(N−1)·ln(…)
 ΔS до соли, кал/(моль·К) ↔ ΔS before salt, cal/(mol·K)
@@ -3676,8 +3672,6 @@ z показывает, на сколько SD значение отклоняе
 стандартизация · нормальное распределение ↔ standardization · normal distribution
 Разделители: «;», табуляция или запятая. Первая строка может быть заголовком образцов. Для TPM/FPKM нужна длина каждого гена в kb (колонка или общее значение). ↔ Separators: ";", tab or comma. The first line may be a sample header. TPM/FPKM need each gene's length in kb (a column or a shared value).
 ): итог предварительный, по худшему среди оценённых. ↔ ): the overall is preliminary, worst among assessed.
-Переводы d ⟷ r ⟷ OR ⟷ logOR ⟷ f² ↔ Conversions d ↔ r ↔ OR ↔ logOR ↔ f²
-Переводы d ⟷ OR ⟷ logOR не зависят от n. Переводы d ⟷ r и f² ⟷ r используют поправку a. Знак эффекта сохраняется, кроме входа f² (всегда ≥ 0). Ничего не отправляется на сервер. ↔ d ↔ OR ↔ logOR conversions do not depend on n. d ↔ r and f² ↔ r use the correction a. The sign is preserved, except f² input (always ≥ 0). Nothing is sent to a server.
 Переводы приближённые (предполагают нормальность и равные дисперсии групп). Для мета-анализа предпочитайте исходную метрику исследования; конвертацию делайте один раз для всего набора. ↔ Conversions are approximate (assume normality and equal variances). For meta-analysis prefer the study's original metric; convert once for the whole set.
 r = d/√(d² + a), a = (n₁+n₂)²/(n₁·n₂) (равные n: a = 4) d = r·√a/√(1 − r²) (равные n: d = 2r/√(1 − r²)) logOR = d·π/√3, OR = exp(logOR), f² = d²/4 ↔ r = d/√(d² + a), a = (n₁+n₂)²/(n₁·n₂) (equal n: a = 4) d = r·√a/√(1 − r²) (equal n: d = 2r/√(1 − r²)) logOR = d·π/√3, OR = exp(logOR), f² = d²/4
 Для мета-анализа обычно используют Hedges' g (менее смещён при малых n). В разделе «Методы» укажите формулу SE(d) и источник порогов интерпретации. ↔ Meta-analyses usually use Hedges' g (less biased at small n). In Methods state the SE(d) formula and the source of interpretation thresholds.
@@ -5279,4 +5273,430 @@ Study design — дизайн исследований ↔ Study design
 Снять все ↔ Deselect all
 Группа сохранена как тема графа. ↔ Group saved as a graph topic.
 Группа: ↔ Group:
-Копировать все ↔ Copy all`;
+Копировать все ↔ Copy all
+Bland–Altman: согласие методов ↔ Bland–Altman: method agreement
+Fairness: group-метрики ↔ Fairness: group metrics
+TOST: эквивалентность различий ↔ TOST: equivalence of differences
+SROC-кривая ↔ SROC curve
+Анализ шкал ↔ Scale analysis
+Дизайн-эффект опросов ↔ Survey design effect
+Калибровка: ECE / MCE / Brier ↔ Calibration: ECE / MCE / Brier
+Калибровка ↔ Calibration
+Метрики ИИ: CI + McNemar ↔ AI metrics: CI + McNemar
+Anchor-MCID (необязательно) ↔ Anchor-MCID (optional)
+C — сравнение (необязательно) ↔ C — comparison (optional)
+O — исход (необязательно) ↔ O — outcome (optional)
+P — популяция (термины через ; или ,) ↔ P — population (terms separated by ; or ,)
+ICC (внутрикластерная корреляция) ↔ ICC (intraclass correlation)
+SD шкалы (базовая) ↔ Scale SD (baseline)
+Надёжность r (α или ICC, 0–1) ↔ Reliability r (α or ICC, 0–1)
+Граница эквивалентности Δ (SESOI) ↔ Equivalence bound Δ (SESOI)
+n (наблюдений) ↔ n (observations)
+n (размер выборки) ↔ n (sample size)
+k (число studies) ↔ k (number of studies)
+Матрица ошибок (одна модель) ↔ Confusion matrix (one model)
+Парное сравнение двух моделей (одна выборка) ↔ Paired comparison of two models (one sample)
+Минимум (a) ↔ Minimum (a)
+Максимум (b) ↔ Maximum (b)
+Медиана (m) ↔ Median (m)
+Доля p ↔ Proportion p
+Значение x ↔ Value x
+Дисперсия (SD²) ↔ Variance (SD²)
+SD (только для среднего) ↔ SD (mean only)
+p (для доли) или среднее ↔ p (for a proportion) or mean
+n, среднее, SD ↔ n, mean, SD
+Control: до (mean) ↔ Control: pre (mean)
+Control: до (SE) ↔ Control: pre (SE)
+Control: после (mean) ↔ Control: post (mean)
+Control: после (SE) ↔ Control: post (SE)
+Treatment: до (mean) ↔ Treatment: pre (mean)
+Treatment: до (SE) ↔ Treatment: pre (SE)
+Treatment: после (mean) ↔ Treatment: post (mean)
+Treatment: после (SE) ↔ Treatment: post (SE)
+Тип оценки ↔ Estimate type
+Тип исследований ↔ Study type
+Без фильтра дизайна ↔ No design filter
+Импорт JSON ↔ Import JSON
+Открыть граф ↔ Open graph
+Войти / открыть библиотеку ↔ Sign in / open library
+Да/Нет ↔ Yes/No
+Исключить (NOT) ↔ Exclude (NOT)
+Нужен вход ↔ Sign-in required
+Загрузка группы… ↔ Loading group…
+Базы ↔ Databases
+Выборка B ↔ Sample B
+Название A ↔ Name A
+Название B ↔ Name B
+Название C ↔ Name C
+«-слово» ↔ "-word"
+LLM делает краткую сводку группы: общие темы, методы, выводы, пробелы. ↔ The LLM writes a concise group summary: common themes, methods, findings, gaps.
+LLM проходит по названиям/аннотациям группы и предлагает include/exclude с причиной. ↔ The LLM goes through the group's titles/abstracts and suggests include/exclude with a reason.
+LLM раскладывает группу по темам и предлагает названия кластеров. ↔ The LLM splits the group into topics and suggests cluster names.
+Эксклюзив области ↔ Exclusive to the
+Метрики ИИ: CI accuracy/precision/recall/F1 + McNemar — litagent ↔ AI metrics: CI + McNemar — litagent
+Bland–Altman: согласие методов (bias, LoA) ↔ Bland–Altman: method agreement (bias, LoA)
+MCID / SEM / MDC: значимость изменений шкалы ↔ MCID / SEM / MDC: meaningful change of a scale
+Значимость изменений шкалы: MCID, SEM, MDC95. ↔ Meaningful change of a scale: MCID, SEM, MDC95.
+TOST: эквивалентность / несущественность различий ↔ TOST: equivalence / non-superiority of differences
+Две группы и граница ±Δ → два односторонних теста и вывод. ↔ Two groups and a ±Δ bound → two one-sided tests and a conclusion.
+Fail-safe N: Rosenthal и Orwin ↔ Fail-safe N: Rosenthal and Orwin
+Cramér's V / φ: сила связи в таблицах ↔ Cramér's V / φ: association strength in tables
+Таблица частот: строка = строка таблицы, числа через пробел/запятую ↔ Frequency table: row = table row, numbers space/comma separated
+Difference-in-Differences (2×2, агрегаты) ↔ Difference-in-Differences (2×2, aggregates)
+DiD по агрегатам → ATT, SE, ДИ. ↔ DiD from aggregates → ATT, SE, CI.
+Калибровка модели: ECE / MCE / Brier + reliability ↔ Model calibration: ECE / MCE / Brier + reliability
+Fairness: group-метрики (DP, EO, equal opportunity) ↔ Fairness: group metrics (DP, EO, equal opportunity)
+Строки «group; y; pred» (y, pred ∈ {0,1}) ↔ Rows "group; y; pred" (y, pred ∈ {0,1})
+Строки «y; p» (y ∈ {0,1}, p ∈ [0,1]) ↔ Rows "y; p" (y ∈ {0,1}, p ∈ [0,1])
+Пары «метод A; метод B» — по строке на наблюдение ↔ Pairs "method A; method B" — one per row
+b: модель1 верна, модель2 ошиблась ↔ b: model1 correct, model2 wrong
+c: модель2 верна, модель1 ошиблась ↔ c: model2 correct, model1 wrong
+Граница SBB ↔ SBB bound
+Двусторонняя ↔ Two-sided
+назад ↔ back
+Всё сохраняется локально в браузере ↔ Everything is saved locally in the browser
+Группа = название + слова/фразы. Статья попадает в группу, если найдено ↔ A group = name + words/phrases. A paper joins if any is found
+Добавьте исследования и ответьте на сигнальные вопросы каждого домена (Да / Нет / Неясно) ↔ Add studies and answer the signaling questions of each domain (Yes / No / Unclear)
+Добавьте исследования и по каждому из 6 QUIPS domains вынесите суждение о риске смещений ↔ Add studies and judge the risk of bias for each of the 6 QUIPS domains
+Добавьте исследования и по каждому из 7 доменов вынесите суждение о риске смещений ↔ Add studies and judge the risk of bias for each of the 7 domains
+Добавьте исходы (каждый исход — отдельная оценка уверенности в теле доказательств) ↔ Add outcomes (each outcome is a separate body-of-evidence certainty rating)
+Заполняйте то, что применимо: для обзорного (scoping) обзора C и S могут быть пустыми ↔ Fill in what applies: for a scoping review C and S may be empty
+ИТОГ = max(суждения доменов), порядок: Низкий < Умеренный < Высокий (как в ROBINS) ↔ OVERALL = max(domain judgments), order: Low < Moderate < High (as in ROBINS)
+ИТОГ = худший домен: Низкий < Some concerns < Высокий ↔ OVERALL = worst domain: Low < Some concerns < High
+Инициация: terminal G·C ΔH=0.1, ΔS=−2.8; A·T ΔH=2.3, ΔS=4.1 ↔ Initiation: terminal G·C ΔH=0.1, ΔS=−2.8; A·T ΔH=2.3, ΔS=4.1
+Итог = старт (4 — РКИ, 2 — обсервационные) + Σ понижений + Σ повышений, ограничение 1…4 ↔ Overall = start (4 — RCT, 2 — observational) + Σ downgrades + Σ upgrades, clamped 1…4
+Калибровка — litagent ↔ Calibration — litagent
+Критические пункты отмечены ↔ Critical items are marked
+Неоценённые домены не участвуют в итоге — заполните все 6 доменов ↔ Unassessed domains don't count toward the overall — fill all 6 domains
+Обоснование помогает при разногласиях скринеров. Всё сохраняется локально ↔ Rationale helps when screeners disagree. Everything is saved locally
+Общего балла QUADAS-2 не имеет — итог показывается как профиль по доменам ↔ QUADAS-2 has no total score — the result is shown as a per-domain profile
+Один блок = одно понятие. Синонимы внутри блока (через запятую или с новой строки) ↔ One block = one concept. Synonyms within a block (comma or new line)
+Окно: GC% в каждой позиции i..i+окно−1, шаг сдвига ↔ Window: GC% at each position i..i+window−1, step
+Отметьте пункт, когда он отражён в рукописи; в поле «Раздел/стр.» укажите, где именно ↔ Mark an item when covered in the manuscript; set the Section/page field to where
+Отношение (OR, RR, HR, IRR) ↔ Ratio (OR, RR, HR, IRR)
+Пары (y, p) → калибровка и reliability-диаграмма. ↔ (y, p) pairs → calibration and a reliability diagram.
+Поиск Cochrane/PubMed — litagent ↔ Cochrane/PubMed search — litagent
+Предложить (LLM) ↔ Suggest (LLM)
+РИСК по домену: все «Да» → Низкий · любое «Нет» → Высокий · иначе → Неясно ↔ DOMAIN RISK: all "Yes" → Low · any "No" → High · otherwise → Unclear
+Рассчитать ↔ Compute
+Синонимы перечисляйте через запятую — они попадут в черновик запроса через OR ↔ List synonyms separated by commas — they go into the draft query with OR
+Систематические обзоры / мета-анализы ↔ Systematic reviews / meta-analyses
+RCT (высокочувствительный фильтр Cochrane) ↔ RCT (Cochrane highly sensitive filter)
+Reverse complement = реверс комплемента ↔ Reverse complement = reverse of the complement
+SROC-кривая — litagent ↔ SROC curve — litagent
+Wilson CI для доли; F1 = 2TP/(2TP+FP+FN), CI — дельта-метод по мультиномиальной ковариации ↔ Wilson CI for a proportion; F1 = 2TP/(2TP+FP+FN), CI via the delta method on multinomial covariance
+d = m1−m2;  SE = √(s1²/n1 + s2²/n2)  (Уэлч) ↔ d = m1−m2;  SE = √(s1²/n1 + s2²/n2)  (Welch)
+distribution статей по тематическим группам ↔ distribution of papers across topic groups
+lib — library size образца (Σ counts) ↔ lib — sample library size (Σ counts)
+TPM  = rate / Σrate_образца · 1e6,  rate = count / length_kb ↔ TPM  = rate / Σrate_of_sample · 1e6,  rate = count / length_kb
+DEFF_кластер = 1 + (m − 1)·ICC ↔ DEFF_cluster = 1 + (m − 1)·ICC
+DEFF_веса   = 1 + CV² ↔ DEFF_weights   = 1 + CV²
+DEFF        = DEFF_кластер · DEFF_веса ↔ DEFF        = DEFF_cluster · DEFF_weights
+n_eff       = n / DEFF;   SE_дизайн = SE_простой · √DEFF ↔ n_eff       = n / DEFF;   SE_design = SE_naive · √DEFF
+SE = √(SE_Tpost² + SE_Tpre² + SE_Cpost² + SE_Cpre²)  (независимые агрегаты) ↔ SE = √(SE_Tpost² + SE_Tpre² + SE_Cpost² + SE_Cpre²)  (independent aggregates)
+Salt correction: ΔS += 0.368·(N−1)·ln([Na+], моль/л) ↔ Salt correction: ΔS += 0.368·(N−1)·ln([Na+], mol/L)
+up:   p < порог и log2FC ≥ порог FC ↔ up:   p < threshold and log2FC ≥ FC threshold
+down: p < порог и log2FC ≤ −порог FC ↔ down: p < threshold and log2FC ≤ −FC threshold
+item-total — корреляция пункта с суммой остальных (норма ≥ 0.3) ↔ item-total — correlation of an item with the sum of the rest (norm ≥ 0.3)
+(«Неприменимо» исключается из знаменателя) ↔ ("Not applicable" is excluded from the denominator)
+(с обоснованием в примечании). Общий итог — худший домен ↔ (with rationale in the note). Overall = worst domain)
+. Для PubMed можно выбрать тег поля ↔ . For PubMed you can pick a field tag
+(метка необязательна). Размер > 0 — например, объём выборки ↔ (label optional). Size > 0 — e.g. sample volume
+Стоп-кодоны: TAA, TAG, TGA → «*» ↔ Stop codons: TAA, TAG, TGA → "*"
+Старт: ATG → M ↔ Start: ATG → M
+Важно: JBI не предписывает суммарный балл и пороги — проценты и рекомендация здесь лишь условность для обзора. ↔ Note: JBI prescribes no total score or thresholds — percentages and the recommendation here are only a convention for a review.
+Всё считается локально в браузере; данные сохраняются между визитами. ↔ Everything is computed locally in the browser; data persists between visits.
+Выберите тип исследования и добавьте работы. По каждому пункту официального чеклиста JBI (русский перевод) ↔ Choose the study type and add works. For each item of the official JBI checklist (translation)
+Доля = «Да» / («Да» + «Нет» + «Неясно»). ↔ Share = "Yes" / ("Yes" + "No" + "Unclear").
+SE ⟷ SD ⟷ CI ⟷ дисперсия ↔ SE ↔ SD ↔ CI ↔ variance
+SE ⟷ SD ⟷ CI ⟷ дисперсия — litagent ↔ SE ↔ SD ↔ CI ↔ variance — litagent
+Переводы d ⟷ r ⟷ OR ⟷ logOR ⟷ f² ↔ Conversions d ↔ r ↔ OR ↔ logOR ↔ f²
+Переводы d ⟷ OR ⟷ logOR не зависят от n. Переводы d ⟷ r и f² ⟷ r используют поправку a. Знак эффекта сохраняется, кроме входа f² (всегда ≥ 0). Ничего не отправляется на сервер. ↔ d ↔ OR ↔ logOR conversions do not depend on n. d ↔ r and f² ↔ r use the correction a. The sign is preserved, except f² input (always ≥ 0). Nothing is sent to a server.
+Пары: A↔T (РНК: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N ↔ Pairs: A↔T (RNA: A↔U), G↔C, R↔Y, M↔K, S↔S, W↔W, B↔V, D↔H, N↔N
+Обратный комплемент = реверс комплемента ↔ Reverse complement = reverse of the complement
+распределение статей по тематическим группам ↔ distribution of papers across topic groups
+lib — размер библиотеки образца (Σ counts) ↔ lib — sample library size (Σ counts)
+реверс комплемента ↔ reverse of the complement
+(group, y, pred) → метрики по группам и разрывы. ↔ (group, y, pred) → per-group metrics and gaps.
+(название, аннотация, ключевые слова, теги); строка ↔ (title, abstract, keywords, tags); a line
+2×2 по агрегатам → ATT, SE, ДИ. ↔ 2×2 from aggregates → ATT, SE, CI.
+Confidence intervals метрик и парное сравнение моделей для обзоров прикладного ИИ. ↔ Confidence intervals for metrics and paired model comparison for applied AI reviews.
+Contingency table → χ², φ, V и сила связи. ↔ Contingency table → χ², φ, V and association strength.
+Кнопка «Ссылка» копирует адрес с вашими числами — удобно поделиться с соавторами. ↔ The "Link" button copies a URL with your numbers — handy for sharing with coauthors.
+Тип (ДНК/РНК) определяется автоматически по U/T ↔ Type (DNA/RNA) is determined automatically from U/T
+разница accuracy ↔ accuracy difference
+PICO → запросы для PubMed и Cochrane CENTRAL с фильтрами Cochrane (RCT / систематические обзоры). ↔ PICO → queries for PubMed and Cochrane CENTRAL with Cochrane filters (RCT / systematic reviews).
+Это МИНИМАЛЬНЫЙ байес-фактор против H0 среди широкого класса априорных распределений — реальный BF обычно больше (данные ещё сильнее против H0, чем показывает эта граница... наоборот: граница показывает, насколько МАЛО может быть свидетельство против H0). ↔ This is the MINIMUM Bayes factor against H0 across a broad class of priors — the real BF is usually larger (the data are even more against H0 than this bound shows... rather: the bound shows how LITTLE evidence against H0 there can be).
+при p < 1/e ≈ 0.368. ↔ when p < 1/e ≈ 0.368.
+при p &lt; 1/e ≈ 0.368. ↔ when p &lt; 1/e ≈ 0.368.
+ln([Na+], моль/л) ↔ ln([Na+], mol/L)
+≥70% — включить; 50–70% — обсудить; <50% — исключить. ↔ ≥70% — include; 50–70% — discuss; <50% — exclude.
+≥70% — включить; 50–70% — обсудить; &lt;50% — исключить. ↔ ≥70% — include; 50–70% — discuss; &lt;50% — exclude.
+Signaling questions — подсказки (официальные формулировки QUIPS в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official QUIPS wordings in translation): they guide the reasoning,
+Signaling questions — подсказки (официальные формулировки ROBINS-E в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official ROBINS-E wordings in translation): they guide the reasoning,
+Signaling questions — подсказки (официальные формулировки ROBINS-I в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official ROBINS-I wordings in translation): they guide the reasoning,
+но итоговое суждение по домену ставит человек. Общий итог вычисляется автоматически как худший домен. ↔ but the final domain judgment is made by a person. The overall result is computed automatically as the worst domain.
+но суждение по домену ставит человек. Общий итог вычисляется автоматически как худший домен. ↔ but the domain judgment is made by a person. The overall result is computed automatically as the worst domain.
+по домену вычисляется автоматически; при необходимости переопределите его селектором и обоснуйте в примечании. ↔ per domain is computed automatically; override it with the selector if needed and justify in the note.
+по упрощённому официальному алгоритму RoB 2; при необходимости переопределите его вручную ↔ automatically by the simplified official RoB 2 algorithm; override it manually if needed
+d > 0 — среднее группы 1 выше. Интерпретация порогов Cohen: 0.2 малый, 0.5 средний, 0.8 большой эффект. ↔ d > 0 — group 1 mean is higher. Cohen thresholds: 0.2 small, 0.5 medium, 0.8 large effect.
+d &gt; 0 — среднее группы 1 выше. Интерпретация порогов Cohen: 0.2 малый, 0.5 средний, 0.8 большой эффект. ↔ d &gt; 0 — group 1 mean is higher. Cohen thresholds: 0.2 small, 0.5 medium, 0.8 large effect.
+OR < 1 — экспозиция связана с меньшими шансами исхода, OR > 1 — с большими. Если хотя бы одна ячейка нулевая, ко всем клеткам добавляется 0.5 (поправка Haldane–Anscombe). ↔ OR < 1 — exposure is associated with lower odds of the outcome, OR > 1 — with higher. If any cell is zero, 0.5 is added to all cells (Haldane–Anscombe correction).
+OR &lt; 1 — экспозиция связана с меньшими шансами исхода, OR &gt; 1 — с большими. Если хотя бы одна ячейка нулевая, ко всем клеткам добавляется 0.5 (поправка Haldane–Anscombe). ↔ OR &lt; 1 — exposure is associated with lower odds of the outcome, OR &gt; 1 — with higher. If any cell is zero, 0.5 is added to all cells (Haldane–Anscombe correction).
+up:   p &lt; порог и log2FC ≥ порог FC ↔ up:   p &lt; threshold and log2FC ≥ FC threshold
+down: p &lt; порог и log2FC ≤ −порог FC ↔ down: p &lt; threshold and log2FC ≤ −FC threshold
+Молодые; 10; 20; 30; 40 ↔ Young; 10; 20; 30; 40
+Пожилые; 5; 15; 20; 30 ↔ Elderly; 5; 15; 20; 30
+название; TP; FP; FN; TN ↔ name; TP; FP; FN; TN
+название; x успехов; n ↔ name; x successes; n
+«No information»: если все домены НИ — итог НИ; иначе худший среди оценённых доменов с пометкой о числе НИ. ↔ "No information" (NI): if all domains are NI — overall NI; otherwise the worst among assessed domains, with a note of the NI count.
+Варианты, дающие звезду, отмечены ★. Домен «Comparability» даёт до 2 звёзд, остальные — по одной. ↔ Options that earn a star are marked ★. "Comparability" gives up to 2 stars, other domains — one each.
+Выберите дизайн: РКИ стартует с «Высокой» (4), обсервационные исследования — с «Низкой» (2). ↔ Choose the design: an RCT starts at "High" (4), observational studies — at "Low" (2).
+Высокое: 0 критических недостатков и ≤1 слабости · Умеренное: 0 критических, >1 слабости · Низкое: ровно 1 critical flaw · Critically low: >1 критического недостатка. ↔ High: 0 critical flaws and ≤1 weakness · Moderate: 0 critical, >1 weaknesses · Low: exactly 1 critical flaw · Critically low: >1 critical flaws.
+Высокое: 0 критических недостатков и ≤1 слабости · Умеренное: 0 критических, &gt;1 слабости · Низкое: ровно 1 critical flaw · Critically low: &gt;1 критического недостатка. ↔ High: 0 critical flaws and ≤1 weakness · Moderate: 0 critical, &gt;1 weaknesses · Low: exactly 1 critical flaw · Critically low: &gt;1 critical flaws.
+Для первых трёх доменов отдельно оцените applicability (озабоченность соответствием цели обзора). ↔ For the first three domains also rate applicability (concern about fit to the review objective).
+Добавьте исследования и для каждого пункта выберите формулировку, которая лучше всего описывает работу. ↔ Add studies and for each item choose the wording that best describes the work.
+Добавьте исследования и ответьте на сигнальные вопросы каждого домена. Суждение домена вычисляется ↔ Add studies and answer the signaling questions of each domain. The domain judgment is computed
+Добавьте исследования и по каждому из 6 QUIPS domains вынесите суждение о риске смещений. ↔ Add studies and judge the risk of bias for each of the 6 QUIPS domains.
+Добавьте обзоры и ответьте на 16 AMSTAR 2 items: Да / Partially yes / Нет (для пунктов 11, 12, 15 также «No meta-analysis»). ↔ Add reviews and answer the 16 AMSTAR 2 items: Yes / Partially yes / No (items 11, 12, 15 also allow "No meta-analysis").
+Если все ответы «No information» — итог «No information». Переопределения участвуют в итоге. ↔ If all answers are "No information" — the overall is "No information". Overrides count toward the overall.
+Зафиксируйте порог качества в протоколе заранее; для формального подхода используйте стандарты AHRQ (Good/Fair/Poor) по доменам. ↔ Set the quality threshold in the protocol upfront; for a formal approach use AHRQ standards (Good/Fair/Poor) per domain.
+Зафиксируйте правило включения в протоколе заранее; при пограничных случаях принимайте решение командой. ↔ Set the inclusion rule in the protocol upfront; decide borderline cases as a team.
+ИТОГ = max(суждения доменов), порядок: Низкий < Умеренный < Высокий (как в ROBINS). ↔ OVERALL = max(domain judgments), order: Low < Moderate < High (as in ROBINS).
+ИТОГ = max(суждения доменов), порядок: Низкий &lt; Умеренный &lt; Высокий (как в ROBINS). ↔ OVERALL = max(domain judgments), order: Low &lt; Moderate &lt; High (as in ROBINS).
+ИТОГ = max(суждения доменов), порядок: Низкий < Умеренный < Серьёзный < Критический. ↔ OVERALL = max(domain judgments), order: Low < Moderate < Serious < Critical.
+ИТОГ = max(суждения доменов), порядок: Низкий &lt; Умеренный &lt; Серьёзный &lt; Критический. ↔ OVERALL = max(domain judgments), order: Low &lt; Moderate &lt; Serious &lt; Critical.
+ИТОГ = худший домен: Низкий < Some concerns < Высокий. ↔ OVERALL = worst domain: Low < Some concerns < High.
+ИТОГ = худший домен: Низкий &lt; Some concerns &lt; Высокий. ↔ OVERALL = worst domain: Low &lt; Some concerns &lt; High.
+Критический недостаток = критический пункт с «Нет». Некритическая слабость = «Нет» или «Partially yes» (кроме критических «Нет»). ↔ A critical flaw = a critical item answered "No". A non-critical weakness = "No" or "Partially yes" (except critical "No").
+Левосторонняя (OR &lt; 1) ↔ Left-sided (OR &lt; 1)
+Правосторонняя (OR &gt; 1) ↔ Right-sided (OR &gt; 1)
+Оригинальная шкала не задаёт валидированных порогов по сумме звёзд — эти полосы лишь распространённая условность. ↔ The original scale sets no validated thresholds on the star sum — these bands are just a common convention.
+Парные измерения двух методов → bias, LoA, пропорциональное смещение, график. ↔ Paired measurements of two methods → bias, LoA, proportional bias, plot.
+Первой подошедшей группе статья обязана цветом и местом в графе. Ручные правки сильнее правил. ↔ A paper takes its color and place in the graph from the first matching group. Manual edits outrank rules.
+По 5 доменам понижения выберите «не снижать / −1 / −2», для обсервационных доступны 3 домена повышения. ↔ For the 5 downgrade domains choose "no downgrade / −1 / −2"; observational studies also have 3 upgrade domains.
+Повышения применяются только к обсервационным исследованиям. 4 → Высокая, 3 → Умеренная, 2 → Низкая, 1 → Very low. ↔ Upgrades apply to observational studies only. 4 → High, 3 → Moderate, 2 → Low, 1 → Very low.
+Психометрика для обзоров доказательной психологии. ↔ Psychometrics for evidence-based psychology reviews.
+Пункты 12 и 22 — дополнительные (critical appraisal), для scoping-обзора необязательны и не входят в прогресс. ↔ Items 12 and 22 are extra (critical appraisal), optional for scoping reviews and not counted in progress.
+Ранги усредняются при связях, σ учитывает поправку на связи. p считается по нормальному приближению; при n<20 в любой группе оно грубое — интерпретируйте осторожно. ↔ Ranks are averaged for ties, σ includes the tie correction. p uses the normal approximation; with n<20 in any group it is crude — interpret with care.
+Ранги усредняются при связях, σ учитывает поправку на связи. p считается по нормальному приближению; при n&lt;20 в любой группе оно грубое — интерпретируйте осторожно. ↔ Ranks are averaged for ties, σ includes the tie correction. p uses the normal approximation; with n&lt;20 in any group it is crude — interpret with care.
+Реверс: x' = min + max − x. α — внутренняя согласованность; ω — надёжность однофакторной модели; ↔ Reverse: x' = min + max − x. α is internal consistency; ω is single-factor reliability;
+Сколько нулевых studies «в ящике стола» обнулят эффект. ↔ How many null studies "in the file drawer" would zero the effect.
+Собрать запросы ↔ Build queries
+Среднее 1 ↔ Mean 1
+Среднее 2 ↔ Mean 2
+Среднее m₂ ↔ Mean m₂
+Среднее μ ↔ Mean μ
+Средний z (для Rosenthal, необяз.) ↔ Mean z (for Rosenthal, optional)
+Средний эффект d ↔ Mean effect d
+Страницы (100-105) ↔ Pages (100-105)
+Строки можно переименовывать и удалять; «прочее» — для языка публикации, года, типа текста. ↔ Rows can be renamed and deleted; "other" is for publication language, year, text type.
+Термины PICO объединяются ИЛИ внутри блока и И между блоками; в PubMed добавляются [tiab]/[mh], в CENTRAL — title/abstract keyword. ↔ PICO terms are joined by OR within a block and by AND between blocks; PubMed adds [tiab]/[mh], CENTRAL uses title/abstract keyword.
+Только CENTRAL ↔ CENTRAL only
+Только PubMed ↔ PubMed only
+Учёт кластеризации и взвешивания при пулинге опросных данных. ↔ Clustering and weighting when pooling survey data.
+Фильтр RCT — высокочувствительная стратегия Cochrane (HSSS); фильтр обзоров — по publication type и title/abstract. ↔ The RCT filter is the Cochrane highly sensitive search strategy (HSSS); the reviews filter uses publication type and title/abstract.
+Целевой (тривиальный) d для Orwin ↔ Target (trivial) d for Orwin
+Частоты — неотрицательные числа (целые для классического критерия). Если более 20% ожидаемых частот <5 или любая <1, χ²-приближение ненадёжно: для 2×2 используйте точный критерий Фишера. ↔ Counts are non-negative numbers (integers for the classical test). If more than 20% of expected counts are <5 or any is <1, the χ² approximation is unreliable: for 2×2 use Fisher's exact test.
+Частоты — неотрицательные числа (целые для классического критерия). Если более 20% ожидаемых частот &lt;5 или любая &lt;1, χ²-приближение ненадёжно: для 2×2 используйте точный критерий Фишера. ↔ Counts are non-negative numbers (integers for the classical test). If more than 20% of expected counts are &lt;5 or any is &lt;1, the χ² approximation is unreliable: for 2×2 use Fisher's exact test.
+Черновик — отправная точка: доработайте синтаксис под базу (PubMed, Scopus…) ↔ Draft — a starting point: refine the syntax for the database (PubMed, Scopus…)
+Шаблон: PRISMA 2020 (Page MJ et al., BMJ 2021;372:n71). ↔ Template: PRISMA 2020 (Page MJ et al., BMJ 2021;372:n71).
+Экспозиция + ↔ Exposure +
+Экспозиция − ↔ Exposure −
+Экспорт JSON ↔ Export JSON
+в модуле «Search query builder». ↔ in the "Search query builder" module.
+включить / исключить статьи внутри каждой темы ↔ include / exclude papers within each topic
+возможно · ↔ possible ·
+выберите ответ: Да / Нет / Неясно / Неприменимо. Доля «Да» считается только среди применимых пунктов ↔ choose an answer: Yes / No / Unclear / Not applicable. The "Yes" share counts only applicable items
+запрещает попадание. ↔ blocks matching.
+из слов ↔ from its words
+объединяются через ↔ are joined by
+итог: ↔ overall:
+любое ↔ any
+напр. 3.0 ↔ e.g. 3.0
+напр. 5 ↔ e.g. 5
+правила + ручное включение/исключение · для графа статей ↔ rules + manual include/exclude · for the paper graph
+слова с «MeSH» попадут в запрос как термины MeSH. ↔ words with "MeSH" go into the query as MeSH terms.
+эквивалентность, если оба односторонних p < α (90% ДИ внутри ±Δ) ↔ equivalence if both one-sided p < α (90% CI within ±Δ)
+эквивалентность, если оба односторонних p &lt; α (90% ДИ внутри ±Δ) ↔ equivalence if both one-sided p &lt; α (90% CI within ±Δ)
+← Каталог ↔ ← Catalog
+FASTA-заголовки (строки с «>») отбрасываются; пробелы, переносы и регистр нормализуются. ↔ FASTA headers (lines with "&gt;") are dropped; spaces, line breaks and case are normalized.
+FASTA-заголовки (строки с «&gt;») отбрасываются; пробелы, переносы и регистр нормализуются. ↔ FASTA headers (lines with "&gt;") are dropped; spaces, line breaks and case are normalized.
+(метка необязательна). Размер &gt; 0 — например, объём выборки ↔ (label optional). Size &gt; 0 — e.g. sample volume
+&lt;50%: исключить ↔ &lt;50%: exclude
+OR &lt; 1 — экспозиция связана с меньшими шансами исхода, OR &gt; 1 — с большими. Если хотя бы одна ячейка нулевая, ко всем клеткам добавляется 0.5 (поправка Холдейна–Анскомба). ↔ OR &lt; 1 — exposure is associated with lower odds of the outcome, OR &gt; 1 — with higher. If any cell is zero, 0.5 is added to all cells (Haldane–Anscombe correction).
+ориентир Rosenthal: Nfs > 5k + 10 — устойчиво к «ящику стола» ↔ Rosenthal benchmark: Nfs > 5k + 10 — robust to the file drawer
+ориентир Rosenthal: Nfs &gt; 5k + 10 — устойчиво к «ящику стола» ↔ Rosenthal benchmark: Nfs &gt; 5k + 10 — robust to the file drawer
+Сколько нулевых исследований «в ящике стола» обнулят эффект. ↔ How many null studies "in the file drawer" would zero the effect.
+Варианты, дающие звезду, отмечены ★. Домен «Сопоставимость» даёт до 2 звёзд, остальные — по одной. ↔ Options that earn a star are marked ★. The "Comparability" domain gives up to 2 stars, the others one each.
+Сигнальные вопросы — подсказки (официальные формулировки ROBINS-I в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official ROBINS-I wordings in translation): they guide the reasoning,
+Сигнальные вопросы — подсказки (официальные формулировки ROBINS-E в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official ROBINS-E wordings in translation): they guide the reasoning,
+Сигнальные вопросы — подсказки (официальные формулировки QUIPS в переводе): они направляют рассуждение, ↔ Signaling questions are prompts (official QUIPS wordings in translation): they guide the reasoning,
+Добавьте исследования и по каждому из 6 доменов QUIPS вынесите суждение о риске смещений. ↔ Add studies and judge the risk of bias for each of the 6 QUIPS domains.
+Добавьте исследования и по каждому из 7 доменов вынесите суждение о риске смещений. ↔ Add studies and judge the risk of bias for each of the 7 domains.
+Добавьте обзоры и ответьте на 16 пунктов AMSTAR 2: Да / Частично да / Нет (для пунктов 11, 12, 15 также «Нет мета-анализа»). ↔ Add reviews and answer the 16 AMSTAR 2 items: Yes / Partially yes / No (items 11, 12, 15 also allow "No meta-analysis").
+Критический недостаток = критический пункт с «Нет». Некритическая слабость = «Нет» или «Частично да» (кроме критических «Нет»). ↔ A critical flaw = a critical item answered "No". A non-critical weakness = "No" or "Partially yes" (except critical "No").
+Высокое: 0 критических недостатков и ≤1 слабости · Умеренное: 0 критических, >1 слабости · Низкое: ровно 1 критический недостаток · Критически низкое: >1 критического недостатка. ↔ High: 0 critical flaws and ≤1 weakness · Moderate: 0 critical, >1 weaknesses · Low: exactly 1 critical flaw · Critically low: >1 critical flaws.
+Высокое: 0 критических недостатков и ≤1 слабости · Умеренное: 0 критических, &gt;1 слабости · Низкое: ровно 1 критический недостаток · Критически низкое: &gt;1 критического недостатка. ↔ High: 0 critical flaws and ≤1 weakness · Moderate: 0 critical, &gt;1 weaknesses · Low: exactly 1 critical flaw · Critically low: &gt;1 critical flaws.
+Доверительные интервалы метрик и парное сравнение моделей для обзоров прикладного ИИ. ↔ Confidence intervals for metrics and paired model comparison for applied AI reviews.
+ИТОГ = худший домен: Низкий < Некоторые опасения < Высокий. ↔ OVERALL = worst domain: Low < Some concerns < High.
+ИТОГ = худший домен: Низкий &lt; Некоторые опасения &lt; Высокий. ↔ OVERALL = worst domain: Low &lt; Some concerns &lt; High.
+Если все ответы «Нет информации» — итог «Нет информации». Переопределения участвуют в итоге. ↔ If all answers are "No information" — the overall is "No information". Overrides count toward the overall.
+«Нет информации»: если все домены НИ — итог НИ; иначе худший среди оценённых доменов с пометкой о числе НИ. ↔ "No information" (NI): if all domains are NI — overall NI; otherwise the worst among assessed domains, with a note of the NI count.
+Повышения применяются только к обсервационным исследованиям. 4 → Высокая, 3 → Умеренная, 2 → Низкая, 1 → Очень низкая. ↔ Upgrades apply to observational studies only. 4 → High, 3 → Moderate, 2 → Low, 1 → Very low.
+Инициация: терминальный G·C ΔH=0.1, ΔS=−2.8; A·T ΔH=2.3, ΔS=4.1 ↔ Initiation: terminal G·C ΔH=0.1, ΔS=−2.8; A·T ΔH=2.3, ΔS=4.1
+Уоллес (≤13 нт): Tm = 2·(A+T) + 4·(G+C) ↔ Wallace (≤13 nt): Tm = 2·(A+T) + 4·(G+C)
+Солевая поправка: ΔS += 0.368·(N−1)·ln([Na+], моль/л) ↔ Salt correction: ΔS += 0.368·(N−1)·ln([Na+], mol/L)
+Поддерживаются IUPAC-коды вырожденности: R,Y,M,K,S,W,B,D,H,V,N. ↔ IUPAC degeneracy codes are supported: R,Y,M,K,S,W,B,D,H,V,N.
+Таблица сопряжённости → χ², φ, V и сила связи. ↔ Contingency table → χ², φ, V and association strength.
+k (число исследований) ↔ k (number of studies)
+Для первых трёх доменов отдельно оцените применимость (озабоченность соответствием цели обзора). ↔ For the first three domains also rate applicability (concern about fit to the review objective).
+Ссылка: Aromataris E, Munn Z (ред.). JBI Manual for Evidence Synthesis, 2024; критические чеклисты JBI. ↔ Reference: Aromataris E, Munn Z (eds.). JBI Manual for Evidence Synthesis, 2024; JBI critical appraisal checklists.
+Ссылка: Sterne JAC et al. RoB 2: a revised tool for assessing risk of bias in randomised trials. BMJ 2019;366:l4898. Оценивайте риск смещений для конкретного исхода и сравнения. ↔ Reference: Sterne JAC et al. RoB 2: a revised tool for assessing risk of bias in randomised trials. BMJ 2019;366:l4898. Assess risk of bias for a specific outcome and comparison.
+в модуле «Конструктор поисковых запросов». ↔ in the "Search query builder" module.
+Некорректные пороги: нужно |log2FC| > 0 и 0 < p < 1 ↔ Invalid thresholds: need |log2FC| > 0 and 0 < p < 1
+Пропущено строк:  ↔ Skipped rows: 
+— нужны числа x, y и размер > 0. ↔ — need numbers x, y and size > 0.
+— нужны эффект и границы ДИ (hi ≥ lo). ↔ — need the effect and CI bounds (hi ≥ lo).
+— некорректные числа или ДИ. ↔ — invalid numbers or CI.
+— нужны корректные счётчики (0 ≤ события ≤ n, n > 0). ↔ — need valid counts (0 ≤ events ≤ n, n > 0).
+Каждая строка — два числа. ↔ Each row — two numbers.
+Заметная связь разности со средним — возможно пропорциональное смещение; рассмотрите регрессионные LoA. ↔ Noticeable association of the difference with the mean — possible proportional bias; consider regression-based LoA.
+Пропорциональное смещение не выражено. ↔ Proportional bias is not present.
+Каждая строка: y ∈ {0,1}, p ∈ [0,1]. ↔ Each row: y ∈ {0,1}, p ∈ [0,1].
+Каждая строка: group; y; pred. ↔ Each row: group; y; pred.
+y и pred ∈ {0,1}. ↔ y and pred ∈ {0,1}.
+Таблица неровная или есть отрицательные/нечисловые. ↔ The table is ragged or has negative/non-numeric values.
+Сумма частот >0. ↔ Sum of counts > 0.
+Rosenthal Nfs выше порога 5k+10 — эффект устойчив к неопубликованным нулевым. ↔ Rosenthal Nfs is above the 5k+10 benchmark — the effect is robust to unpublished nulls.
+Rosenthal Nfs ниже порога 5k+10 — возможна уязвимость к «ящику стола». ↔ Rosenthal Nfs is below the 5k+10 benchmark — the file-drawer concern applies.
+n<20 хотя бы в одной группе: нормальное приближение грубое — для малых выборок используйте точный критерий ↔ n<20 in at least one group: the normal approximation is crude — for small samples use the exact test
+Надёжность r в [0,1]. ↔ Reliability r must be in [0,1].
+Эквивалентность подтверждена: оба односторонних p < α, 90% ДИ внутри ±Δ. ↔ Equivalence demonstrated: both one-sided p < α, 90% CI within ±Δ.
+Эквивалентность НЕ подтверждена на этой границе Δ. ↔ Equivalence NOT demonstrated at this Δ bound.
+The overall rating appears once all 16 пунктов. ↔ The overall rating appears once all 16 items are answered.
+Reliability is low (α<0.6): пересмотрите пункты. ↔ Reliability is low (α<0.6): revise the items.
+Need at least 10 пар. ↔ Need at least 10 pairs.
+Need at least 2 строки. ↔ Need at least 2 rows.
+Need at least 4 строки. ↔ Need at least 4 rows.
+Нужно минимум 4 строки. ↔ Need at least 4 rows.
+Малая выборка (n < 30): интервал опирается на предположение о приблизительной нормальности данных. ↔ Small sample (n < 30): the interval relies on approximate normality of the data.
+Малая выборка (n < 30): ДИ среднего опирается на предположение о приблизительной нормальности данных. ↔ Small sample (n < 30): the mean CI relies on approximate normality of the data.
+Малая выборка (n<15): приближения Hozo грубые, интерпретируйте осторожно. ↔ Small sample (n<15): the Hozo approximations are crude — interpret with care.
+Малая выборка (n < 30): пересчёт из ДИ чувствителен к тому, какое распределение использовали авторы (t или z). ↔ Small sample (n < 30): the CI back-conversion is sensitive to which distribution the authors used (t or z).
+Малая выборка (n<30): t-тест чувствителен к ненормальности данных — проверьте распределение или используйте Манна–Уитни. ↔ Small sample (n<30): the t-test is sensitive to non-normality — check the distribution or use Mann–Whitney.
+SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16]  (Hozo et al., 2005; при n≤15) ↔ SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16]  (Hozo et al., 2005; for n≤15)
+mean ≈ (a + 2m + b)/4  (Hozo/Luo; при 15<n≤70 близко к медиане) ↔ mean ≈ (a + 2m + b)/4  (Hozo/Luo; for 15<n≤70 close to the median)
+Дубликатов не найдено — все  ↔ No duplicates found — all 
+записей уникальны. ↔ records are unique.
+Отброшено p вне (0; 0.05]:  ↔ Dropped p outside (0; 0.05]: 
+— p-curve использует только значимые. ↔ — p-curve uses only significant ones.
+ячеек <5 ↔ cells <5
+, есть <1 ↔ , some <1
+χ²-приближение ненадёжно. Для 2×2 используйте точный критерий Фишера ↔ the χ² approximation is unreliable. For 2×2 use Fisher's exact test
+Мало диссонантных пар (n<25): используйте точное p, χ²-приближение ненадёжно ↔ Few discordant pairs (n<25): use the exact p; the χ² approximation is unreliable
+FASTA-заголовки отбрасываются, пробелы и переносы убираются, регистр нормализуется. ↔ FASTA headers are dropped; spaces and line breaks are removed, case is normalized.
+Допустимы только A, C, G, T. ↔ Only A, C, G, T are allowed.
+Уоллес применим к праймерам ≤13 нт; nearest-neighbor — от 2 нт. ↔ Wallace applies to primers ≤13 nt; nearest-neighbor — from 2 nt.
+Tm Уоллес:  ↔ Tm Wallace: 
+нечисловые или разной длины ↔ non-numeric or of differing lengths
+метод_A ↔ Method A
+метод_B ↔ Method B
+разность ↔ difference
+наклон ↔ slope
+SD_разностей ↔ SD of differences
+LoA_верхн ↔ LoA upper
+LoA_нижн ↔ LoA lower
+DEFF_кластер ↔ DEFF_cluster
+DEFF_веса ↔ DEFF_weights
+SE_дизайн ↔ SE_design
+SE_простой ↔ SE_naive
+n_эффективный ↔ n_eff
+множитель_SE ↔ SE_multiplier
+ДИ_верхн ↔ CI_upper
+ДИ_нижн ↔ CI_lower
+бин_верхн ↔ bin_upper
+бин_нижн ↔ bin_lower
+доля_отбора ↔ selection rate
+точность ↔ accuracy
+уверенность ↔ confidence
+доли ↔ proportions
+база ↔ database
+запрос ↔ query
+реверс ↔ reverse
+пункт ↔ item
+слабая ↔ weak
+сильная ↔ strong
+пренебрежимая ↔ negligible
+интерпретация ↔ interpretation
+% ДИ ↔ % CI
+Отношение [ ↔ Ratio [
+Эффект [ ↔ Effect [
+риск смещения ↔ risk of bias
+Низкий: {n} · Высокий: {n} · Неясно: {n} ↔ Low: {n} · High: {n} · Unclear: {n}
+· не оценено: {n} ↔ · unassessed: {n}
+вручную: {} ↔ manual: {}
+Группа: {} · {} статей ↔ Group: {} · {} papers
+· статей: ↔ · papers:
+· связей: ↔ · ties:
+Тема ↔ Topic
+Темы × источники ↔ Topics × sources
+Пересечения тем ↔ Topic overlaps
+без года ↔ no year
+Сводка по темам ↔ Topic summary
+Создайте их в модуле «Тематические группы» или в графе библиотеки (кнопка «🎨 Темы»). ↔ Create them in the "Topic groups" module or in the library graph (the "🎨 Topics" button).
+Групп нет — создайте первую. ↔ No groups yet — create the first one.
+Ничего не нашлось вне этой группы. ↔ Nothing was found outside this group.
+(меняются в конфиге) ↔ (changed in the config page)
+Заметки для модели: ↔ Notes for the model:
+сообщ. · ↔ msgs ·
+· найдено: ↔ · found:
+» сохранён ↔ » saved
+и включён ↔ and enabled
+Занято {} из {} · ↔ Used {} of {} ·
+занято {} · квота {} ↔ used {} · quota {}
+повторов {n} ↔ retries {n}
+доп. {n} ↔ supp. {n}
+только PDF ↔ PDF only
+группа не выбрана ↔ no group selected
+не найден ↔ not found
+проверяю… ↔ checking…
+качаю… ↔ downloading…
+Группа создана: {n} статей. ↔ Group created: {n} papers.
+URL must start with http:// или https:// ↔ URL must start with http:// or https://
+Вставьте URL supplement file. ↔ Paste the supplement file URL.
+текст ↔ text
+LLM: эвристика ↔ LLM: heuristic
+Сначала рассчитайте. ↔ Compute first.
+пара ↔ pair
+пары ↔ pairs
+Группы ↔ Groups
+Показать все темы ↔ Show all topics
+Итог появляется после заполнения всех 16 пунктов. ↔ The overall rating appears once all 16 items are answered.
+Итог появится после заполнения всех 16 пунктов. ↔ The overall rating appears once all 16 items are answered.
+показаны первые 300 из ↔ showing first 300 of
+Столбец {n} ↔ Column {n}
+мой ↔ mine
+URL должен начинаться с http:// или https:// ↔ URL must start with http:// or https://
+Вставьте URL файла доп. материалов. ↔ Paste the supplement file URL.
+Малая выборка (n < 20 в группе): нормальное приближение для ДИ(d) грубое, интерпретируйте осторожно. ↔ Small sample (n < 20 in a group): the normal approximation for CI(d) is crude — interpret with care.
+Мало успехов или неудач (< 5): нормальное приближение (Wald) ненадёжно. ↔ Few successes or failures (< 5): the normal (Wald) approximation is unreliable.
+Надёжность низкая (α<0.6): пересмотрите пункты. ↔ Reliability is low (α<0.6): revise the items.
+Нужно минимум 10 пар. ↔ Need at least 10 pairs.
+Нужно минимум 2 строки. ↔ Need at least 2 rows.
+Сначала соберите запросы. ↔ Build queries first.
+Целевой d должен быть между 0 и |d̄|. ↔ Target d must be between 0 and |d̄|.
+б/г ↔ n/a
+мост недоступен ↔ bridge unavailable
+не применимо (>13 нт) ↔ not applicable (>13 nt)
+{n} записей ↔ {n} records
+· {} статей ↔ · {} papers
+alpha_без_пункта ↔ alpha_without_item
+разрыв ↔ gap
+Р/П ↔ App
+— проверьте формат и диапазон p (0; 1]. ↔ — check the format and the p range (0; 1].
+— некорректные числа или p вне (0; 1]. ↔ — invalid numbers or p outside (0; 1].
+— некорректные числа или размер ≤ 0. ↔ — invalid numbers or size ≤ 0.
+Низкий: ↔ Low:
+Высокий: ↔ High:
+Неясно: ↔ Unclear:`;
