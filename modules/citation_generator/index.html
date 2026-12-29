@@ -207,5 +207,33 @@ document.querySelectorAll('.left input,.left textarea,.left select').forEach(el=
 loadGeneric();render();
 
 </script>
+
+<script>
+/* режим группы: ссылки для всех статей группы через мост родителя */
+(function(){
+  let n=0;const pend={};
+  window.addEventListener('message',e=>{const d=e.data;if(d&&d.ns==='litagent-reply'&&pend[d.id]){pend[d.id](d);delete pend[d.id];}});
+  const call=k=>new Promise(res=>{const id=++n;pend[id]=res;parent.postMessage({ns:'litagent-call',id,kind:k},'*');});
+  call('group').then(r=>{
+    if(!r.ok||!r.data||!r.data.records||!r.data.records.length)return;
+    const recs=r.data.records;
+    document.querySelector('.left').style.display='none';
+    const F={gost:formatGost,apa:formatApa,vancouver:formatVancouver,bibtex:formatBibtex};
+    const toF=x=>({authors:(x.authors||[]).join('\n'),title:x.title||'',journal:x.venue||'',year:x.year||'',volume:'',issue:'',pages:'',doi:x.doi||''});
+    const box=document.querySelector('#out');
+    box.innerHTML='<div class="card"><h3>Группа: '+esc(r.data.title||'')+' · '+recs.length+' статей</h3>'+
+      '<select id="gfmt"><option value="gost">ГОСТ Р 7.0.5-2008</option><option value="apa">APA 7</option><option value="vancouver">Vancouver</option><option value="bibtex">BibTeX</option></select> '+
+      '<button class="sm" id="gcopy">Копировать все</button> <button class="sm" id="gdl">Скачать .txt</button>'+
+      '<div id="glist" style="margin-top:10px"></div></div>';
+    const renderG=()=>{const k=document.querySelector('#gfmt').value;
+      const texts=recs.map(x=>F[k](toF(x)));
+      document.querySelector('#glist').innerHTML=texts.map(t=>'<div class="formula" style="color:var(--text);white-space:pre-wrap;margin-bottom:8px">'+esc(t)+'</div>').join('');
+      document.querySelector('#gcopy').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(texts.join('\n\n'));};
+      document.querySelector('#gdl').onclick=()=>download('citations_'+k+'.txt',texts.join('\n\n'),'text/plain');
+    };
+    document.querySelector('#gfmt').onchange=renderG; renderG();
+  }).catch(()=>{});
+})();
+</script>
 </body>
 </html>

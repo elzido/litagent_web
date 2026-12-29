@@ -5272,4 +5272,11 @@ Study design — дизайн исследований ↔ Study design
 Сначала запустите ИИ. ↔ Run the AI first.
 ИИ-скрининг группы ↔ AI group screening
 ИИ-тематизация группы ↔ AI group theming
-ИИ-сводка группы ↔ AI group summary`;
+ИИ-сводка группы ↔ AI group summary
+Как тема графа ↔ As a graph topic
+В группу статей ↔ To paper group
+Выбрать все ↔ Select all
+Снять все ↔ Deselect all
+Группа сохранена как тема графа. ↔ Group saved as a graph topic.
+Группа: ↔ Group:
+Копировать все ↔ Copy all`;

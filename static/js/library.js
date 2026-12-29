@@ -103,6 +103,8 @@ function renderLibrary(){
   $("#lib-count").textContent=cnt;
   $("#lib-more").style.display=rows.length>libShown?"":"none";
   $("#lib-sel-all").checked=rows.length>0&&rows.every(r=>libSel.has(r.pk));
+  const st=$("#lib-sel-toggle");
+  if(st)st.textContent=($("#lib-sel-all").checked?"Снять все":"Выбрать все");
   $("#lib-selbar").style.display=libSel.size?"":"none";
   $("#lib-selcount").textContent=`Выбрано: ${libSel.size}`;
   if(!rows.length){$("#lib-list").innerHTML='<div class="empty" style="grid-column:1/-1">Пока пусто. Запустите поиск — скачанные статьи появятся здесь.</div>';return;}
@@ -241,6 +243,12 @@ $("#lib-sel-all").addEventListener("change",e=>{
   libFiltered().forEach(r=>e.target.checked?libSel.add(r.pk):libSel.delete(r.pk));
   renderLibrary();
 });
+$("#lib-sel-toggle").onclick=()=>{
+  const rows=libFiltered();
+  const all=rows.length>0&&rows.every(r=>libSel.has(r.pk));
+  rows.forEach(r=>all?libSel.delete(r.pk):libSel.add(r.pk));
+  renderLibrary();
+};
 $("#lib-del-sel").onclick=()=>doDelete([...libSel]);
 $("#lib-sel-clear").onclick=()=>{libSel.clear();renderLibrary();};
 $("#lib-list").addEventListener("click",async e=>{
@@ -382,14 +390,29 @@ async function openModulePicker(group) {
   });
 }
 $("#lib-group-apply").onclick = () => window.applyGroupFromPks([...libSel]);
-window.applyGroupFromPks = async (pks) => {
+window.applyGroupFromPks = async (pks, presetTitle) => {
   if (!pks.length) { toast("Выберите статьи.", "bad"); return; }
-  const title = (prompt("Название группы:", "Группа " + new Date().toLocaleDateString("ru")) || "Группа").trim();
+  const title = (presetTitle || prompt("Название группы:", "Группа " + new Date().toLocaleDateString("ru")) || "Группа").trim();
   try {
     const r = await api("/api/groups", {method: "POST", body: JSON.stringify({title, members: pks})});
     const g = r.group; g.records = groupRecords(pks);
     toast("Группа создана: " + pks.length + " статей.", "ok");
     openModulePicker(g);
+  } catch (e) { toast(e.message, "bad"); }
+};
+/* тематическая группа графа → группа статей */
+window.groupFromTopic = (topic) => {
+  const pks = (libData.records || []).filter(r => topicMatch(r, topic)).map(r => r.pk);
+  window.applyGroupFromPks(pks, topic.name);
+};
+/* группа статей → тематическая группа графа (ручные участники) */
+window.groupAsTopic = async (group) => {
+  try {
+    const cur = await api("/api/library/graph");
+    const topics = cur.topics || [];
+    topics.push({id: "t" + Date.now().toString(36), name: group.title, color: "#7fd4c1", terms: [], include: group.members, exclude: []});
+    await api("/api/library/graph/topics", {method: "POST", body: JSON.stringify({topics})});
+    toast("Группа сохранена как тема графа.", "ok");
   } catch (e) { toast(e.message, "bad"); }
 };
 $("#lib-groups").onclick = async () => {
@@ -400,6 +423,7 @@ $("#lib-groups").onclick = async () => {
        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
          <button class="btn small primary" data-gopen="${esc(g.id)}">Модуль</button>
          <button class="btn small" data-gjson="${esc(g.id)}">Журнал JSON</button>
+         <button class="btn small" data-gtopic="${esc(g.id)}">Как тема графа</button>
          <button class="btn small danger" data-gdel="${esc(g.id)}">Удалить</button>
        </div></div>`).join("") || '<p class="hint">Групп пока нет. Выделите статьи и нажмите «Применить модуль к группе».</p>');
     $$("[data-gopen]", m).forEach(b => b.onclick = async () => {
@@ -408,6 +432,10 @@ $("#lib-groups").onclick = async () => {
       openModulePicker(g);
     });
     $$("[data-gjson]", m).forEach(b => b.onclick = () => { location.href = "/api/groups/" + b.dataset.gjson + "/journal"; });
+    $$("[data-gtopic]", m).forEach(b => b.onclick = async () => {
+      const g = (await api("/api/groups/" + b.dataset.gtopic)).group;
+      await window.groupAsTopic(g);
+    });
     $$("[data-gdel]", m).forEach(b => b.onclick = async () => {
       if (!confirm("Удалить группу и её журнал?")) return;
       await api("/api/groups/" + b.dataset.gdel, {method: "DELETE"});

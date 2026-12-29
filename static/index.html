@@ -213,9 +213,10 @@
         <button type="button" data-libview="graph">Граф</button>
       </div>
       <div class="toolbar" style="margin-bottom:16px">
+        <button class="btn small" id="lib-groups">Группы статей</button>
         <button class="btn small" id="lib-clear-cache">Очистить HTTP-кэш</button>
         <button class="btn small" id="lib-autotags" title="Проставить теги по ключевым словам всем статьям без тегов">Авто-теги немеченым</button>
-        <span class="hint" style="margin:0">кэш ответов источников (.http_cache) — после очистки повторные запросы снова идут в сеть; статьи и запуски не трогаются</span>
+        <span class="hint" style="margin:0">группы + журнал применений модулей; выделение в графе — лассо (на компьютере)</span>
       </div>
       <div class="toolbar">
         <input type="text" id="lib-q" placeholder="Фильтр: название, автор, DOI, тег…">
@@ -229,6 +230,7 @@
         <button class="btn small ghost" id="lib-citations" title="Загрузить число цитирований из OpenAlex для статей, где оно неизвестно (по DOI)">цитирования</button>
         <label class="hint" style="display:flex;align-items:center;gap:7px;margin:0;cursor:pointer;font-size:13px">
           <input type="checkbox" id="lib-sel-all" class="lib-check" style="margin-top:0"> выбрать все</label>
+        <button class="btn small" id="lib-sel-toggle">Выбрать все</button>
         <span class="hint" id="lib-count" style="margin:0"></span>
       </div>
       <div class="chips" id="lib-tags"></div>
@@ -255,10 +257,6 @@
         <button class="btn small primary" id="lib-group-apply">Применить модуль к группе</button>
         <button class="btn small danger" id="lib-del-sel">Удалить выбранные</button>
         <button class="btn small ghost" id="lib-sel-clear">Снять выделение</button>
-      </div>
-      <div class="toolbar" style="margin-top:10px">
-        <button class="btn small" id="lib-groups">Группы статей</button>
-        <span class="hint" style="margin:0">группы + журнал применений модулей; выделение в графе — лассо (на компьютере)</span>
       </div>
     </section>
 

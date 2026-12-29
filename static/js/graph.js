@@ -309,7 +309,7 @@ function gRenderTopics(){
     <p class="hint" style="margin:0 0 10px">Группа = название + слова/фразы (по одной на строку): статья попадает в группу, если найдено любое из них; строка «-слово» запрещает попадание. Ищется в названии, аннотации, ключевых словах и тегах. Статьи группы красятся в её цвет и стягиваются вместе; первая подошедшая группа — главная. Вручную добавить/исключить статью можно в её панели (кнопки «＋ в тему» / «✕ из темы»). Группы хранятся у вас на сервере.</p>
     ${G.topics.map((t,i)=>`<div class="sg-row"><span>${dot(t.color||G_PALETTE[i%G_PALETTE.length])}${esc(t.name)} <span class="hint">· статей: ${cnt(t)}</span></span>
       <span class="why">${esc((t.terms||[]).join(", "))||"только ручные статьи"}</span>
-      <button class="btn small" data-te="${i}">Изменить</button><button class="btn small danger" data-td="${i}">Удалить</button></div>`).join("")||'<div class="hint">Групп пока нет — создайте первую или предложите через LLM.</div>'}
+      <button class="btn small" data-te="${i}">Изменить</button><button class="btn small" data-tg="${i}">В группу статей</button><button class="btn small danger" data-td="${i}">Удалить</button></div>`).join("")||'<div class="hint">Групп пока нет — создайте первую или предложите через LLM.</div>'}
     ${e?`<div class="probe-out" style="margin-top:12px">
       <div class="grid g2">
         <label class="field"><span class="fname">Название группы</span><input type="text" id="gt-name" maxlength="60" value="${esc(e.name||"")}" placeholder="например: графовые нейросети"></label>
@@ -325,6 +325,7 @@ function gRenderTopics(){
       <div class="launch"><button class="btn small primary" id="gt-all">Добавить все</button><button class="btn small ghost" id="gt-dhide">Скрыть</button></div></div>`:""}
   </div>`;
   box.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{G.topicEdit=JSON.parse(JSON.stringify(G.topics[+b.dataset.te]));gRenderTopics();});
+  box.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{window.groupFromTopic(G.topics[+b.dataset.tg]);});
   box.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{
     const t=G.topics[+b.dataset.td];if(!t)return;
     if(!await confirmBox("Удалить группу?",`Группа «${t.name}» будет удалена. Статьи и связи не затрагиваются.`))return;
