@@ -31,7 +31,7 @@ async function loadGroup(){try{GROUP=await LA.group();$('#ginfo').textContent='�
 
 let LAST=null;
 $('#run').onclick=async()=>{const o=$('#out');o.style.display='';o.innerHTML='<p class="hint">ИИ думает…</p>';
- try{LAST=await LA.ai('topics');o.style.display='';
+ try{const d=LAST=await LA.ai('topics');o.style.display='';
    $('#out').innerHTML=d.topics.map(t=>'<div class="card"><b>'+esc(t.name)+'</b> · '+t.members.length+'<div class="hint">'+t.members.map(pk=>{const r=(GROUP.records||[]).find(x=>x.pk===pk);return esc(r?r.title:pk);}).join('<br>')+'</div></div>').join('');
  }catch(e){o.innerHTML='<p class="err">'+esc(e.message)+'</p>';}};
 $('#save').onclick=async()=>{if(!LAST){alert('Сначала запустите ИИ.');return;}try{await LA.log({module:'group_ai_topics',result:LAST});alert('Записано в журнал группы.');}catch(e){alert(e.message);}};

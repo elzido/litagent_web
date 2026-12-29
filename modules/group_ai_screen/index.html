@@ -31,7 +31,7 @@ async function loadGroup(){try{GROUP=await LA.group();$('#ginfo').textContent='�
 
 let LAST=null;
 $('#run').onclick=async()=>{const o=$('#out');o.style.display='';o.innerHTML='<p class="hint">ИИ думает…</p>';
- try{LAST=await LA.ai('screen');o.style.display='';
+ try{const d=LAST=await LA.ai('screen');o.style.display='';
    $('#out').innerHTML='<table><thead><tr><th>Статья</th><th>Решение</th><th>Причина</th></tr></thead><tbody>'+
      d.decisions.map(x=>{const t=(GROUP.records||[]).find(r=>r.pk===x.pk);return '<tr><td>'+esc(t?t.title:x.pk)+'</td><td class="'+(x.decision==='include'?'ok':'err')+'">'+esc(x.decision)+'</td><td>'+esc(x.reason)+'</td></tr>';}).join('')+'</tbody></table>';
  }catch(e){o.innerHTML='<p class="err">'+esc(e.message)+'</p>';}};
