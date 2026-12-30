@@ -321,12 +321,13 @@ let modReturn=null;
 let modArea="areas";
 let pillRaf=0;
 function syncModPill(tries){
+  if(tries===undefined)tries=30;
   const act=$("#mod-area-seg button.active"),pill=$("#mod-area-seg .pill");
   if(!act||!pill)return;
   if(!act.offsetWidth&&tries>0){cancelAnimationFrame(pillRaf);pillRaf=requestAnimationFrame(()=>syncModPill(tries-1));return;}
   pill.style.transform="none";pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";
 }
-window.syncModPill=()=>syncModPill(30);
+/* window.syncModPill — это и есть функция выше (глобальная декларация); обёрткой не перекрывать! */
 window.syncHoneyOnShow=syncHoneyOnShow;
 function setModArea(a){
   modArea=a;
@@ -341,7 +342,7 @@ function setModArea(a){
   $("#module-view").style.display="none";
   if(a==="areas"){ensureAreas();syncModPill(30);}
   if(a==="catalog"){
-    if(!modData){catalogLoading();fetchCatalog().then(()=>{syncHoneyOnShow();},()=>renderModules());}
+    if(!modData){catalogLoading();fetchCatalog().then(syncHoneyOnShow,()=>catalogFailed());}
     else syncHoneyOnShow();   // соты могли считаться скрытыми — пересчёт после показа
   }
   if(a==="builder")initBuilder();
@@ -351,6 +352,11 @@ function setModArea(a){
 function catalogLoading(){
   const en=window.LITAGENT_LANG&&LITAGENT_LANG()==="en";
   $("#mod-list").innerHTML=`<div class="hint" style="grid-column:1/-1;padding:14px">${en?"Loading catalog…":"Загружаю каталог…"}</div>`;
+}
+function catalogFailed(){
+  const en=window.LITAGENT_LANG&&LITAGENT_LANG()==="en";
+  $("#mod-list").innerHTML=`<div class="empty" style="grid-column:1/-1">${en?"Could not load catalog. ":"Не удалось загрузить каталог. "}<button class="btn small" id="catalog-retry">${en?"Retry":"Повторить"}</button></div>`;
+  const b=$("#catalog-retry");if(b)b.onclick=()=>{catalogLoading();fetchCatalog().then(syncHoneyOnShow,()=>catalogFailed());};
 }
 /* соты в скрытом контейнере получают нулевой размер — пересобираем после показа вкладки */
 function syncHoneyOnShow(){
