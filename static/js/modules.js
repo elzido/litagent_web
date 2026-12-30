@@ -29,6 +29,12 @@ function frameGo(url){
   const fr=$("#mod-frame");
   try{fr.contentWindow.location.replace(url);}catch(e){fr.src=url;}
 }
+/* встроенный модуль: своя ссылка «Каталог модулей» не нужна — в шапке SPA уже есть одна сверху */
+$("#mod-frame").addEventListener("load",()=>{
+  try{const d=$("#mod-frame").contentDocument;
+    if(d)d.querySelectorAll("header a.back").forEach(a=>a.remove());
+  }catch(e){}
+});
 async function loadModules(arg){
   if(!arg&&!window.AREAS_DATA){
     // телефон: показываем области сразу, не дожидаясь каталога (иначе виден «мигающий» каталог/соты)
@@ -84,6 +90,7 @@ function renderModules(){
     ${(m.tags||[]).length?`<div class="mod-tags">${m.tags.slice(0,6).map(t=>`<button type="button" class="mtag" data-modtag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
     <div class="actions" style="margin-top:auto;padding-top:12px">
       <button class="btn small primary" data-open-mod="${esc(m.id)}">Открыть</button>
+      <button class="btn small ghost" data-mod-info="${esc(m.id)}" title="${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'full description':'полное описание'}">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?"Description":"Описание"}</button>
       <span class="st mute" title="${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'module version':'версия модуля'}">v${esc(m.version)}</span>
       <span class="st ok" style="margin-left:auto">${(window.LITAGENT_LANG&&LITAGENT_LANG()==='en')?'free':'бесплатно'}</span></div></div>`).join("");
 }

@@ -493,12 +493,12 @@ code.cli{display:block;background:var(--bg0);border:1px solid var(--line);border
   #g-panel{width:100%;max-width:none;top:0;bottom:0;height:auto;border-left:none;border-top:1px solid var(--line)}
   #mod-honey{height:calc(100vh - 260px);min-height:360px}
   #area-honey{height:calc(100vh - 300px);min-height:360px}
-  /* модуль на телефоне: название сверху, функциональные кнопки под iframe */
+  /* модуль на телефоне: «← Каталог модулей» сверху, iframe, функциональные кнопки под ним */
   #module-view{display:flex;flex-direction:column;gap:10px}
   #module-view .mod-head{display:contents!important}
+  #mod-back{order:-1;flex:1 1 auto;justify-content:center}
   #mod-view-title{order:1;margin:0!important;font-size:16px;font-weight:600;color:var(--text);white-space:normal;line-height:1.35}
   #mod-frame{order:2}
-  #mod-back{order:3;flex:1 1 auto;justify-content:center}
   #mod-newtab{order:4;flex:1 1 auto;justify-content:center;margin-left:0!important;text-align:center}
   /* запуски / найденные статьи на телефоне: таблица скроллится горизонтально, колонки читаемы */
   .pick-tools{flex-wrap:wrap}
