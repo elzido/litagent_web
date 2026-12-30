@@ -1196,10 +1196,8 @@ class TestChat(Tmp):
         # задача исчезла (рестарт сервера) — прогресс-сообщение не должно вечно «крутиться»
         m = self.app.post_chat_append({"kind": "progress", "job": "j-gone", "text": "Задача…"})["message"]
         msgs = self.app.get_chat()["messages"]
-        mm = next(x for x in msgs if x["id"] == m["id"])
-        self.assertEqual(mm["kind"], "note")
-        self.assertIn("завершена", mm["text"])
-        self.assertNotIn("job", mm)
+        self.assertFalse(any(x["id"] == m["id"] for x in msgs))   # пустая задача удалена полностью
+        self.assertTrue(all(x.get("kind") != "progress" for x in msgs))
 
     def test_sources_sanitized(self):
         # неизвестное имя/алиас не роняет запрос: алиас → канон, неизвестное → отброс

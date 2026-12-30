@@ -129,7 +129,7 @@ function renderLibrary(){
     const selTags=rTags.filter(t=>libTagSel.has(t));
     const chip=(t,rem)=>`<span class="tagchip${libTagSel.has(t)?" sel":""}">${esc(t)}${rem?`<button type="button" data-tag-remove data-pk="${esc(r.pk)}" data-tag="${esc(t)}" title="${T("убрать тег","remove tag")}">×</button>`:""}</span>`;
     const tagAdd=tagInputPk===r.pk
-      ?`<input class="tag-input" data-pk="${esc(r.pk)}" placeholder="${T("тег…","tag…")} maxlength="80">`
+      ?`<input class="tag-input" data-pk="${esc(r.pk)}" placeholder="${T("тег…","tag…")}" maxlength="80">`
       :`<button type="button" class="tag-add-btn" data-tag-add data-pk="${esc(r.pk)}">+ ${T("тег","tag")}</button>`;
     const autoTag=`<button type="button" class="tag-add-btn" data-tag-auto data-pk="${esc(r.pk)}" title="${T("Проставить теги по ключевым словам статьи","Auto-tag from keywords")}">${T("авто","auto")}</button>`;
     let tagrow;
@@ -151,10 +151,10 @@ function renderLibrary(){
         ${known?`<div class="supp-tools"><button type="button" class="btn small" data-supp-fetch data-pk="${esc(r.pk)}" title="${T("Скачать доп. материалы автоматически (источник, PMC, Europe PMC)","Auto-download supplements (source, PMC, Europe PMC)")}">↓ ${T("докачать доп. материалы","download supplements")}</button></div>`:""}
         ${unknown&&!nSupp?`<div class="supp-tools"><button type="button" class="btn small ghost" data-supp-check data-pk="${esc(r.pk)}" title="${T("Проверить через Europe PMC, есть ли у статьи доп. материалы","Check Europe PMC for supplements")}">${T("проверить наличие","check availability")}</button></div>`:""}
         ${nSupp||known?`<div class="supp-tools">
-          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("URL файла доп. материалов","Supplement file URL")}>
+          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("URL файла доп. материалов","Supplement file URL")}">
           <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="${T("Скачать файл доп. материалов по указанному URL","Download a supplement file by the given URL")}">+ URL</button>
         </div>`:`<div class="supp-tools">
-          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("URL файла доп. материалов","Supplement file URL")}>
+          <input type="text" class="supp-url" data-supp-url-input data-pk="${esc(r.pk)}" placeholder="${T("URL файла доп. материалов","Supplement file URL")}">
           <button type="button" class="btn small ghost" data-supp-add data-pk="${esc(r.pk)}" title="${T("Скачать файл доп. материалов по указанному URL","Download a supplement file by the given URL")}">+ URL</button>
         </div>`}</div>`:"";
     const tagexp=tagOpen.has(r.pk)||tagInputPk===r.pk;

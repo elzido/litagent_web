@@ -96,29 +96,30 @@ class ChatDomain:
 
     def _settle_stale_progress(self, doc: dict) -> None:
         """Прогресс-сообщения задач, которые уже не идут (в т.ч. после рестарта сервера),
-        не должны вечно «крутиться» в ленте: доводим их до отчёта/заметки."""
+        в ленте не остаются: есть результат запуска — становится отчётом, пустая — удаляется."""
         changed = False
         uid = self._uid()
         for th in doc["threads"]:
+            keep, touched = [], False
             for m in th["messages"]:
-                if m.get("kind") != "progress" or not m.get("job"):
-                    continue
-                try:
-                    j = self.jobs.get(m["job"], uid)
-                except ApiError:
-                    j = None
-                if j is not None and j.state == "running":
-                    continue
-                if j is not None and getattr(j, "run_dir", None):
-                    m["kind"] = "report"
-                    m["run"] = Path(j.run_dir).name
-                    m["text"] = "Задача завершена."
-                else:
-                    m["kind"] = "note"
-                    m["text"] = "Задача завершена (подробности недоступны)."
-                m.pop("job", None)
+                if m.get("kind") == "progress" and m.get("job"):
+                    try:
+                        j = self.jobs.get(m["job"], uid)
+                    except ApiError:
+                        j = None
+                    if j is None or j.state != "running":
+                        touched = changed = True
+                        if j is not None and getattr(j, "run_dir", None):
+                            m["kind"] = "report"       # запуск состоялся — показываем отчёт
+                            m["run"] = Path(j.run_dir).name
+                            m["text"] = "Задача завершена."
+                            m.pop("job", None)
+                            keep.append(m)
+                        continue                        # пустая «задача…» — убрать из ленты
+                keep.append(m)
+            if touched:
+                th["messages"] = keep
                 th["updated"] = int(time.time())
-                changed = True
         if changed:
             self._save_doc(doc)
 
