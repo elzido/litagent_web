@@ -121,7 +121,7 @@ function renderLibrary(){
     const nSupp=(r.supp||[]).length;
     const known=r.has_supp===true, unknown=r.has_supp===null&&!!(r.pmcid||(r.supp_urls||[]).length);
     const badge=nSupp?`<span class="st teal" title="${T("Доп. материалы скачаны","Supp. downloaded")}: ${nSupp}">📎 ${T("доп.","supp.")} ${nSupp}</span>`
-      :known?`<span class="st teal" title="${T("У статьи есть доп. материалы (не скачаны)","Paper has supplements (not downloaded)")}>📎 ${T("доп.","supp.")}.</span>`
+      :known?`<span class="st teal" title="${T("У статьи есть доп. материалы (не скачаны)","Paper has supplements (not downloaded)")}">📎 ${T("доп.","supp.")}.</span>`
       :unknown?`<span class="st mute" title="${T("Наличие доп. материалов не проверялось","Supplement availability not checked")}">📎 ?</span>`:"";
     // любая карточка разворачивается: «доп. материалы» у статей с доп. материалами, остальным «подробнее»
     const more=`<button type="button" class="expand" data-expand data-pk="${esc(r.pk)}" aria-expanded="${open?"true":"false"}">${open?"▲ "+T("свернуть","collapse"):`▼ ${nSupp||known?`${T("доп. материалы","supplements")}${nSupp?` (${nSupp})`:""}`:T("подробнее","details")}`}</button>`;
