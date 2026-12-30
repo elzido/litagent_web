@@ -207,7 +207,12 @@ class WebApp(AreasDomain, ChatDomain, GraphDomain, GroupsDomain, LibraryDomain, 
 
     # --- модули (каталог инструментов)
     def get_modules(self, lang: str = "ru") -> dict:
-        return {"modules": modules.list_modules(lang), "categories": modules.categories(lang)}
+        out = {"modules": modules.list_modules(lang), "categories": modules.categories(lang)}
+        if lang == "en":
+            from .i18n import tr_fragment          # фичи-чипы карточек: остаточный RU → EN
+            for m in out["modules"]:
+                m["features"] = [tr_fragment(f) for f in m.get("features") or []]
+        return out
 
     def get_module_page(self, module_id: str) -> bytes:
         try:

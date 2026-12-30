@@ -70,6 +70,12 @@ def _tr_text(t: str) -> str:
     return _frag_re.sub(_repl, t)
 
 
+def tr_fragment(t: str) -> str:
+    """Перевод одной видимой строки (для JSON-API: фичи, названия) — тот же словарь, что и разметка."""
+    _dict()
+    return _tr_text(t)
+
+
 def translate_html(html: str) -> str:
     _dict()
     parts = _SPLIT.split(html)

@@ -362,7 +362,15 @@ details.adv summary:hover{color:var(--text)}
 .mod-info-feats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .mod-info-modal .mod-tags{margin-bottom:22px}
 .mod-info-modal .ma{margin-top:4px}
-@media(max-width:820px){.mod-info-modal .mod-tags{margin-bottom:28px}}
+@media(max-width:820px){
+  .mod-info-modal .mod-tags{margin-bottom:28px}
+  .mod-info-modal{padding:18px 16px;max-height:88vh;-webkit-overflow-scrolling:touch}
+  .mod-info-modal h3{font-size:16.5px;overflow-wrap:anywhere}
+  .mod-info-modal p{font-size:13.5px;overflow-wrap:break-word}
+  .mod-info-feats .st{max-width:100%;overflow-wrap:anywhere}
+  .mod-info-modal .mtag{max-width:100%;overflow-wrap:anywhere}
+  .mod-info-modal .ma .btn{width:100%}
+}
 /* в модалке группы (журнал, список модулей) кнопку «Закрыть» не лепим к последнему элементу */
 #grp-modal .ma{margin-top:20px}
 @media(max-width:820px){#grp-modal .ma{margin-top:30px}}

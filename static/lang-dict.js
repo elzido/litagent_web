@@ -5703,4 +5703,79 @@ alpha_без_пункта ↔ alpha_without_item
 {n} модулей · {n} эксклюзивных ↔ {n} modules · {n} exclusive
 URL файла доп. материалов ↔ Supplement file URL
 Задача завершена. ↔ Task finished.
-`;
+
+Хранилище: {} / {} ({}%) ↔ Storage: {} / {} ({}%)
+Хранилище: {} / {} ↔ Storage: {} / {}
+Хранилище: {} · без лимита ↔ Storage: {} · unlimited
+узлов: {n} · связей: {n} ↔ nodes: {n} · links: {n}
+(показаны первые 220) ↔ (first 220 shown)
+· тем: {n} ↔ · topics: {n}
+Связь удалена. ↔ Link removed.
+Доп. материалы: +{n} ↔ Supplements: +{n}
+Кликните статью, чтобы увидеть детали ↔ Click a paper to see details
+предсказательный интервал (t-распределение, df = k−2) ↔ prediction interval (t-distribution, df = k−2)
+Доверительные интервалы — {n}% ↔ Confidence intervals — {n}%
+Отчётов к удалению: {n}. Файлы runs/ будут удалены с диска. Статьи и индекс не затрагиваются. Это необратимо. ↔ Runs to delete: {n}. The runs/ files will be removed from disk. Papers and the index are untouched. This is irreversible.
+Сайт «{}» сохранён и включён. ↔ Site "{}" saved and enabled.
+Записи из баз данных и регистров* ↔ Records from databases and registers*
+α (хорошая) ↔ α (good)
+α (приемлемая) ↔ α (acceptable)
+α (сомнительная) ↔ α (doubtful)
+α (низкая) ↔ α (low)
+α (отличная (возможна избыточность пунктов)) ↔ α (excellent — possible item redundancy)
+ATT и SE ↔ ATT and SE
+CI доли/среднего с учётом дизайна ↔ Design-adjusted CI for proportion/mean
+CI разницы accuracy ↔ CI for accuracy difference
+DEFF кластеризации и весов ↔ DEFF for clustering and weights
+F1 CI дельта-методом ↔ F1 CI via the delta method
+McNemar для парных моделей ↔ McNemar for paired models
+PICO → булев запрос ↔ PICO → boolean query
+PubMed + CENTRAL синтаксис ↔ PubMed + CENTRAL syntax
+accuracy/TPR/FPR/PPV по группам ↔ accuracy/TPR/FPR/PPV per group
+bias и LoA ↔ bias and LoA
+reliability-диаграмма ↔ reliability diagram
+α Кронбаха и α-без-пункта ↔ Cronbach's α and α-without-item
+φ и Cramér's V ↔ φ and Cramér's V
+χ² и p ↔ χ² and p
+ω Макдональда (1 фактор) ↔ McDonald's ω (1 factor)
+Гистограмма p ↔ p-value histogram
+ДИ (RBG) ↔ CI (RBG)
+Дисперсия → SD: SD = √var ↔ Variance → SD: SD = √var
+ИИ над группой ↔ AI over the group
+Инфляция SE (√DEFF) ↔ SE inflation (√DEFF)
+Копирование запросов ↔ Copy queries
+Матрица ошибок → метрики ↔ Confusion matrix → metrics
+Матрица пересечений тем ↔ Topic overlap matrix
+Подсказки по отчётности ↔ Reporting guidance
+Покрытие библиотеки ↔ Library coverage
+Правила подбора с запретами ↔ Selection rules with exclusions
+Предложения тем от LLM ↔ LLM topic suggestions
+Предпросмотр совпадений ↔ Match preview
+Предупреждения о надёжности ↔ Reliability warnings
+Применение в графе статей ↔ Applied in the paper graph
+Причина исключения ↔ Exclusion reason
+Реверс-пункты (min+max−x) ↔ Reverse-scored items (min+max−x)
+Решения включить/исключить ↔ Include/exclude decisions
+Решения хранятся локально ↔ Decisions stored locally
+Ручное включение/исключение ↔ Manual include/exclude
+Сводка по темам с долями ↔ Topic summary with shares
+Сигнальные вопросы Да/Нет/Неясно ↔ Signaling questions Yes/No/Unclear
+Средние/SD пунктов ↔ Item means/SDs
+Счётчики и прогресс по темам ↔ Counters and progress per topic
+Фильтр RCT (Cochrane HSSS) ↔ RCT filter (Cochrane HSSS)
+Фильтр нерешённых ↔ Unresolved filter
+Фильтр систематических обзоров ↔ Systematic review filter
+Экспорт .txt ↔ .txt export
+Экспорт CSV и Markdown ↔ CSV and Markdown export
+Экспорт и импорт JSON ↔ JSON export and import
+Эффективный n ↔ Effective n
+граница ±Δ (SESOI) ↔ ±Δ bound (SESOI)
+график Bland–Altman ↔ Bland–Altman plot
+два односторонних t ↔ two one-sided t-tests
+запись в журнал ↔ journal entry
+интерпретация по df* ↔ interpretation by df*
+мост к группе ↔ group bridge
+порог 5k+10 ↔ 5k+10 threshold
+пропорциональное смещение ↔ proportional bias
+{} и I² = {} ↔ {} and I² = {}
+приведён {}% предсказательный интервал ↔ a {}% prediction interval is given`;
