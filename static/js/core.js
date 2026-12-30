@@ -56,6 +56,7 @@ function showPage(name,arg,fromPop){
   if(PUBLIC_ONLY&&name!=="modules"){ showAuthGate(); return; }
   if(ACCOUNTS&&!ME&&!PUBLIC_ONLY){ showAuthGate(); return; }
   $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+  if(name==="modules"&&window.syncModPill){requestAnimationFrame(()=>{syncModPill();if(window.syncHoneyOnShow)syncHoneyOnShow();});}
   $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   closeNav(); setMobileTitle(name);
   const path=pagePath(name,arg);

@@ -35,25 +35,45 @@ $("#mod-frame").addEventListener("load",()=>{
     if(d)d.querySelectorAll("header a.back").forEach(a=>a.remove());
   }catch(e){}
 });
-async function loadModules(arg){
-  if(!arg&&!window.AREAS_DATA){
-    // телефон: показываем области сразу, не дожидаясь каталога (иначе виден «мигающий» каталог/соты)
-    try{await fetchAreas();}catch(e){}
-  }
-  if(!arg)setModArea("areas");
-  if(!modData){
-    modData=await api("/api/modules"+(window.langQs?langQs():""));
+let catalogPromise=null;
+async function fetchCatalog(){
+  if(catalogPromise)return catalogPromise;
+  catalogPromise=(async()=>{
+    const md=await api("/api/modules"+(window.langQs?langQs():""));
     try{const my=await api("/api/my/modules");
-      my.modules.forEach(m=>modData.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
-        category_title:((modData.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
+      my.modules.forEach(m=>md.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
+        category_title:((md.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
     }catch(e){/* без аккаунта свои модули тоже есть; ошибка не ломает каталог */}
     try{const ar=window.AREAS_DATA?{areas:window.AREAS_DATA}:await api("/api/areas"+(window.langQs?langQs():""));
       (ar.areas||[]).forEach(a=>(a.modules||[]).forEach(m=>{
-        if(!modData.modules.some(x=>x.id===m.id))modData.modules.push(m);
+        if(!md.modules.some(x=>x.id===m.id))md.modules.push(m);
       }));
-      window.AREAS_DATA=ar.areas;
+      if(!window.AREAS_DATA)window.AREAS_DATA=ar.areas;
     }catch(e){}
-  }
+    modData=md;                       // присваиваем только при успехе — при ошибке можно повторить
+    renderModCats();renderModules();
+  })();
+  catalogPromise.catch(()=>{catalogPromise=null;});   // сбой сети -> повтор по следующему клику
+  return catalogPromise;
+}
+function areasLoading(on){
+  const en=window.LITAGENT_LANG&&LITAGENT_LANG()==="en";
+  const box=$("#areas-cards");if(!box)return;
+  if(on){box.innerHTML=`<div class="hint" style="padding:14px">${en?"Loading areas…":"Загружаю области…"}</div>`;return;}
+  if(window.AREAS_DATA){renderAreas();return;}
+  box.innerHTML=`<div class="empty">${en?"Could not load areas. ":"Не удалось загрузить области. "}<button class="btn small" id="areas-retry">${en?"Retry":"Повторить"}</button></div>`;
+  const b=$("#areas-retry");if(b)b.onclick=()=>ensureAreas();
+}
+function ensureAreas(){
+  if(window.AREAS_DATA){renderAreas();return;}
+  if(window.AREAS_LOADING)return;
+  window.AREAS_LOADING=true;areasLoading(true);
+  fetchAreas().then(()=>{window.AREAS_LOADING=false;renderAreas();},
+                    ()=>{window.AREAS_LOADING=false;window.AREAS_DATA=null;areasLoading(false);});
+}
+async function loadModules(arg){
+  if(!arg)setModArea("areas");   // области сразу, каталог — фоном
+  if(!modData){try{await fetchCatalog();}catch(e){if(!arg)return;throw e;}}
   if(arg){
     if(["areas","catalog","builder","shop","mine"].includes(arg)){setModArea(arg);return;}
     if(arg.startsWith("area:")){openArea(arg.slice(5));return;}
@@ -62,9 +82,8 @@ async function loadModules(arg){
     if(!modData.modules.some(m=>m.id===arg)){toast("Модуль не найден: "+arg,"bad");showPage("modules");return;}
     openModule(arg);return;
   }
-  setModArea("areas");
   frameGo("about:blank");
-  renderModCats();renderModules();
+  renderModCats();renderModules();   // контент каталога — не переключая вкладку, которую выбрал пользователь
 }
 function renderModCats(){
   const cats=[{id:"all",title:"Все",count:modData.modules.length},...modData.categories.filter(c=>c.count>0)];
@@ -300,12 +319,19 @@ function openModule(id){
 let modReturn=null;
 /* области страницы модулей: каталог / конструктор / магазин / мои */
 let modArea="areas";
+let pillRaf=0;
+function syncModPill(tries){
+  const act=$("#mod-area-seg button.active"),pill=$("#mod-area-seg .pill");
+  if(!act||!pill)return;
+  if(!act.offsetWidth&&tries>0){cancelAnimationFrame(pillRaf);pillRaf=requestAnimationFrame(()=>syncModPill(tries-1));return;}
+  pill.style.transform="none";pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";
+}
+window.syncModPill=()=>syncModPill(30);
+window.syncHoneyOnShow=syncHoneyOnShow;
 function setModArea(a){
   modArea=a;
   $$("#mod-area-seg button").forEach(b=>b.classList.toggle("active",b.dataset.modarea===a));
-  const act=$("#mod-area-seg button.active");
-  const pill=$("#mod-area-seg .pill");
-  if(act&&pill){pill.style.transform="none";pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";}
+  syncModPill(30);
   $("#mod-areas").style.display=a==="areas"?"":"none";
   $("#mod-area-view").style.display="none";
   $("#modules-catalog").style.display=a==="catalog"?"":"none";
@@ -313,18 +339,32 @@ function setModArea(a){
   $("#mod-shop").style.display=a==="shop"?"":"none";
   $("#mod-mine").style.display=a==="mine"?"":"none";
   $("#module-view").style.display="none";
-  if(a==="areas")renderAreas();
+  if(a==="areas"){ensureAreas();syncModPill(30);}
+  if(a==="catalog"){
+    if(!modData){catalogLoading();fetchCatalog().then(()=>{syncHoneyOnShow();},()=>renderModules());}
+    else syncHoneyOnShow();   // соты могли считаться скрытыми — пересчёт после показа
+  }
   if(a==="builder")initBuilder();
   if(a==="shop")renderShop();
   if(a==="mine")renderMine();
 }
+function catalogLoading(){
+  const en=window.LITAGENT_LANG&&LITAGENT_LANG()==="en";
+  $("#mod-list").innerHTML=`<div class="hint" style="grid-column:1/-1;padding:14px">${en?"Loading catalog…":"Загружаю каталог…"}</div>`;
+}
+/* соты в скрытом контейнере получают нулевой размер — пересобираем после показа вкладки */
+function syncHoneyOnShow(){
+  if(!modData||modView!=="honey")return;
+  const w=$("#honey-world");
+  if(!w)return;
+  if(!$("#mod-honey").clientWidth||$("#honey-world").childElementCount===0){renderModules();return;}
+  requestAnimationFrame(()=>{if(modView==="honey"&&$("#mod-honey").clientWidth)renderHoney(modFiltered());});
+}
 $("#mod-area-seg").addEventListener("click",e=>{
   const b=e.target.closest("button[data-modarea]");if(b)setModArea(b.dataset.modarea);
 });
-window.addEventListener("resize",()=>{
-  const act=$("#mod-area-seg button.active"),pill=$("#mod-area-seg .pill");
-  if(act&&pill){pill.style.left=act.offsetLeft+"px";pill.style.width=act.offsetWidth+"px";}
-});
+window.addEventListener("resize",()=>syncModPill(30));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncModPill(3));
 $("#mod-cats").addEventListener("click",e=>{
   const b=e.target.closest("[data-modcat]");if(!b)return;
   modCat=b.dataset.modcat;renderModCats();renderModules();

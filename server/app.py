@@ -61,7 +61,7 @@ async def json_body(request: Request) -> dict:
 def _is_public(path: str) -> bool:
     """Доступно без входа в режиме аккаунтов: статика, каталог модулей, сами модули, auth, HTML-оболочка."""
     if path.startswith("/api/"):
-        return path == "/api/modules" or path.startswith("/api/auth/")
+        return path in ("/api/modules", "/api/areas") or path.startswith("/api/auth/")
     if path.startswith("/files/"):
         return False
     return True
