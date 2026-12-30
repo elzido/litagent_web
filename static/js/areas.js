@@ -11,10 +11,20 @@ async function fetchAreas() {
 }
 function renderAreas() {
   const areas = window.AREAS_DATA || [];
-  $("#areas-cards").innerHTML = areas.map(a => `<div class="card area-card" data-area="${esc(a.id)}" style="cursor:pointer;border-top:3px solid ${a.color}">
+  const en = window.LITAGENT_LANG && LITAGENT_LANG() === "en";
+  $("#areas-cards").innerHTML = areas.map(a => {
+    // видимые «фишки» области: её эксклюзивные модулы иконкой и названием
+    const ex = (a.modules || []).filter(m => (a.exclusive || []).includes(m.id));
+    const chip = m => {
+      const t = m.title || m.id;
+      return `<span class="area-ex-chip" style="border-color:${a.color}55" title="${esc(t)}">${MOD_ICONS[m.icon] || MOD_ICONS.tool}<span>${esc(t.length > 24 ? t.slice(0, 23) + "…" : t)}</span></span>`;
+    };
+    const exHtml = ex.length ? `<div class="area-ex"><span class="area-ex-label">${en ? "Exclusive modules" : "Уникальные модули"}</span>${ex.slice(0, 4).map(chip).join("")}${ex.length > 4 ? `<span class="area-ex-more">+${ex.length - 4}</span>` : ""}</div>` : "";
+    return `<div class="card area-card" data-area="${esc(a.id)}" style="cursor:pointer;border-top:3px solid ${a.color}">
     <div class="mod-head"><span class="mod-ico" style="color:${a.color}">${MOD_ICONS[a.icon] || MOD_ICONS.tool}</span>
       <div><div class="ct">${esc(a.title)}</div><div class="mod-cat">${a.modules.length} модулей · ${a.exclusive.length} эксклюзивных</div></div></div>
-    <div class="cm">${esc(a.description)}</div></div>`).join("");
+    <div class="cm">${esc(a.description)}</div>${exHtml}</div>`;
+  }).join("");
   $$("#areas-cards [data-area]").forEach(c => c.onclick = () => openArea(c.dataset.area));
   bindAreasCarousel();
 }
