@@ -30,13 +30,18 @@ function frameGo(url){
   try{fr.contentWindow.location.replace(url);}catch(e){fr.src=url;}
 }
 async function loadModules(arg){
+  if(!arg&&!window.AREAS_DATA){
+    // телефон: показываем области сразу, не дожидаясь каталога (иначе виден «мигающий» каталог/соты)
+    try{await fetchAreas();}catch(e){}
+  }
+  if(!arg)setModArea("areas");
   if(!modData){
     modData=await api("/api/modules"+(window.langQs?langQs():""));
     try{const my=await api("/api/my/modules");
       my.modules.forEach(m=>modData.modules.push({...m.manifest,id:m.id,user:true,version:String(m.version),
         category_title:((modData.categories||[]).find(c=>c.id===m.manifest.category)||{}).title||"Мои модули"}));
     }catch(e){/* без аккаунта свои модули тоже есть; ошибка не ломает каталог */}
-    try{const ar=await api("/api/areas"+(window.langQs?langQs():""));
+    try{const ar=window.AREAS_DATA?{areas:window.AREAS_DATA}:await api("/api/areas"+(window.langQs?langQs():""));
       (ar.areas||[]).forEach(a=>(a.modules||[]).forEach(m=>{
         if(!modData.modules.some(x=>x.id===m.id))modData.modules.push(m);
       }));

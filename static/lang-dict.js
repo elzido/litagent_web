@@ -5699,4 +5699,5 @@ alpha_без_пункта ↔ alpha_without_item
 — некорректные числа или размер ≤ 0. ↔ — invalid numbers or size ≤ 0.
 Низкий: ↔ Low:
 Высокий: ↔ High:
-Неясно: ↔ Unclear:`;
+Неясно: ↔ Unclear:
+{n} модулей · {n} эксклюзивных ↔ {n} modules · {n} exclusive`;
