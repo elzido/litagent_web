@@ -1192,6 +1192,15 @@ class TestChat(Tmp):
         m = self.app.post_chat_append({"kind": "note", "text": "скачивание запущено"})["message"]
         self.assertEqual(m["role"], "assistant")
 
+    def test_stale_progress_settled_on_read(self):
+        # задача исчезла (рестарт сервера) — прогресс-сообщение не должно вечно «крутиться»
+        m = self.app.post_chat_append({"kind": "progress", "job": "j-gone", "text": "Задача…"})["message"]
+        msgs = self.app.get_chat()["messages"]
+        mm = next(x for x in msgs if x["id"] == m["id"])
+        self.assertEqual(mm["kind"], "note")
+        self.assertIn("завершена", mm["text"])
+        self.assertNotIn("job", mm)
+
     def test_sources_sanitized(self):
         # неизвестное имя/алиас не роняет запрос: алиас → канон, неизвестное → отброс
         r = self.app.post_chat_message({"text": "cancer", "mode": "manual",

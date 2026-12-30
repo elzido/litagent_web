@@ -151,8 +151,8 @@ class LibraryDomain:
             raise ApiError(502, f"{type(e).__name__}: {str(e)[:200]}") from None
         if added:
             rec.has_supp = True
-            lib.register(rec)
-            lib.save()
+        lib.register(rec)      # сохраняем и найденный по DOI PMCID, даже если файлов не добавилось
+        lib.save()
         return {"pk": pk, "added": added, "has_supp": rec.has_supp, "supp": lib.supp_list(pk)}
 
     def post_supp_check(self, data: dict) -> dict:

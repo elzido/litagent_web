@@ -1299,6 +1299,19 @@ class TestSupplements(PmcBase):
         self.assertEqual([s["name"] for s in r.supp], ["sup-table.xlsx"])
         self.assertEqual(list((a.lib.root / "supp").rglob("*.part")), [])
 
+    def test_fetch_supplements_resolves_pmcid_by_doi(self):
+        # статья скачана у издателя без PMCID: докачка должна найти PMCID по DOI (Europe PMC),
+        # а не молча вернуть 0 («не там ищут»)
+        REMOTE_FILES["https://x/1.pdf"] = MAIN_PDF
+        a = self.agent()
+        r = Record(title="Publisher pdf without pmcid but with doi", doi="10.1/d",
+                   pdf_urls=["https://x/1.pdf"], sources=["europepmc"], is_oa=True)
+        self.assertEqual(a.downloader.fetch(r), "pdf")
+        self.assertIsNone(r.pmcid)
+        added = a.downloader.fetch_supplements(r)                         # fixture: у PMCx нет пакета/zip
+        self.assertEqual(added, 0)
+        self.assertEqual(r.pmcid, "PMCX")                                 # нормализация в верхний регистр, как в check_supplements
+
     def test_manual_url_download_and_delete(self):
         REMOTE_FILES["https://files.example.org/appendix.pdf"] = b"%PDF-1.4\n" + b"a" * 2000
         a = self.agent()

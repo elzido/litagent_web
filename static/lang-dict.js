@@ -5700,4 +5700,7 @@ alpha_без_пункта ↔ alpha_without_item
 Низкий: ↔ Low:
 Высокий: ↔ High:
 Неясно: ↔ Unclear:
-{n} модулей · {n} эксклюзивных ↔ {n} modules · {n} exclusive`;
+{n} модулей · {n} эксклюзивных ↔ {n} modules · {n} exclusive
+URL файла доп. материалов ↔ Supplement file URL
+Задача завершена. ↔ Task finished.
+Задача завершена (подробности недоступны). ↔ Task finished (details unavailable).`;

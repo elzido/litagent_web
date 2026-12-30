@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 
 from .jobs import ApiError
 
@@ -93,8 +94,37 @@ class ChatDomain:
         self._save_doc(doc)
         return msg
 
+    def _settle_stale_progress(self, doc: dict) -> None:
+        """Прогресс-сообщения задач, которые уже не идут (в т.ч. после рестарта сервера),
+        не должны вечно «крутиться» в ленте: доводим их до отчёта/заметки."""
+        changed = False
+        uid = self._uid()
+        for th in doc["threads"]:
+            for m in th["messages"]:
+                if m.get("kind") != "progress" or not m.get("job"):
+                    continue
+                try:
+                    j = self.jobs.get(m["job"], uid)
+                except ApiError:
+                    j = None
+                if j is not None and j.state == "running":
+                    continue
+                if j is not None and getattr(j, "run_dir", None):
+                    m["kind"] = "report"
+                    m["run"] = Path(j.run_dir).name
+                    m["text"] = "Задача завершена."
+                else:
+                    m["kind"] = "note"
+                    m["text"] = "Задача завершена (подробности недоступны)."
+                m.pop("job", None)
+                th["updated"] = int(time.time())
+                changed = True
+        if changed:
+            self._save_doc(doc)
+
     def get_chat(self) -> dict:
         doc = self._load_doc()
+        self._settle_stale_progress(doc)
         th = self._active(doc)
         return {"messages": th["messages"] if th else [], "threads": self._threads_summary(doc),
                 "active": doc.get("active")}
@@ -133,6 +163,7 @@ class ChatDomain:
             raise ApiError(404, "Нет такого диалога в архиве.")
         doc["active"] = tid
         self._save_doc(doc)
+        self._settle_stale_progress(doc)
         return {"active": tid, "messages": th["messages"], "threads": self._threads_summary(doc)}
 
     def post_chat_clear(self) -> dict:

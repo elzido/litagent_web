@@ -492,6 +492,20 @@ class Downloader:
             os.replace(tmp, final)
             if self._register_supp(rec, final, "source:" + self.policy.host(url), have):
                 added += 1
+        if not rec.pmcid and rec.doi:
+            # статьи, скачанные напрямую у издателя, часто без PMCID — найдём его по DOI,
+            # иначе пакет PMC / zip Europe PMC даже не пробовались бы («не там ищут»)
+            try:
+                r = self.client.get(EUPMC_SEARCH, {"query": f'DOI:"{rec.doi}"', "format": "json",
+                                                   "resultType": "lite", "pageSize": 1})
+                if r.status == 200:
+                    res = (r.json().get("resultList") or {}).get("result") or []
+                    if res:
+                        pid = (res[0].get("pmcid") or "").upper()
+                        if pid.startswith("PMC"):
+                            rec.pmcid = pid
+            except (HttpError, Blocked, ValueError):
+                pass
         if not rec.pmcid:
             if added:
                 self.lib.register(rec)
