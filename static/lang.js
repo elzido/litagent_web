@@ -31,15 +31,23 @@ var EXACT = {}, WILD = [], FRAGS = [];   /* ru -> en; [regex, ru, en]; [ruRe, ru
       var toks = ru.split(/(\{\}|\{n\})/);
       var rxsrc = '', g = 0, gmap = [];
       for (var w = 0; w < toks.length; w++) {
-        if (toks[w] === '{}') { rxsrc += '(.+?)'; gmap.push(++g); }
-        else if (toks[w] === '{n}') { rxsrc += '([0-9]+(?:[.,][0-9]+)?)'; gmap.push(++g); }
+        if (toks[w] === '{}' || toks[w] === '{n}') {
+          /* хвостовой шаблон — до конца строки, иначе (.+?) съест 1 символ и оставит хвост RU */
+          var tail = w === toks.length - 1;
+          rxsrc += tail ? '([^\\n]+)' : (toks[w] === '{}' ? '(.+?)' : '([0-9]+(?:[.,][0-9]+)?)');
+          gmap.push(++g);
+        }
         else rxsrc += escRe(toks[w]);
       }
       WILD.push([new RegExp('^' + rxsrc + '$'), en, ru.length, longestLit]);
       /* чип для вставки внутрь больших строк: границы слов у буквенных концов сегментов */
       var chipsrc = '';
       for (var w = 0; w < toks.length; w++) {
-        if (toks[w] === '{}' || toks[w] === '{n}') { chipsrc += toks[w] === '{}' ? '(.+?)' : '([0-9]+(?:[.,][0-9]+)?)'; continue; }
+        if (toks[w] === '{}' || toks[w] === '{n}') {
+          var tailc = w === toks.length - 1;
+          chipsrc += tailc ? '([^\\n]+)' : (toks[w] === '{}' ? '(.+?)' : '([0-9]+(?:[.,][0-9]+)?)');
+          continue;
+        }
         var seg = toks[w];
         if (!seg) continue;
         if (w === 0 && isWord(seg.charAt(0))) chipsrc += '(?<!' + WRE + ')';                    /* границы только на внешних концах ключа, иначе «Образец{n» не склеить */

@@ -211,7 +211,7 @@ function chatRender(m){
     $(".chat-cancel",el).onclick=()=>cancelJob(m.job);
   }else if(m.kind==="report"){
     el.innerHTML=`<div class="chat-head"><span class="badge done">готово</span><span class="jt">${esc(m.text||"Отчёт")}</span></div>
-      ${(m.steps||[]).length?`<div class="chat-steps">${m.steps.map(s=>`<div class="chat-step ${/ошибка|error|✗|failed/i.test(s)?"bad":/скачан|✓|pdf|xml/i.test(s)?"ok":/найдено|уникальных|итог|готово/i.test(s)?"info":""}">${esc(s)}</div>`).join("")}</div>`:""}
+      ${(m.steps||[]).length?`<div class="chat-steps">${m.steps.map(s=>`<div class="chat-step ${/ошибка|error|✗|failed/i.test(s)?"bad":/скачан|✓|pdf|xml|download|saved/i.test(s)?"ok":/найдено|уникальных|итог|готово|found|unique|summary|done|saved|report/i.test(s)?"info":""}">${esc(s)}</div>`).join("")}</div>`:""}
       <div class="chat-report"><p class="hint">Загружаю отчёт…</p></div>`;
     if(m.run)fillReport($(".chat-report",el),m.run);
   }else if(m.kind==="error"){
@@ -326,7 +326,7 @@ async function attachJob(id){
 async function pollJob(){
   if(!curJob)return;
   let j;
-  try{j=await api(`/api/jobs/${curJob}?since=${jobSince}`);}
+  try{j=await api(`/api/jobs/${curJob}?since=${jobSince}&lang=`+((window.LITAGENT_LANG&&LITAGENT_LANG()==="en")?"en":"ru"));}
   catch(e){jobTimer=setTimeout(pollJob,1500);return;}
   const el=jobBubble(curJob);
   if(el){
@@ -338,9 +338,9 @@ async function pollJob(){
     }
     const steps=$(".chat-steps",el);
     if(steps&&j.lines.length){
-      const sum=j.lines.filter(l=>/найдено|уникальных|скачан|скачивание|ошибка|error|готово|отчёт|итог|✓|✗|pdf|xml/i.test(l));
+      const sum=j.lines.filter(l=>/найдено|уникальных|скачан|скачивание|ошибка|error|готово|отчёт|итог|✓|✗|pdf|xml|found|taken|unique|skip|download|done|error|report|summary/i.test(l));
       if(sum.length){
-        const cls=l=>/ошибка|error|✗|failed/i.test(l)?"bad":/скачан|✓|pdf|xml/i.test(l)?"ok":/найдено|уникальных|итог|готово/i.test(l)?"info":"";
+        const cls=l=>/ошибка|error|✗|failed/i.test(l)?"bad":/скачан|✓|pdf|xml|download|saved/i.test(l)?"ok":/найдено|уникальных|итог|готово|found|unique|summary|done|saved|report/i.test(l)?"info":"";
         steps.insertAdjacentHTML("beforeend",sum.map(l=>`<div class="chat-step ${cls(l)}">${esc(l)}</div>`).join(""));
         while(steps.children.length>80)steps.firstChild.remove();
         steps.scrollTop=steps.scrollHeight;

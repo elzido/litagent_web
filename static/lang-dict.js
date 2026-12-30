@@ -5778,4 +5778,201 @@ reliability-диаграмма ↔ reliability diagram
 порог 5k+10 ↔ 5k+10 threshold
 пропорциональное смещение ↔ proportional bias
 {} и I² = {} ↔ {} and I² = {}
-приведён {}% предсказательный интервал ↔ a {}% prediction interval is given`;
+приведён {}% предсказательный интервал ↔ a {}% prediction interval is given
+[{}] найдено {}, взято {}, после фильтра {} ↔ [{}] found {}, taken {}, after filter {}
+[{}] OK найдено {}, первая: {} ↔ [{}] OK found {}, first: {}
+[{}] ошибка: {} ↔ [{}] error: {}
+[{}] пропуск: {} ↔ [{}] skipped: {}
+[{}] СТОП: {} ↔ [{}] STOP: {}
+[{}] сырой запрос не сработал ({}), повтор со стандартным ↔ [{}] raw query failed ({}), retrying with the standard one
+[{}] недоступен: {} ↔ [{}] unavailable: {}
+[{}] неизвестный источник; доступны: {} ↔ [{}] unknown source; available: {}
+[{}] пользовательский сайт пропущен: имя занято встроенным или запрещённым источником ↔ [{}] custom site skipped: the name is taken by a built-in or forbidden source
+[{}] пользовательский сайт пропущен: {} ↔ [{}] custom site skipped: {}
+Итог скачивания: {} ↔ Download summary: {}
+Скачиваю выбранные статьи ({} из {}), только легальные OA-копии: ↔ Downloading the selected papers ({} of {}), only legal OA copies:
+новых кандидатов: {} ↔ new candidates: {}
+Квота хранилища исчерпана — скачивание остановлено. ↔ Storage quota exhausted — download stopped.
+глубже источники ничего не дают — останавливаюсь. ↔ sources give nothing deeper — stopping.
+лимит на источник: {} ↔ per-source limit: {}
+оставлено {} из {} ↔ kept {} of {}
+… ещё {} ↔ … {} more
+PMC: найдено {}, взято {} ↔ PMC: found {}, taken {}
+PMC не знает поля {}; повтор запроса без тегов ↔ PMC doesn't know fields {}; retrying the query without tags
+PMC-часть не сработала: {} ↔ The PMC part failed: {}
+Фильтр релевантности LLM (порог {}) для {} записей… ↔ LLM relevance filter (threshold {}) for {} records…
+Прервано. Скачанное сохранено; повторный запуск пропустит уже скачанное. ↔ Interrupted. What was downloaded is saved; a rerun skips already downloaded files.
+Раунд {}: [{}] {} ↔ Round {}: [{}] {}
+запрос: {} ↔ query: {}
+источники: {} ↔ sources: {}
+Ручной режим: {} запрос(ов), источники: {}, лимит {}/источник ↔ Manual mode: {} queries, sources: {}, limit {} per source
+План [{}]: {} ↔ Plan [{}]: {}
+ревью LLM: {} — {} ↔ LLM review: {} — {}
+ревью пропущено: {} ↔ review skipped: {}
+фильтр: пакет {} пропущен ({}) ↔ filter: package {} skipped ({})
+Скачивание заняло {} с (потоков: {}; запросов: {} ↔ Download took {} s (workers: {}; requests: {}
+HTTP {} от {}, пауза {} с ↔ HTTP {} from {}, pausing {} s
+Пресет «{}» ({}) применён; параметры из формы главнее. ↔ Preset "{}" ({}) applied; form parameters take precedence.
+Пресет «{}» сохранён в {}. ↔ Preset "{}" saved to {}.
+Пресет «{}» обновлён в {}. ↔ Preset "{}" updated in {}.
+Библиотека: {} | отчёт запуска: {} ↔ Library: {} | run report: {}
+В запуске {} нет найденных статей. ↔ Run {} has no found papers.
+Список сохранён. Скачать выбранные статьи можно в веб-интерфейсе: Запуски → «Найденные статьи». ↔ List saved. Download the selected papers in the web UI: Runs → "Found papers".
+Ничего не выбрано — ничего не скачиваю. ↔ Nothing selected — nothing to download.
+Доп. материалы: {} файлов в supp/ ↔ Supplements: {} files in supp/
+С доступным PDF: {} из {} найденных (без PDF/ошибка: {} ↔ With available PDF: {} of {} found (no PDF/error: {}
+Набрано {} из {} PDF: доступные источники исчерпаны или достигнут ↔ Collected {} of {} PDFs: sources exhausted or the limit was reached
+PDF в библиотеке по источникам: ↔ PDFs in library by source:
+LLM не дала план ({}); эвристика ↔ LLM gave no plan ({}); heuristic
+LLM не дала план ({}); использую эвристику ↔ LLM gave no plan ({}); using the heuristic
+GigaChat недоступна ↔ GigaChat unavailable
+Локальная LLM не отвечает ({} @ {}) ↔ Local LLM is not responding ({} @ {})
+пользовательские сайты не подключены. Исправьте файл или удалите его. ↔ custom sites are not connected. Fix the file or remove it.
+Отчёт прерванного запуска: {} ↔ Interrupted run report: {}
+Нужен контактный e-mail ↔ A contact e-mail is required
+Готово: {n} записей ↔ Done: {n} records
+Ошибка (код {}) ↔ Error (code {})
+Скачивание ( ↔ Downloading (
+Показать отчёт ↔ Show report
+параметры ↔ parameters
+Найденные ↔ Found
+скачать выбранное можно в «Запусках» ↔ you can download the selection under "Runs"
+control_до ↔ Control: pre
+control_после ↔ Control: post
+treatment_до ↔ Treatment: pre
+treatment_после ↔ Treatment: post
+p_верхн ↔ p_upper
+p_нижн ↔ p_lower
+t_верхн ↔ t_upper
+t_нижн ↔ t_lower
+ДИ95_верхн ↔ CI95_upper
+ДИ95_нижн ↔ CI95_lower
+ДИ90_верхн ↔ CI90_upper
+ДИ90_нижн ↔ CI90_lower
+α Кронбаха ↔ Cronbach's α
+ω Макдональда ↔ McDonald's ω
+1. Конфаундинг ↔ 1. Confounding
+5. Конфаундинг ↔ 5. Confounding
+Красным — разрыв между уверенностью и точностью (пере/недо-уверенность). ↔ Red — the gap between confidence and accuracy (over/under-confidence).
+Меньший разрыв — большая справедливость по соответствующему критерию; пороги задаются контекстом. ↔ A smaller gap means more fairness by that criterion; thresholds are context-dependent.
+В обзорах бенчмарков приводите метрики с CI, а не только точечные значения; для сравнения моделей на одной выборке используйте парный тест (McNemar), а не независимые t-тесты. ↔ In benchmark reviews report metrics with CIs, not only point estimates; to compare models on one sample use the paired test (McNemar), not independent t-tests.
+Изменение меньше MDC95 может быть ошибкой измерения; MCID — порог клинической значимости. ↔ A change smaller than MDC95 may be measurement error; MCID is the clinical significance threshold.
+Сопоставьтеanchor и distribution-оценки. ↔ Compare the anchor- and distribution-based estimates.
+Счётчики для PRISMA 2020 ↔ Counters for PRISMA 2020
+вставьте в генератор PRISMA-диаграммы ↔ paste into the PRISMA flow generator
+Добавлено записей: ↔ Records added:
+Убрано дубликатов: ↔ Duplicates removed:
+Всего в проекте: ↔ Total in project:
+Пример: записей, дубликатов убрано: ↔ Example: records, duplicates removed:
+Интерпретация V по Cohen с поправкой на df* ↔ Interpretation of V by Cohen adjusted for df*
+исследований × характеристик ↔ studies × features
+переменных, n = ↔ variables, n =
+Размеры библиотек ↔ Library sizes
+Для PRISMA-диаграммы: «Дубликаты удалены» = (плюс удаления по другим причинам, если были). ↔ For the PRISMA flow: "Duplicates removed" = (plus removals for other reasons, if any).
+Доля «Да» ↔ Share of "Yes"
+Итог {} / {} ↔ Overall {} / {}
+вопросы: {} ↔ questions: {}
+Не повышать (0 ↔ No downgrade (0
+Повышение уверенности (только обсервационные ↔ Confidence upgrade (observational only
+NNH (вред ↔ NNH (harm
+NNT (польза ↔ NNT (benefit
+вред (выше ↔ harm (higher
+польза (ниже ↔ benefit (lower
+Clopper–Pearson (точный ↔ Clopper–Pearson (exact
+SD (выборочный ↔ SD (sample
+SE(ln оценки ↔ SE(ln estimate
+df₁ (числитель ↔ df₁ (numerator
+p верхний (d ↔ p upper (d
+p нижний (d ↔ p lower (d
+отрезок a (ДИ – ↔ segment a (CI –
+наклон b (ДИ – ), p = ↔ slope b (CI – ), p =
+χ² Пирсона (r×c ↔ Pearson χ² (r×c
+Нормальное приближение: при n ↔ Normal approximation: with n
+Tm · самокомп. (Ct без /4 ↔ Tm · self-complement (Ct without /4
+Tm Уоллес ↔ Tm Wallace
+кал/(моль·К); ΔS после соли ↔ cal/(mol·K); ΔS after salt
+ккал/моль; ΔS ↔ kcal/mol; ΔS
+log2FC (логарифм кратности изменения ↔ log2FC (log fold change
+стоп-кодонов ↔ stop codons
+Всего (дубликатов убрано: ↔ Total (duplicates removed:
+Группа · экз. ↔ Group · excl.
+Ось X — стартовая позиция окна (нт), ось Y — GC% в окне. ↔ X axis — window start position (nt), Y axis — GC% in the window.
+не определён (ДИ ARR пересекает 0 ↔ undefined (the ARR CI crosses 0
+итог ограничен диапазоном 1–4. ↔ the overall is clamped to 1–4.
+показаны как «—». Проверьте разделители и десятичную точку. ↔ are shown as "—". Check the separators and the decimal point.
+покрыто темами ↔ covered by topics
+с +0.5 ↔ with +0.5
+с поправкой Холдейна ↔ with the Haldane correction
+лог-шкала (отношение ↔ log scale (ratio
+умеренное (moderate ↔ moderate (moderate
+слабое (fair ↔ weak (fair
+большой (|d| ≥ 0.8 ↔ large (|d| ≥ 0.8
+малый (0.2 ≤ |d| < 0.5 ↔ small (0.2 ≤ |d| < 0.5
+средний (0.5 ≤ |d| < 0.8 ↔ medium (0.5 ≤ |d| < 0.8
+пренебрежимо малый (|d| < 0.2 ↔ negligible (|d| < 0.2
+не применимо (>13 нт ↔ not applicable (>13 nt)
+не числа или вне 0–1). ↔ non-numeric or outside 0–1).
+нечисловой count « ↔ non-numeric count "
+Вверх (up ↔ Up (up
+Вниз (down ↔ Down (down
+✓ Включить ↔ ✓ Include
+✕ Исключить ↔ ✕ Exclude
+＋ добавить ↔ ＋ add
+заполнено / ↔ filled /
+не отвечено ↔ unanswered
+авто: — (нет ответов ↔ auto: — (no answers
+Orwin Nfs (до d= ↔ Orwin Nfs (until d=
+Orwin: нулевых исследований свели бы эффект к тривиальному. ↔ Orwin: null studies would reduce the effect to a trivial one.
+Мало диссонантных пар (n ↔ Few discordant pairs (n
+t = r·√(n−2)/√(1−r²); ДИ: z = atanh(r), SE = 1/√(n−3), границы = tanh(z ± 1.96·SE ↔ t = r·√(n−2)/√(1−r²); CI: z = atanh(r), SE = 1/√(n−3), bounds = tanh(z ± 1.96·SE
+SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16] (Hozo et al., 2005; при n≤15 ↔ SD ≈ √[(a²+2am+2m²+2mb+b²)/8 − (a+2m+b)²/16] (Hozo et al., 2005; for n≤15
+mean ≈ (a + 2m + b)/4 (Hozo/Luo; при 15<n≤70 близко к медиане ↔ mean ≈ (a + 2m + b)/4 (Hozo/Luo; for 15<n≤70 close to the median
+нужны числа x, y и размер > 0. ↔ need numbers x, y and size > 0.
+нужны эффект и границы ДИ (hi ≥ lo). ↔ need the effect and CI bounds (hi ≥ lo).
+нужны корректные счётчики (0 ≤ события ≤ n, n > 0). ↔ need valid counts (0 ≤ events ≤ n, n > 0).
+некорректные числа или ДИ. ↔ invalid numbers or CI.
+некорректные числа или размер ≤ 0. ↔ invalid numbers or size ≤ 0.
+проверьте формат и диапазон p (0; 1]. ↔ check the format and the p range (0; 1].
+некорректные числа или p вне (0; 1]. ↔ invalid numbers or p outside (0; 1].
+заполнено {} из {} ↔ filled {} of {}
+без темы ↔ no topic
+эквивалентность ↔ equivalence
+Наклон ↔ Slope
+среднее двух методов ↔ mean of the two methods
+сумма rate = 0 — TPM принят за 0. ↔ sum of rates = 0 — TPM taken as 0.
+округление вверх ↔ rounded up
+Wilson (рекомендуется ↔ Wilson (recommended
+(таблицы U) ↔ (U tables)
+Итог {} ↔ Overall {}
+Clopper–Pearson (точный CI ↔ Clopper–Pearson (exact CI
+Fisher (точный ↔ Fisher (exact
+(точный CI) ↔ (exact CI)
+; точный) ↔ ; exact)
+точный CI ↔ exact CI
+точный (Clopper ↔ exact (Clopper
+up (повышение уверенности) ↔ up (confidence upgrade)
+down (понижение риска смещений) ↔ down (risk-of-bias downgrade)
+Блок · OR ↔ Block · OR
+Окно: {n} ↔ Window: {}
+НИ в {} доменах ↔ NI in {} domains
++1: RR > 2 или ↔ +1: RR > 2 or
+· хвост ↔ · tail
+нет значения ↔ no value
+Отброшено p вне (0; 0.05] ↔ Dropped p outside (0; 0.05]
+Предостережения: допущение параллельных трендов не проверяется здесь; при staggered-внедрении (разные даты) классический 2×2 DiD может быть смещён (Goodman-Bacon 2021) — используйте современные оценки. ↔ Caveats: the parallel-trends assumption is not checked here; with staggered adoption (different dates) the classic 2×2 DiD can be biased (Goodman-Bacon 2021) — use modern estimators.
+Предпросмотр формы ({n} полей) ↔ Form preview ({} fields)
+BF01 (нижняя граница ↔ BF01 (lower bound
+SE (0 сверху ↔ SE (0 at top
+окно {n} нт, шаг {n} нт ↔ window {} nt, step {} nt
+· включено {n} · возможно {n} · исключено {n} ↔ · included {} · possible {} · excluded {}
+Окно GC: {n} ↔ GC window: {}
+шаг: {n} ↔ step: {}
+Итог {n}/9 ↔ Overall {n}/9
+вопросы: {n}/{n} ↔ questions: {n}/{n}
+Применимость (озабоченность соответствием цели обзора) ↔ Applicability (concerns about fit to the review objective)
+межисследовательская дисперсия τ² оценена ↔ between-study variance τ² estimated by
+разность A−B ↔ difference A−B
+разность (m1−m2 ↔ difference (m1−m2
+крит. недостатков: {n} · слабостей: {n} · заполнено {n}/16 ↔ critical flaws: {} · weaknesses: {} · filled {}/16
+контроль / = , вмешательство / = ↔ control / = , treatment / =
+5 или < 0.2. ↔ 5 or < 0.2.`;

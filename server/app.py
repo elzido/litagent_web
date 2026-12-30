@@ -368,7 +368,12 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
 
     @api.get("/api/jobs")
     def jobs(request: Request):
-        return W(request).get_jobs()
+        d = W(request).get_jobs()
+        if request.query_params.get("lang") == "en":
+            from .i18n import tr_fragment
+            for j in d.get("jobs", []):
+                j["title"] = tr_fragment(j.get("title") or "")
+        return d
 
     @api.get("/api/jobs/{jid}")
     def job(jid: str, request: Request, since: str = "0"):
@@ -376,7 +381,13 @@ def create_app(app: WebApp | None = None, accounts=None) -> FastAPI:
             n = int(since)
         except ValueError:
             n = 0
-        return W(request).get_job(jid, n)
+        snap = W(request).get_job(jid, n)
+        if request.query_params.get("lang") == "en":
+            from .i18n import tr_fragment
+            snap["lines"] = [tr_fragment(l) for l in snap.get("lines", [])]
+            if snap.get("title"):
+                snap["title"] = tr_fragment(snap["title"])
+        return snap
 
     @api.post("/api/jobs/{jid}/cancel")
     def cancel(jid: str, request: Request, data: dict = Depends(json_body)):

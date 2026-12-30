@@ -19,11 +19,33 @@ _ATTR = re.compile(r'(placeholder|title|aria-label)="([^"]*)"')
 _pairs: list[tuple[str, str]] | None = None
 _exact: dict[str, str] | None = None
 _frag_re: re.Pattern | None = None
-_frag_map: dict[str, str] | None = None
+_frag_map: list[str] | None = None
+_pats: list[tuple[re.Pattern, list[str]]] | None = None
+
+
+def _build_patterns(ps: list[tuple[str, str]]) -> list[tuple[re.Pattern, list[str]]]:
+    """Клиентские {}-шаблоны ({n}/{}): компилируем и на сервере (логи задач, фичи)."""
+    out = []
+    for ru, en in ps:
+        if "{" not in ru:
+            continue
+        toks = re.split(r"(\{\}|\{n\})", ru)
+        rx = ""
+        for idx, t in enumerate(toks):
+            last = idx == len(toks) - 1
+            if t == "{}":
+                rx += r"([^\n]+)" if last else "(.+?)"
+            elif t == "{n}":
+                rx += r"([0-9]+(?:[.,][0-9]+)?)"
+            elif t:
+                rx += re.escape(t)
+        out.append((re.compile(rx, re.S), re.split(r"(\{\}|\{n\})", en), len(ru)))
+    out.sort(key=lambda x: -x[2])
+    return [(rx, ep) for rx, ep, _ in out]
 
 
 def _dict() -> list[tuple[str, str]]:
-    global _pairs, _exact, _frag_re, _frag_map
+    global _pairs, _exact, _frag_re, _frag_map, _pats
     if _pairs is None:
         src = (STATIC / "lang-dict.js").read_text(encoding="utf-8")
         body = src[src.index("`") + 1:src.rindex("`")]
@@ -51,6 +73,7 @@ def _dict() -> list[tuple[str, str]]:
             en_by_idx.append(en)
         _frag_re = re.compile("|".join(alts)) if alts else None
         _frag_map = en_by_idx
+        _pats = _build_patterns(ps)
     return _pairs
 
 
@@ -67,7 +90,20 @@ def _tr_text(t: str) -> str:
                 return _frag_map[i]
         return m.group(0)
 
-    return _frag_re.sub(_repl, t)
+    out = _frag_re.sub(_repl, t)
+    # {}-шаблоны (логи, тосты): длинные раньше, группы подставляем в перевод
+    for rx, ep in _pats:
+        def _sub(m: re.Match, ep=ep) -> str:
+            s, gi = "", 0
+            for part in ep:
+                if part in ("{}", "{n}"):
+                    gi += 1
+                    s += m.group(gi)
+                elif part:
+                    s += part
+            return s
+        out = rx.sub(_sub, out)
+    return out
 
 
 def tr_fragment(t: str) -> str:
